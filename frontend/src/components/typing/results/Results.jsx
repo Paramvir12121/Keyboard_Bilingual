@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Button, Container, Card } from 'react-bootstrap';
+import { Alert, Button, Card } from 'react-bootstrap';
 import baseApi from '../../../hooks/baseApi';
 import { errorText } from '../../../hooks/errorText';
 import GoalReached from '../../common/GoalReached';
@@ -12,7 +12,7 @@ const nameAndCount = ([key, count]) => {
     return count > 1 ? `${name} (${count} times)` : name;
 };
 
-const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboardLayout, learningLayout }) => {
+const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboardLayout, learningLayout, children }) => {
     const [saveError, setSaveError] = useState('');
     const [canRetry, setCanRetry] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -61,7 +61,7 @@ const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboa
     const missed = Object.entries(stats.errorKeys).sort((a, b) => b[1] - a[1]);
 
     return (
-        <Container>
+        <>
             {saveError && (
                 <Alert variant="danger" className="d-flex justify-content-between align-items-center">
                     Your result wasn&apos;t saved. {saveError}
@@ -76,9 +76,14 @@ const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboa
                 <Card.Body className='results-card'>
                     <h2 ref={headingRef} tabIndex={-1}>Lesson Results</h2>
                     <StatList
+                        className="main-results"
                         stats={[
-                            ['Speed', `${speed} WPM`, <GoalReached key="speed" value={speed} goal={speedGoal} />],
-                            ['Accuracy', `${accuracy}%`, <GoalReached key="accuracy" value={accuracy} goal={accuracyGoal} />],
+                            ['Speed', `${speed} WPM`, <GoalReached key="speed" value={speed} goal={speedGoal} unit=" WPM" />],
+                            ['Accuracy', `${accuracy}%`, <GoalReached key="accuracy" value={accuracy} goal={accuracyGoal} unit="%" />],
+                        ]}
+                    />
+                    <StatList
+                        stats={[
                             ['Time', `${Math.round(stats.seconds)} sec`],
                             ['Letters and Spaces Typed', stats.typed],
                             ['Mistakes', stats.errors],
@@ -87,8 +92,9 @@ const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboa
                     />
                 </Card.Body>
             </Card>
+            {children}
             {showHeatmap && missed.length > 0 && (
-                <div className="keyboard-container mt-3">
+                <div className="keyboard-container">
                     <SingleKeyboard
                         userKeyboardLayout={keyboardLayout}
                         userLearningLayout={learningLayout}
@@ -97,7 +103,7 @@ const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboa
                     />
                 </div>
             )}
-        </Container>
+        </>
     );
 };
 

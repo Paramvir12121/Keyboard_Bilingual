@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
-import { Alert, Card } from 'react-bootstrap';
+import { Alert } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import ROUTES from '../../Routes';
 import SingleKeyboard from '../keyboard/SingleKeyboard';
@@ -75,25 +75,18 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
     <>
       {/* For screen readers, which can't see the letter change or the results appear */}
       <p className="visually-hidden" role="status">{announcement}</p>
-      <Card className="timer-card">
-        <Card.Body>
-          <Card.Text>Time: {stats ? Math.round(stats.seconds) : seconds} sec</Card.Text>
-        </Card.Body>
-      </Card>
-
       {stats ? (
-        <>
-          <Results
-            lessonId={lesson.id}
-            stats={stats}
-            speedGoal={settings.typing_speed_goal}
-            accuracyGoal={settings.accuracy_goal}
-            showHeatmap={settings.enable_error_heatmap}
-            keyboardLayout={keyboardLayout}
-            learningLayout={learningLayout}
-          />
+        <Results
+          lessonId={lesson.id}
+          stats={stats}
+          speedGoal={settings.typing_speed_goal}
+          accuracyGoal={settings.accuracy_goal}
+          showHeatmap={settings.enable_error_heatmap}
+          keyboardLayout={keyboardLayout}
+          learningLayout={learningLayout}
+        >
           <ResultNavbar lesson={lesson} pathFor={pathFor} onRetake={onRetake} />
-        </>
+        </Results>
       ) : (
         <>
           <TextDisplay
@@ -101,6 +94,7 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
             cursorIndex={session.cursor}
             isWrongKey={session.isWrong}
             onType={type}
+            seconds={seconds}
           />
           {unknown && (
             <Alert variant="warning">

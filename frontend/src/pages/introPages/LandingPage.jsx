@@ -1,10 +1,5 @@
-// src/components/LandingPage.js
 import { Link } from 'react-router-dom';
-import Card from 'react-bootstrap/Card';
-import Col from 'react-bootstrap/Col';
 import Container from 'react-bootstrap/Container';
-import Row from 'react-bootstrap/Row';
-import Icon from '../../components/common/Icon';
 import LayoutDemo from '../../components/keyboard/LayoutDemo';
 import ROUTES from '../../Routes';
 
@@ -38,19 +33,14 @@ const LandingPage = () => (
     <section id="features" className="features-section">
       <Container>
         <h2 className="section-title">How It Works</h2>
-        <Row className="features-grid">
-          {features.map((feature) => (
-            <Col key={feature.title} md={4} className="mb-4">
-              <Card className="feature-card">
-                <div className="feature-icon"><Icon name={feature.icon} /></div>
-                <Card.Body>
-                  <Card.Title as="h3" className="feature-title">{feature.title}</Card.Title>
-                  <Card.Text className="feature-description">{feature.description}</Card.Text>
-                </Card.Body>
-              </Card>
-            </Col>
+        <ul className="features">
+          {features.map(({ title, description }) => (
+            <li key={title}>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </li>
           ))}
-        </Row>
+        </ul>
       </Container>
     </section>
 
@@ -77,12 +67,12 @@ const LandingPage = () => (
 
 // Only what works today: see "Product Principles" in PRODUCT.md
 const features = [
-  { icon: 'list', title: 'A Few Keys at a Time', description: 'Each layout has 33 lessons. Each one uses only the keys taught so far.' },
-  { icon: 'keyboard', title: 'Your Own Keyboard', description: 'Keep your keyboard and computer as they are. The screen shows where each letter of the new layout is.' },
-  { icon: 'swap', title: 'Keep Your Old Layout', description: 'QWERTY has lessons too. Practice both layouts and switch between them in Settings.' },
-  { icon: 'goal', title: 'See What You Missed', description: 'Every lesson ends with your speed, your accuracy and the keys you got wrong.' },
-  { icon: 'speed', title: 'Test Your Speed', description: 'Three speed tests with common English words, on the layout you are learning.' },
-  { icon: 'progress', title: 'Watch Your Progress', description: 'Graphs compare your speed and accuracy with the goals you set.' },
+  { title: 'A Few Keys at a Time', description: 'Each layout has 33 lessons. Each one uses only the keys taught so far.' },
+  { title: 'Your Own Keyboard', description: 'Keep your keyboard and computer as they are. The screen shows where each letter of the new layout is.' },
+  { title: 'Keep Your Old Layout', description: 'QWERTY has lessons too. Practice both layouts and switch between them in Settings.' },
+  { title: 'See What You Missed', description: 'Every lesson ends with your speed, your accuracy and the keys you got wrong.' },
+  { title: 'Test Your Speed', description: 'Three speed tests with common English words, on the layout you are learning.' },
+  { title: 'Watch Your Progress', description: 'Graphs compare your speed and accuracy with the goals you set.' },
 ];
 
 const testimonials = [

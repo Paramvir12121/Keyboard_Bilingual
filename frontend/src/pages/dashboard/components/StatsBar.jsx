@@ -24,11 +24,10 @@ const StatsBar = ({ userTypingData, userSettingsData }) => {
   const speed = averageOf(userTypingData.slice(-5).map((result) => result.score));
   const accuracy = averageOf(userTypingData.map((result) => result.accuracy));
   const stats = [
-    ['Speed Goal', `${userSettingsData.typing_speed_goal || 'N/A'} WPM`],
-    ['Average Speed (Last 5)', `${speed} WPM`, <GoalReached key="speed" value={speed} goal={userSettingsData.typing_speed_goal} />],
+    ['Average Speed (Last 5)', `${speed} WPM`, <GoalReached key="speed" value={speed} goal={userSettingsData.typing_speed_goal} unit=" WPM" />],
     ['Most Missed Key', mostMissedKey(userTypingData)],
     userSettingsData.show_success_rate
-      && ['Average Accuracy', `${accuracy}%`, <GoalReached key="accuracy" value={accuracy} goal={userSettingsData.accuracy_goal} />],
+      && ['Average Accuracy', `${accuracy}%`, <GoalReached key="accuracy" value={accuracy} goal={userSettingsData.accuracy_goal} unit="%" />],
     userSettingsData.show_average_time
       && ['Average Time', `${averageOf(userTypingData.map((result) => result.completion_time))} sec`],
   ];

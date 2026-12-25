@@ -82,7 +82,7 @@ const Login = () => {
                 <ErrorMessage message={error} />
                 <SubmitButton loading={loading} loadingText="Logging in...">Log In</SubmitButton>
                 <div className="text-center">
-                    <Link to={ROUTES.FORGOT_PASSWORD}>Forgot your password?</Link><br />
+                    <Link to={ROUTES.FORGOT_PASSWORD} className="d-block">Forgot your password?</Link>
                     Don&apos;t have an account? <Link to={ROUTES.SIGNUP}>Sign Up</Link>
                 </div>
             </Form>

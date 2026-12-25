@@ -37,7 +37,7 @@ const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
 
   const { lesson, settings } = loaded;
   return (
-    <div>
+    <div className="lesson-page">
       <h1>{lesson.title}</h1>
       <p>{lesson.description}</p>
       <TypingViewer

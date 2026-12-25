@@ -3,7 +3,7 @@ import { Card } from 'react-bootstrap';
 import TypingInput from './TypingInput';
 import { keepInView } from './keepInView';
 
-const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType }) => {
+const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType, seconds }) => {
   const textRef = useRef(null);
   const [cursorPosition, setCursorPosition] = useState({ left: 0, top: 0 });
   const [cursorWidth, setCursorWidth] = useState(0);
@@ -68,7 +68,7 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType }) => {
   return (
     <Card className="text-display-card">
       <Card.Body>
-        <div style={{ position: 'relative', fontFamily: 'monospace' }}>
+        <div style={{ position: 'relative' }}>
           {/* Screen readers get whole words instead of one piece per letter */}
           <p className="visually-hidden">{displayText}</p>
           <div ref={textRef} style={{ display: 'flex', flexWrap: 'wrap' }} aria-hidden="true">
@@ -80,11 +80,14 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType }) => {
           ></div>
           <TypingInput onType={onType} />
         </div>
-        {/* Always there, so that nothing moves when the typing starts */}
-        <p className="typing-hint" style={{ visibility: started ? 'hidden' : 'visible' }}>
-          <span className="touch-only">Tap the text to open your keyboard. </span>
-          The clock starts with your first letter.
-        </p>
+        {/* The time takes the place of the hint, which stays, unseen, so that nothing moves */}
+        <div className="typing-hint">
+          <p style={{ visibility: started ? 'hidden' : 'visible' }}>
+            <span className="touch-only">Tap the text to open your keyboard. </span>
+            The clock starts with your first letter.
+          </p>
+          {started && <p>Time: {seconds} sec</p>}
+        </div>
       </Card.Body>
     </Card>
   );

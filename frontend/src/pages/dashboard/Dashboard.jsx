@@ -29,12 +29,13 @@ const Dashboard = () => {
   return (
     <div>
       <Graphs
+        lessonData={lessonData}
         userTypingData={userTypingData}
         userSettingsData={userSettingsData}
         onStartSetup={() => setShowSetupModal(true)}
         onStartTyping={() => lessonListRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
       />
-      <div className="lesson-list-div" ref={lessonListRef}>
+      <div ref={lessonListRef}>
         <LessonLists lessonData={lessonData} userTypingData={userTypingData} />
       </div>
 

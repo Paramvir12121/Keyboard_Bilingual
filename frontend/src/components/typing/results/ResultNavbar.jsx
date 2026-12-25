@@ -1,30 +1,15 @@
-import React from 'react';
 import Button from 'react-bootstrap/Button';
+import { Link } from 'react-router-dom';
 import ROUTES from '../../../Routes';
-import { Link, useNavigate } from 'react-router-dom';
 
-const ResultNavbar = ({ lesson, pathFor, onRetake }) => {
-  const navigate = useNavigate();
-
-  return (
-    <nav className="result-navbar" aria-label="Lessons">
-      <Button onClick={() => navigate(pathFor(lesson.previous_id))} disabled={!lesson.previous_id}>
-        Previous Lesson
-      </Button>
-
-      <Link to={ROUTES.DASHBOARD} className="btn btn-secondary">
-        Back to Dashboard
-      </Link>
-
-      <Button onClick={onRetake}>
-        Retake Lesson
-      </Button>
-
-      <Button onClick={() => navigate(pathFor(lesson.next_id))} disabled={!lesson.next_id}>
-        Next Lesson
-      </Button>
-    </nav>
-  );
-};
+// One main button: the next lesson or, after the last one, the dashboard
+const ResultNavbar = ({ lesson, pathFor, onRetake }) => (
+  <nav className="result-navbar" aria-label="Lessons">
+    {lesson.next_id && <Link to={pathFor(lesson.next_id)} className="btn btn-primary">Next Lesson</Link>}
+    <Button variant="secondary" onClick={onRetake}>Retake Lesson</Button>
+    {lesson.previous_id && <Link to={pathFor(lesson.previous_id)} className="btn btn-secondary">Previous Lesson</Link>}
+    <Link to={ROUTES.DASHBOARD} className={`btn btn-${lesson.next_id ? 'secondary' : 'primary'}`}>Back to Dashboard</Link>
+  </nav>
+);
 
 export default ResultNavbar;

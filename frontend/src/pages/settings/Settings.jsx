@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Container, Form, Card } from 'react-bootstrap';
+import { Form, Card } from 'react-bootstrap';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import ErrorMessage from '../../components/common/ErrorMessage';
@@ -57,8 +57,8 @@ const Settings = () => {
     };
 
     return (
-        <Container className='my-4'>
-            <h1 className="my-4">Settings</h1>
+        <div className="narrow-page">
+            <h1>Settings</h1>
             <Form noValidate onSubmit={handleSubmit}>
                 {/* General Settings */}
                 <Card className="mb-4">
@@ -227,7 +227,7 @@ const Settings = () => {
                 <ErrorMessage message={saveError} />
                 <SubmitButton loading={saving} loadingText="Saving..." className="mb-4">Save Settings</SubmitButton>
             </Form>
-        </Container>
+        </div>
     );
 };
 

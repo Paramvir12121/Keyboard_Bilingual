@@ -50,13 +50,14 @@ const UserProfile = () => {
 
     const { user, settings, progress } = data;
     return (
-        <div className="user-profile-container">
-            <h1 className="profile-title">Profile</h1>
-            <Card className="profile-card">
+        <div className="narrow-page">
+            <h1>Profile</h1>
+            <Card className="mb-4">
                 <Card.Body>
                     {/* bdi: a name in Arabic or Hebrew must not reorder the text around it */}
-                    <Card.Title as="h2" className="profile-header">Welcome, <bdi>{user.username}</bdi>!</Card.Title>
+                    <Card.Title as="h2">Welcome, <bdi>{user.username}</bdi>!</Card.Title>
                     <StatList
+                        className="rows"
                         stats={[
                             ['Email', user.email],
                             ['Learning Layout', layoutName(settings.user_learning_layout)],
@@ -65,11 +66,10 @@ const UserProfile = () => {
                             ['Speed Goal', `${settings.typing_speed_goal} WPM`],
                         ]}
                     />
-                    <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-                        Delete Profile
-                    </Button>
                 </Card.Body>
             </Card>
+            {/* Rarely needed, and the dialog has the red button */}
+            <Button variant="secondary" onClick={() => setConfirmDelete(true)}>Delete Profile</Button>
 
             <Modal show={confirmDelete} onHide={() => setConfirmDelete(false)} centered aria-labelledby="delete-profile-title">
                 <Modal.Header closeButton>

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import ROUTES from '../../Routes';  // Import the routes
@@ -14,24 +13,19 @@ const LessonList = ({ id, title, description, completed, userTypingData = [], to
 
     return (
         <div className={`lesson-card ${completed ? 'completed-lesson' : ''}`}>
-            <div className="lesson-content">
-                {/* Left 3/4 section for lesson info */}
-                <div className="lesson-info">
-                    <Heading className="h5">
-                        {/* stretched-link makes the whole card open the lesson */}
-                        <Link to={to} className="lesson-link stretched-link">{title}</Link>
-                    </Heading>
-                    <p>{description}</p>
-                </div>
-
-                {/* Right 1/4 section for score and accuracy */}
-                {completed && lessonTypingData.length > 0 && (
-                    <div className="completed-lesson-right">
-                        <p><Icon name="check" className="text-primary" /> Best Speed: {highestScore} WPM</p>
-                        <p>Best Accuracy: {highestAccuracy}%</p>
-                    </div>
-                )}
+            <div className="lesson-info">
+                <Heading className="h5">
+                    {/* stretched-link makes the whole card open the lesson */}
+                    <Link to={to} className="lesson-link stretched-link">{title}</Link>
+                </Heading>
+                <p>{description}</p>
             </div>
+            {completed && lessonTypingData.length > 0 && (
+                <div className="lesson-best">
+                    <span><Icon name="check" className="text-primary" /> Best Speed: {highestScore} WPM</span>
+                    <span>Best Accuracy: {highestAccuracy}%</span>
+                </div>
+            )}
         </div>
     );
 };

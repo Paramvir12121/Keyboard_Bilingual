@@ -105,6 +105,11 @@ html, body {
   background-color: var(--background-color);
 }
 
+/* Bootstrap glides there, so a new page would start in the middle and move up */
+:root {
+  scroll-behavior: auto;
+}
+
 body {
   font-family: var(--primary-font);
   color: var(--text-color);
@@ -140,6 +145,23 @@ body {
   margin-inline: auto;
   flex-grow: 1; /* Takes up all available space */
   min-width: 0;
+}
+
+/* Its sections go from edge to edge, right below the header */
+.app-outlet:has(> .landing-container) {
+  width: 100%;
+  margin-top: calc(-1 * var(--space-s));
+}
+
+/* One column for reading and typing, so that all its parts share their edges */
+.lesson-page {
+  max-width: var(--typing-width);
+  margin-inline: auto;
+}
+
+.narrow-page {
+  max-width: 44rem;
+  margin-inline: auto;
 }
 
 .skip-link {
@@ -394,13 +416,30 @@ input[type="range"], input[type="radio"] {
     width: 3.5rem;
     height: 1.75rem;
   }
+
+  .setting-switch {
+    padding-top: 0;
+  }
+}
+
+/* In line with its label */
+.setting-switch {
+  margin: 0;
+  padding-top: calc(0.375rem + 1px);
+}
+
+@media (max-width: 575.98px) {
+  .setting-switch {
+    display: flex;
+    justify-content: flex-end;
+  }
 }
 
 /* <<<<<<<<<<< HEADER >>>>>>>>>>>>> */
 
 .navbar {
   --bs-navbar-padding-y: var(--space-2xs);
-  --bs-navbar-padding-x: var(--space-s);
+  --bs-navbar-padding-x: 0; /* the content has the same edges as the page */
   --bs-navbar-color: var(--text-color);
   --bs-navbar-hover-color: var(--primary-color);
   --bs-navbar-active-color: var(--text-color);
@@ -457,6 +496,10 @@ input[type="range"], input[type="radio"] {
 
 .card-body {
   color: var(--text-dim-color); /* Light Grey for body text */
+}
+
+.card-body > :last-child {
+  margin-bottom: 0 !important; /* the card has its own space below; Bootstrap's mb-3 is !important */
 }
 
 .modal {
@@ -598,14 +641,18 @@ input[type="range"], input[type="radio"] {
 /* <<<<<<<<<<< NAMES AND VALUES >>>>>>>>>>>>> */
 
 .stat-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-s);
   margin: 0;
   text-align: center;
 }
 
-/* When something follows, such as a button */
+.stat-list > div {
+  flex: 1 1 8.5rem; /* a last one alone in its row uses all of it */
+}
+
+/* When something follows, such as more values */
 .stat-list:not(:last-child) {
   margin-bottom: var(--space-m);
 }
@@ -620,7 +667,58 @@ input[type="range"], input[type="radio"] {
   color: var(--text-color);
 }
 
+/* Name on the left, value on the right */
+.stat-list.rows {
+  display: block;
+  text-align: left;
+}
+
+.stat-list.rows > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-s);
+  padding-block: var(--space-xs);
+  border-top: 1px solid var(--line-color);
+}
+
 /* <<<<<<<<<<< DASHBOARD >>>>>>>>>>>>> */
+
+.next-lesson {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-l);
+  margin-block: var(--space-m) var(--space-l);
+}
+
+.next-lesson > div {
+  flex: 1 1 20rem;
+}
+
+.next-lesson h2 {
+  margin-bottom: var(--space-2xs);
+}
+
+.next-lesson p {
+  margin: 0;
+  color: var(--text-dim-color);
+}
+
+.next-lesson .btn {
+  --bs-btn-padding-y: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+  .next-lesson {
+    margin-block: var(--space-s);
+  }
+
+  .next-lesson .btn {
+    flex-grow: 1;
+  }
+}
 
 .stats-bar {
   background-color: var(--tertiary-color);
@@ -629,36 +727,52 @@ input[type="range"], input[type="radio"] {
   box-shadow: var(--button-shadow);
 }
 
+.graphs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: var(--space-s);
+  margin-top: var(--space-s);
+}
+
 .graph-card {
   padding: var(--space-m);
+}
+
+.graph-card + .graph-card {
   margin-top: var(--space-s);
-  margin-bottom: var(--space-s);
+}
+
+.graphs .graph-card {
+  margin: 0;
 }
 
 .graph-plot {
-  height: 300px;
+  height: 240px;
 }
 
 /* The graphs must not push the lessons off a phone's screen, upright or on its side */
 @media (max-width: 767.98px), (max-height: 499.98px) {
   .graph-plot {
-    height: 170px;
+    height: 150px;
   }
 
   .graph-card {
     padding: var(--space-s);
-    margin-block: var(--space-xs);
   }
 }
 
-/* The words and the icon say it too */
-.goal-reached {
-  color: var(--success-color);
+/* Reached: the words and the icon say it too */
+.goal {
+  color: var(--text-dim-color);
   font-size: var(--text-s);
   white-space: nowrap;
 }
 
-.goal-reached svg {
+.goal.reached {
+  color: var(--success-color);
+}
+
+.goal.reached svg {
   animation: goal-reached 0.4s 0.2s var(--ease-out) backwards;
 }
 
@@ -670,7 +784,7 @@ input[type="range"], input[type="radio"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .goal-reached svg {
+  .goal.reached svg {
     animation-name: fade;
   }
 }
@@ -678,6 +792,7 @@ input[type="range"], input[type="radio"] {
 .graph-header {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
   gap: 0 var(--space-s);
   margin-bottom: var(--space-xs);
@@ -762,82 +877,42 @@ input[type="range"], input[type="radio"] {
 
 /* <<<<<<<<<<< LESSON LIST >>>>>>>>>>>>> */
 
-/* Sidebar (topic column) styling */
-.nav-column {
-  margin-top: var(--space-xl);
-  background-color: rgba(44, 44, 44, 0.8);
-  padding: var(--space-s);
-  border-radius: var(--std-border-radius); /* Slightly rounded corners */
-  overflow-y: auto; /* Enable scrolling for long lists */
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-block: var(--space-xl) var(--space-m);
 }
 
-@media (min-width: 768px) {
-  .nav-column {
-    padding-bottom: 10rem;
-    position: sticky;
-    top: 3rem;
-  }
-}
-
-@media (max-width: 767.98px) {
-  .nav-column {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-xs);
-    margin-top: var(--space-s);
-    padding: var(--space-xs);
-  }
-
-  .nav-column .topic-button {
-    margin-top: 0;
-  }
-}
-
-.nav-column::-webkit-scrollbar {
-  width: 8px;
-}
-
-.nav-column::-webkit-scrollbar-thumb {
-  background-color: var(--raised-hover-color);
-  border-radius: var(--minor-border-radius);
+h1 + .topics {
+  margin-top: var(--space-m);
 }
 
 .topic-button {
-  --bs-btn-padding-y: 0.75rem;
-  --bs-btn-padding-x: var(--space-s);
   --bs-btn-border-radius: var(--minor-border-radius);
-  display: block;
-  width: 100%;
-  margin-top: var(--space-xs);
-  text-align: left; /* Align text to the left for a more button-like appearance */
 }
 
-.lesson-list-column {
-  margin-top: var(--space-xl);
-  padding: var(--space-m);
-  border-radius: var(--std-border-radius);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Slight shadow */
-}
-
-.lesson-list-column h2 {
-  text-transform: uppercase;
-  font-size: var(--text-xl);
-  border-bottom: 2px solid var(--line-color);
-}
-
-@media (max-width: 767.98px) {
-  .lesson-list-column {
-    margin-top: var(--space-s);
-    padding: var(--space-xs);
+@media (max-width: 575.98px) {
+  .topics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: var(--space-l);
   }
+}
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  gap: var(--space-s);
 }
 
 .lesson-card {
   position: relative; /* the link in it covers the card */
+  display: flex;
+  flex-direction: column;
   border-radius: var(--std-border-radius);
   background-color: var(--tertiary-color); /* Dark Slate Grey */
   color: var(--text-color); /* White */
-  margin-bottom: var(--space-s);
   transition: var(--transition-ease);
   overflow: hidden; /* Ensure the card's content doesn't overflow */
 }
@@ -845,6 +920,12 @@ input[type="range"], input[type="radio"] {
 @media (hover: hover) {
   .lesson-card:hover {
     background-color: var(--raised-color);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .lesson-grid {
+    gap: var(--space-xs);
   }
 }
 
@@ -867,59 +948,36 @@ input[type="range"], input[type="radio"] {
   outline-offset: -2px;
 }
 
-.lesson-content {
-  display: flex;
-}
-
-/* Left side of the card for lesson info */
 .lesson-info {
-  flex: 3;
   padding: var(--space-s);
 }
 
-/* Right side of the card for completed lesson info */
-.completed-lesson-right {
-  flex: 1;
-  background-color: var(--primary-tint-color); /* quieter than the lessons that are still to do */
-  color: var(--text-color);
-  padding: var(--space-s);
+.lesson-info :is(h2, h3) {
+  margin-bottom: var(--space-2xs);
+}
+
+.lesson-info p {
+  margin: 0;
+  color: var(--text-dim-color);
+}
+
+/* The best results of a completed lesson */
+.lesson-best {
   display: flex;
-  flex-direction: column;
-  justify-content: center; /* Center the content vertically */
-}
-
-@media (max-width: 575.98px) {
-  .lesson-content {
-    flex-direction: column;
-  }
-
-  .completed-lesson-right {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    padding: var(--space-xs) var(--space-s);
-  }
-
-  .completed-lesson-right p {
-    margin: 0;
-  }
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-s);
+  margin-top: auto;
+  padding: var(--space-xs) var(--space-s);
+  background-color: var(--primary-tint-color); /* quieter than the lessons that are still to do */
+  font-size: var(--text-s);
 }
 
 /* <<<<<<<<<<< TYPING >>>>>>>>>>>>> */
 
-.timer-card {
-  font-size: var(--text-m);
-  text-wrap: nowrap;
-  padding-left: var(--space-s);
-  padding-right: var(--space-s);
-  margin-bottom: var(--space-s);
-  display: inline-block; /* Makes the card size fit its content */
-}
-
 .text-display-card {
-  font-size: var(--text-xl);
-  margin-top: var(--space-s);
-  margin-bottom: var(--space-s);
+  font-size: var(--text-2xl);
+  margin-block: var(--space-s);
 }
 
 .text-display-card:focus-within {
@@ -938,8 +996,14 @@ input[type="range"], input[type="radio"] {
 }
 
 .typing-hint {
-  margin: var(--space-xs) 0 0;
+  display: grid;
+  margin-top: var(--space-xs);
   font-size: var(--text-m);
+}
+
+.typing-hint p {
+  grid-area: 1 / 1;
+  margin: 0;
 }
 
 /* Only where there is no mouse, so most likely no real keyboard either */
@@ -1007,8 +1071,7 @@ input[type="range"], input[type="radio"] {
 }
 
 .keyboard-container {
-  max-width: var(--typing-width);
-  margin: 0 auto;
+  margin-top: var(--space-m);
 }
 
 .keyboard {
@@ -1089,18 +1152,37 @@ input[type="range"], input[type="radio"] {
   text-align: center;
 }
 
+.main-results {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+.main-results dd {
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.main-results .goal {
+  display: block;
+  line-height: 1.5;
+}
+
 .result-navbar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-evenly;
-  align-items: center;
-  gap: var(--space-s);
-  margin-top: var(--space-s);
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-m);
 }
 
 @media (max-width: 575.98px) {
   .result-navbar .btn {
-    flex: 1 1 100%;
+    flex: 1 1 40%;
+    --bs-btn-padding-x: var(--space-xs);
+  }
+
+  .result-navbar .btn-primary {
+    flex-basis: 100%;
   }
 }
 
@@ -1110,6 +1192,12 @@ input[type="range"], input[type="radio"] {
   font-family: var(--header-font);
   background-color: var(--background-color);
   color: var(--text-color);
+}
+
+.landing-container .container {
+  width: var(--content-width);
+  max-width: none;
+  padding-inline: 0;
 }
 
 .hero-section {
@@ -1166,28 +1254,43 @@ input[type="range"], input[type="radio"] {
   text-align: center;
 }
 
-.feature-card {
-  padding: var(--space-m);
-  text-align: center;
-  height: 100%;
+/* The heading beside what it is about, or above it on a small screen */
+.features-section .container {
+  display: grid;
+  gap: var(--space-l) var(--space-xl);
 }
 
-.feature-icon {
-  width: 60px;
-  height: 60px;
-  margin: 0 auto var(--space-s);
-  border-radius: 50%;
-  background: var(--primary-tint-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-xl);
-  color: var(--primary-hover-color);
+.features-section .section-title {
+  margin: 0;
 }
 
-.feature-title {
-  font-size: var(--text-xl);
-  margin-bottom: var(--space-s);
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: var(--space-l) var(--space-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features h3 {
+  font-size: var(--text-l);
+}
+
+.features p {
+  margin: 0;
+  max-width: 24rem;
+  color: var(--text-dim-color);
+}
+
+@media (min-width: 992px) {
+  .features-section .container {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  .features-section .section-title {
+    text-align: left;
+  }
 }
 
 .testimonials-section {
@@ -1266,34 +1369,6 @@ input[type="range"], input[type="radio"] {
 }
 
 /* <<<<<<<<<<< USER PROFILE >>>>>>>>>>>>> */
-
-.user-profile-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 80vh;
-  padding: var(--space-l) 0;
-}
-
-.profile-title {
-  font-size: 2.5rem;
-  margin-bottom: var(--space-s);
-  font-family: var(--header-font);
-  text-align: center;
-}
-
-.profile-card {
-  max-width: 500px;
-  width: 100%;
-  padding: var(--space-m);
-  text-align: center;
-}
-
-.profile-header {
-  font-size: var(--text-2xl);
-  margin-bottom: var(--space-s);
-}
 
 /* The Stripe page, which is switched off */
 .product .description h3 {
