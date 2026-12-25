@@ -16,7 +16,7 @@ const TypingSpeedGraph = ({ userTypingData, speedGoal = 50 }) => {
 
   return (
     <Card className="graph-card">
-      <div style={{ height: 300 }} role="img" aria-label={describeGraph('typing speed', scores, ' WPM', speedGoal)}>
+      <div className="graph-plot" role="img" aria-label={describeGraph('typing speed', scores, ' WPM', speedGoal)}>
         <ResponsiveLine
           role="presentation" // described above
           animate={!prefersReducedMotion()}

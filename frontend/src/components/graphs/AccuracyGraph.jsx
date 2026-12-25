@@ -17,7 +17,7 @@ const AccuracyGraph = ({ userTypingData, accuracyGoal = 90 }) => {
 
   return (
     <Card className="graph-card">
-      <div style={{ height: 300 }} role="img" aria-label={describeGraph('accuracy', accuracies, '%', accuracyGoal)}>
+      <div className="graph-plot" role="img" aria-label={describeGraph('accuracy', accuracies, '%', accuracyGoal)}>
         <ResponsiveLine
           role="presentation" // described above
           animate={!prefersReducedMotion()}

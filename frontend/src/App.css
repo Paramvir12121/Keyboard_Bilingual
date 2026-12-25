@@ -59,6 +59,10 @@
   --primary-font: "Ubuntu Mono", monospace;
   --header-font: "Ubuntu", sans-serif;
 
+  /* The same edges for the header and the page. Wider lines are hard to read. */
+  --content-width: min(90%, 1320px);
+  --typing-width: 60rem;
+
   /* Spacing */
   --padding-card: 1.5rem;
   --padding-container: 2rem;
@@ -125,8 +129,8 @@ body {
 }
 
 .app-outlet {
-  margin-left: 5%; /* 5% of the viewport width */
-  margin-right: 5%;
+  width: var(--content-width);
+  margin-inline: auto;
   flex-grow: 1; /* Takes up all available space */
   min-width: 0;
 }
@@ -272,9 +276,21 @@ footer p {
   transition: var(--transition-ease);
 }
 
-.btn:hover {
-  transform: translateY(var(--button-hover-lift)); /* Slight lift effect on hover */
-  box-shadow: var(--button-hover-shadow);
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(var(--button-hover-lift)); /* Slight lift effect on hover */
+    box-shadow: var(--button-hover-shadow);
+  }
+}
+
+/* On touch screens, a button would look hovered until something else is tapped */
+@media (hover: none) {
+  .btn {
+    --bs-btn-hover-bg: var(--fill);
+    --bs-btn-hover-border-color: var(--fill);
+    --bs-btn-active-bg: var(--fill-hover);
+    --bs-btn-active-border-color: var(--fill-hover);
+  }
 }
 
 .btn:active {
@@ -354,6 +370,11 @@ input[type="range"], input[type="radio"] {
   background-color: var(--tertiary-color); /* Dark Slate Grey */
 }
 
+.navbar > .container-fluid {
+  width: var(--content-width);
+  padding-inline: 0;
+}
+
 .navbar .nav-link {
   padding: 0.25rem 0.5rem;
 }
@@ -396,9 +417,11 @@ input[type="range"], input[type="radio"] {
   transition: var(--transition-ease);
 }
 
-.card:hover {
-  transform: translateY(var(--button-hover-lift));
-  box-shadow: var(--button-hover-shadow);
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(var(--button-hover-lift));
+    box-shadow: var(--button-hover-shadow);
+  }
 }
 
 .card-body {
@@ -520,6 +543,19 @@ input[type="range"], input[type="radio"] {
   .layout-choice {
     flex-basis: 100%;
   }
+
+  .names-only {
+    gap: 0.5rem;
+  }
+
+  .names-only .layout-choice {
+    flex: 1 1 calc(50% - 0.25rem);
+    padding: 0.75rem 0.5rem;
+  }
+
+  .names-only .layout-choice-name {
+    font-size: 1.1rem;
+  }
 }
 
 /* <<<<<<<<<<< DASHBOARD >>>>>>>>>>>>> */
@@ -556,6 +592,22 @@ input[type="range"], input[type="radio"] {
   margin-bottom: 1rem;
 }
 
+.graph-plot {
+  height: 300px;
+}
+
+/* The graphs must not push the lessons off a phone's screen, upright or on its side */
+@media (max-width: 767.98px), (max-height: 499.98px) {
+  .graph-plot {
+    height: 170px;
+  }
+
+  .graph-card {
+    padding: 1rem;
+    margin-block: 0.5rem;
+  }
+}
+
 /* The words and the icon say it too */
 .goal-reached {
   color: var(--success-color);
@@ -583,6 +635,20 @@ input[type="range"], input[type="radio"] {
     padding-bottom: 10rem;
     position: sticky;
     top: 3rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .nav-column {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.5rem;
+  }
+
+  .nav-column .topic-button {
+    margin-top: 0;
   }
 }
 
@@ -644,9 +710,11 @@ input[type="range"], input[type="radio"] {
   overflow: hidden; /* Ensure the card's content doesn't overflow */
 }
 
-.lesson-card:hover {
-  transform: translateY(var(--button-hover-lift));
-  box-shadow: var(--button-hover-shadow);
+@media (hover: hover) {
+  .lesson-card:hover {
+    transform: translateY(var(--button-hover-lift));
+    box-shadow: var(--button-hover-shadow);
+  }
 }
 
 .lesson-link {
@@ -797,15 +865,14 @@ input[type="range"], input[type="radio"] {
 }
 
 .keyboard-container {
-  max-width: 840px;
-  width: 100%;
+  max-width: var(--typing-width);
   margin: 0 auto;
 }
 
-@media (min-width: 1440px) {
-  .keyboard-container {
-      max-width: 60%;
-  }
+.keyboard {
+  display: block;
+  width: 100%;
+  max-height: 60vh; /* the lesson text and the keyboard fit on one screen */
 }
 
 .key {
@@ -839,14 +906,27 @@ input[type="range"], input[type="radio"] {
   }
 }
 
-/* SVG text takes its colour from fill, not color */
+/* SVG text takes its colour from fill, not color. The sizes are in keys of 50, not in pixels. */
+.key-text, .key-subtext {
+  text-anchor: middle;
+}
+
 .key-text {
+  font-size: 18px;
   fill: var(--text-color);
 }
 
 .key-subtext {
-  font-size: 0.8rem;
+  font-size: 14px;
   fill: #E6E6E6; /* readable on every finger's colour */
+}
+
+.keyboard.compact .key-text {
+  font-size: 24px;
+}
+
+.keyboard.compact .key-subtext {
+  font-size: 19px;
 }
 
 /* Windows high contrast replaces every background, and with it these three signs */

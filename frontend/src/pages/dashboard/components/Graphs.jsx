@@ -15,10 +15,10 @@ const Graphs = ({ userTypingData, userSettingsData, onStartSetup, onStartTyping 
       <h1 className="visually-hidden">Dashboard</h1>
       <StatsBar userTypingData={userTypingData} userSettingsData={userSettingsData} />
       <Row>
-        <Col lg={6} className="mb-3">
+        <Col md={6} className="mb-3">
           <TypingSpeedGraph userTypingData={userTypingData} speedGoal={userSettingsData.typing_speed_goal} />
         </Col>
-        <Col lg={6} className="mb-3">
+        <Col md={6} className="mb-3">
           <AccuracyGraph userTypingData={userTypingData} accuracyGoal={userSettingsData.accuracy_goal} />
         </Col>
       </Row>

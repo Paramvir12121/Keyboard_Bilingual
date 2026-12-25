@@ -110,10 +110,14 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
             </Alert>
           )}
           {settings.show_keyboard && (
-            <div className="container-fluid">
-              <div className="keyboard-container">
-                <SingleKeyboard pressed={pressed} isWrong={session.isWrong} userKeyboardLayout={keyboardLayout} userLearningLayout={learningLayout} />
-              </div>
+            <div className="keyboard-container">
+              <SingleKeyboard
+                text={session.text}
+                pressed={pressed}
+                isWrong={session.isWrong}
+                userKeyboardLayout={keyboardLayout}
+                userLearningLayout={learningLayout}
+              />
             </div>
           )}
         </>

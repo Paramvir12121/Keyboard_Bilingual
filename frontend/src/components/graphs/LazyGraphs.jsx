@@ -15,7 +15,7 @@ const GraphUnavailable = () => (
 const withPlaceholder = (load) => {
   const Graph = lazy(() => load().catch(() => ({ default: GraphUnavailable })));
   const GraphWithPlaceholder = (props) => (
-    <Suspense fallback={<Card className="graph-card"><div style={{ height: 300 }} /></Card>}>
+    <Suspense fallback={<Card className="graph-card"><div className="graph-plot" /></Card>}>
       <Graph {...props} />
     </Suspense>
   );

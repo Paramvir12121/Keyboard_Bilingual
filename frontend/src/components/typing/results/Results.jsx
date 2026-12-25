@@ -78,6 +78,7 @@ const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboa
                     <SingleKeyboard
                         userKeyboardLayout={keyboardLayout}
                         userLearningLayout={learningLayout}
+                        text={missed.map(([key]) => key).join('')}
                         missedKeys={stats.errorKeys}
                     />
                 </div>

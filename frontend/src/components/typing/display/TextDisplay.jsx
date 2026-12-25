@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { Card } from 'react-bootstrap';
 import TypingInput from './TypingInput';
+import { keepInView } from './keepInView';
 
 const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType }) => {
   const textRef = useRef(null);
@@ -23,6 +24,21 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType }) => {
       }
     }
   }, [cursorIndex, displayText]);
+
+  // On every new line, and when a phone opens its keyboard. Not before the first letter:
+  // the title and the description come first.
+  const started = cursorIndex > 0;
+  const { top: line } = cursorPosition;
+  useEffect(() => {
+    const showCursor = () => {
+      const isTyping = started || textRef.current?.parentElement.contains(document.activeElement);
+      const letter = textRef.current?.querySelector('.current-character');
+      if (isTyping && letter) keepInView(letter);
+    };
+    showCursor();
+    window.visualViewport?.addEventListener('resize', showCursor);
+    return () => window.visualViewport?.removeEventListener('resize', showCursor);
+  }, [started, line]);
 
   let charIndex = 0; // Keeps track of the global character index
 

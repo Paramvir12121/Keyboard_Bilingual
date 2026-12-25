@@ -10,7 +10,7 @@ import { LAYOUTS } from '../../components/keyboard/keyboardLayouts';
 import ErrorMessage from '../../components/common/ErrorMessage';
 
 const LayoutChoices = ({ name, question, value, onChange, showDescriptions }) => (
-  <fieldset className="layout-choices">
+  <fieldset className={`layout-choices ${showDescriptions ? '' : 'names-only'}`}>
     <legend>{question}</legend>
     {LAYOUTS.map((layout) => (
       <label key={layout.code} className={`layout-choice ${value === layout.code ? 'selected' : ''}`}>

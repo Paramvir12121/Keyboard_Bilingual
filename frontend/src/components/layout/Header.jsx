@@ -19,7 +19,7 @@ const Header = () => {
 
     return (
         <Navbar expand="sm" className="mb-3 shadow-sm">
-            <Container className="d-flex align-items-center">
+            <Container fluid className="d-flex align-items-center">
                 <Navbar.Brand as={Link} to={signedIn ? ROUTES.DASHBOARD : ROUTES.HOME}>
                     <img src={logo} alt="Keyboard Bilingual" width="45" height="45" />
                 </Navbar.Brand>
