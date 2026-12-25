@@ -45,7 +45,7 @@ variable "api_domain_name" {
 }
 
 variable "frontend_url" {
-  description = "Where the site is served from. The backend only accepts requests from there."
+  description = "The site's second address, such as https://www.example.com. The backend accepts requests from there and from WEBSITE_URL, which is https://keyboardbilingual.com unless the secret says otherwise."
   type        = string
   default     = ""
 }

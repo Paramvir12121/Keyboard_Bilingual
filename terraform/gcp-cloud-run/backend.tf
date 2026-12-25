@@ -45,6 +45,18 @@ resource "google_cloud_run_service" "backend_service" {
           value = "/secrets/my-secret/secret_key"
         }
 
+        # These win over the same names in the secret, which may be a copy of a local .env.
+        # Debug mode shows the API docs, and echo writes every query to the logs.
+        env {
+          name  = "DEBUG"
+          value = "False"
+        }
+
+        env {
+          name  = "SQLALCHEMY_ECHO"
+          value = "False"
+        }
+
         # Add environment variable to force HTTPS
         env {
           name  = "PREFERRED_URL_SCHEME"
@@ -122,8 +134,10 @@ resource "google_secret_manager_secret_iam_member" "secret_accessor_binding" {
 # 2. Deploy frontend (which needs backend URL)
 # 3. Update backend with CORS config pointing to frontend URL
 
-# Add this to your backend.tf
+# Only without a frontend_url. Otherwise it would replace that address with this one.
 resource "null_resource" "update_backend_cors" {
+  count = var.frontend_url == "" ? 1 : 0
+
   depends_on = [
     google_cloud_run_service.backend_service,
     google_cloud_run_service.frontend_service
