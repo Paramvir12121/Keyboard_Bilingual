@@ -27,7 +27,7 @@ The application offers structured lessons, real-time feedback, and progress trac
 - AWS Cognito for secure user authentication
 - PostgreSQL database (hosted on Supabase)
 - Session management via Flask-Session
-- Stripe integration for payment processing
+- Stripe integration for payments, switched off because everything is free (`PREMIUM_FOR_SALE`)
 
 ### Database Schema
 The application uses a relational database with the following key models:

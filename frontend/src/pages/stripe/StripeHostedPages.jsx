@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import baseApi from '../../hooks/baseApi';
 import { Card, Button, Modal } from 'react-bootstrap';
 
+// Not shown anywhere: everything is free. To sell something again, put this on a page and set
+// PREMIUM_FOR_SALE=True in the backend.
 const StripeHostedPages = () => {
     const api = baseApi();
     const [showModal, setShowModal] = useState(false);

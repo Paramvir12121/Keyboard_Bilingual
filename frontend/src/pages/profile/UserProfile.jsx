@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import baseApi from '../../hooks/baseApi';
 import { useNavigate } from 'react-router-dom';
 import { Card, Button, Modal } from 'react-bootstrap';
-import StripeHostedPages from '../stripe/StripeHostedPages';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import Cookies from 'js-cookie';
 import { Context } from '../../App';
@@ -68,15 +67,10 @@ const UserProfile = () => {
                         <Card.Body>
                             <Card.Title className="profile-header">Welcome, {userData.username}!</Card.Title>
                             <Card.Text className="profile-details"><strong>Email:</strong> {userData.email}</Card.Text>
-                            <Card.Text className="profile-details"><strong>Keybord Format You are currently Learning:</strong> {settingData?.user_learning_layout}</Card.Text>
+                            <Card.Text className="profile-details"><strong>Keyboard Layout You Are Learning:</strong> {settingData?.user_learning_layout}</Card.Text>
                             <Card.Text className="profile-details"><strong>Keyboard Layout:</strong> {settingData?.keyboard_layout}</Card.Text>
                             <Card.Text className="profile-details"><strong>Keyboard Progress:</strong> {completePercentage ?? 0}%</Card.Text>
                             <Card.Text className="profile-details"><strong>Speed Goal:</strong> {settingData?.typing_speed_goal} WPM</Card.Text>
-                            {!userData.subscriber && (
-                                <Card.Text className="profile-details">
-                                <StripeHostedPages />
-                                </Card.Text>
-                            )}
                             <Button variant="danger" onClick={() => setConfirmDelete(true)} className="delete-profile-btn">
                                 Delete Profile
                             </Button>

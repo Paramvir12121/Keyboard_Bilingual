@@ -290,7 +290,13 @@ def test_lesson_results(app, alice):
 
 # --- Payments ---
 
-def test_checkout_uses_our_price_and_the_logged_in_user(alice, monkeypatch):
+def test_nothing_is_for_sale_by_default(alice, monkeypatch):
+    monkeypatch.setattr(stripe.checkout.Session, 'create', lambda **_: pytest.fail('A checkout was started'))
+    assert alice.post('/payment/create-checkout-session').status_code == 410
+
+
+def test_checkout_uses_our_price_and_the_logged_in_user(app, alice, monkeypatch):
+    monkeypatch.setitem(app.config, 'PREMIUM_FOR_SALE', True)
     created = {}
 
     def create(**kwargs):

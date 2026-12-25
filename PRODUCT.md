@@ -24,7 +24,7 @@ You keep both layouts. You learn a new one without losing the one you already us
 - Layouts offered: QWERTY, Colemak, Colemak DH, Dvorak and Workman. Each has 33 lessons that only use keys taught so far, plus three shared speed tests.
 - Terms used in the product: "learning layout" (the one being learned) and "keyboard layout" (the one on the physical keyboard).
 - Built with React, React Bootstrap and Vite.
-- Premium is a one-time payment, shown as $13.99 for "an ad-free experience and full access". No feature is limited to premium yet. Undecided: what premium includes.
+- Everything is free. There is no premium and nothing to buy, so designs must not show prices, upgrades or locked features. The Stripe code is kept but switched off.
 - Sounds, font size, custom lessons, notifications and reminders are stored but not built. Settings does not show them.
 
 ## Brand Commitments

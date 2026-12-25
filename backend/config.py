@@ -28,7 +28,10 @@ def require_ssl(uri):
 class Config:
     # No default on purpose: a guessable key is worse than refusing to start.
     SECRET_KEY = config('SECRET_KEY', cast=not_blank)
-    STRIPE_API_KEY = config('STRIPE_API_KEY')
+    # Everything is free. While this is off, nobody can start a payment and the Stripe
+    # settings below can stay empty.
+    PREMIUM_FOR_SALE = config('PREMIUM_FOR_SALE', cast=bool, default=False)
+    STRIPE_API_KEY = config('STRIPE_API_KEY', default='')
     STRIPE_PRICE_ID = config('STRIPE_PRICE_ID', default='price_1PsWPYHmg8SPUB4ZXGciQSGv')
     STRIPE_WEBHOOK_SECRET = config('STRIPE_WEBHOOK_SECRET', default=config('STRIPE_ENDPOINT_SECRET', default=''))
     PORT=config('PORT', cast=int, default=5000)

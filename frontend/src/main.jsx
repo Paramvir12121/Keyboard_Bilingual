@@ -19,7 +19,6 @@ import Signup from './auth/Singup';
 import ForgotPassoword from './auth/resetPassword/ForgotPassoword';
 import ForgotPasswordEmail from './auth/resetPassword/ForgotPasswordEmail';
 import ResetPasswordConfirm from './auth/resetPassword/ResetPasswordConfirm';
-import Checkout from './pages/stripe/Checkout';
 import ProtectedRoute from './auth/ProtectedRoutes';
 
 import LessonLists from './pages/lessons/LessonLists';
@@ -67,7 +66,6 @@ const router = createBrowserRouter([
           { path: ROUTES.USER_PROFILE, element: <UserProfile /> },
           
         
-          { path: ROUTES.CHECKOUT, element: <Checkout /> },
           { path: ROUTES.LESSON_LIST, element: <LessonLists /> },
           { path: ROUTES.LESSON_PAGE(), element: <LessonPage /> },  // Use the function to generate the route
           { path: ROUTES.SPEED_TEST, element: <SpeedTestListsPage />},  // Use the function to generate the route
