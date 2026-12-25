@@ -72,7 +72,7 @@ const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboa
                     )}
                 </Alert>
             )}
-            <Card>
+            <Card className="appear">
                 <Card.Body className='results-card'>
                     <h2 ref={headingRef} tabIndex={-1}>Lesson Results</h2>
                     <StatList

@@ -76,7 +76,7 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType }) => {
           </div>
           <div
             className={`cursor ${isWrongKey ? 'wrong' : ''}`}
-            style={{ left: cursorPosition.left, top: cursorPosition.top, width: cursorWidth }}
+            style={{ transform: `translate(${cursorPosition.left}px, ${cursorPosition.top}px)`, width: cursorWidth }}
           ></div>
           <TypingInput onType={onType} />
         </div>

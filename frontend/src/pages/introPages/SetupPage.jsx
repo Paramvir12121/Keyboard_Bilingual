@@ -10,7 +10,7 @@ import SubmitButton from '../../components/common/SubmitButton';
 import ErrorMessage from '../../components/common/ErrorMessage';
 
 const LayoutChoices = ({ name, question, help, value, onChange, showDescriptions }) => (
-  <fieldset className={`layout-choices ${showDescriptions ? '' : 'names-only'}`}>
+  <fieldset className={`layout-choices ${showDescriptions ? '' : 'names-only appear'}`}>
     <legend>{question}</legend>
     <p className="setup-help">{help}</p>
     {LAYOUTS.map((layout) => (
@@ -108,7 +108,7 @@ const SetupPage = ({ closeOverlay }) => {
 
       {/* Step 3: Enter Typing Speed Goal */}
       {learningLayout && currentLayout && (
-        <>
+        <div className="appear">
           <label htmlFor="speed-goal" className="setup-question">How fast do you want to type?</label>
           <div className="speed-goal">
             <span>30</span>
@@ -128,7 +128,7 @@ const SetupPage = ({ closeOverlay }) => {
 
           <ErrorMessage message={error} />
           <SubmitButton loading={saving} loadingText="Saving..." className="">Start Your First Lesson</SubmitButton>
-        </>
+        </div>
       )}
     </form>
   );

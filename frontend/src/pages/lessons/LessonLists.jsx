@@ -60,7 +60,7 @@ const LessonLists = ({ userTypingData }) => {
                                 active={topic === selectedTopic}
                                 aria-pressed={topic === selectedTopic}
                                 onClick={() => setChosenTopic(topic)}
-                                className='topic-button'
+                                className='toggle-button topic-button'
                                 key={topic}
                             >
                                 {topic}
@@ -70,7 +70,7 @@ const LessonLists = ({ userTypingData }) => {
                 </Col>
 
                 {/* Lessons list on the right */}
-                <Col xs={12} md={9} xl={10} className='lesson-list-column'>
+                <Col xs={12} md={9} xl={10} className='lesson-list-column appear' key={selectedTopic}>
                     <h2>{selectedTopic}</h2>
                     {TOPIC_HELP[selectedTopic] && <p>{TOPIC_HELP[selectedTopic]}</p>}
                     <Row>

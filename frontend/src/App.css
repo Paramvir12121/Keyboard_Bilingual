@@ -11,6 +11,7 @@
   --primary-hover-color: #33C4CB;
   --primary-tint-color: #19484B; /* Teal as a background, for finished lessons */
   --secondary-color: #FF6F61; /* Coral: the user's goal, and the landing page */
+  --secondary-light-color: #FF8D82; /* the same as text on teal or grey */
 
   /* Surfaces, from back to front */
   --background-color: #1C1C1C;
@@ -50,10 +51,8 @@
   /* Teal and coral, dark enough for text at both ends */
   --hero-gradient: linear-gradient(135deg, #005559, #1C1C1C 50%, #8A342B);
 
-  /* Shadows and Hover */
+  /* Shadows */
   --button-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  --button-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  --button-hover-lift: -2px;
 
   /* Fonts */
   --primary-font: "Ubuntu Mono", monospace;
@@ -79,9 +78,11 @@
   --text-xl: 1.5rem;
   --text-2xl: 1.75rem;
 
-  /* Transition. Not "all": the focus outline has to appear at once. */
-  --transition-ease: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
-    box-shadow 0.2s ease, transform 0.2s ease;
+  /* Motion answers an action or shows where something went; it never plays by itself in the app.
+     Not "all": the focus outline has to appear at once. */
+  --transition-ease: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.1s ease;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   --large-border-radius: 12px;
   --std-border-radius: 8px;
@@ -96,12 +97,6 @@
   --bs-danger-rgb: 255, 138, 128; /* --error-light-color, for .text-danger */
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --button-hover-lift: 0px;
-    --transition-ease: none;
-  }
-}
 
 /* <<<<<<<<<<< PAGE >>>>>>>>>>>>> */
 
@@ -192,57 +187,66 @@ footer p {
   justify-content: center;
   align-items: center;
   min-height: 50vh;
+  animation: loader-appear 0.2s 0.2s backwards; /* most pages are there before it is needed */
+}
+
+@keyframes loader-appear {
+  from { opacity: 0; }
 }
 
 .loader {
-  width: 8px;
-  height: 40px;
-  border-radius: 4px;
-  display: block;
-  margin: var(--space-s) auto;
-  position: relative;
-  background: currentColor;
-  color: var(--text-color);
-  box-sizing: border-box;
-  animation: animloader 0.3s 0.3s linear infinite alternate;
+  display: flex;
+  gap: 12px;
 }
 
-.loader::after, .loader::before {
-  content: '';
+.loader span {
   width: 8px;
-  height: 40px;
+  height: 48px;
   border-radius: 4px;
   background: currentColor;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  left: 20px;
-  box-sizing: border-box;
-  animation: animloader 0.3s  0.45s  linear infinite alternate;
+  animation: loader-bar 0.3s linear infinite alternate;
 }
 
-.loader::before {
-  left: -20px;
-  animation-delay: 0s;
+.loader span:nth-child(2) {
+  animation-delay: 0.15s;
 }
 
-@keyframes animloader {
-  0%   { height: 48px}
-  100% { height: 4px}
+.loader span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes loader-bar {
+  to { transform: scaleY(0.1); }
+}
+
+/* For content that takes the place of something else, such as the next step or another topic */
+.appear {
+  animation: appear 0.25s var(--ease-out);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader {
-    animation: loader-fade 1s ease-in-out infinite alternate;
+  .appear {
+    animation-name: fade;
   }
 
-  .loader::after, .loader::before {
+  .loader {
+    animation: fade 1s ease-in-out infinite alternate;
+  }
+
+  .loader span {
     animation: none;
   }
 }
 
-@keyframes loader-fade {
-  to { opacity: 0.3; }
+@keyframes fade {
+  from { opacity: 0.3; }
 }
 
 /* <<<<<<<<<<< FOCUS >>>>>>>>>>>>> */
@@ -288,13 +292,6 @@ footer p {
   transition: var(--transition-ease);
 }
 
-@media (hover: hover) {
-  .btn:hover {
-    transform: translateY(var(--button-hover-lift)); /* Slight lift effect on hover */
-    box-shadow: var(--button-hover-shadow);
-  }
-}
-
 /* On touch screens, a button would look hovered until something else is tapped */
 @media (hover: none) {
   .btn {
@@ -305,9 +302,16 @@ footer p {
   }
 }
 
+/* Pressed in. Buttons stay where they are when hovered, so that the pointer can't slip off. */
 .btn:active {
-  transform: none;
+  transform: scale(0.97);
   box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active {
+    transform: none;
+  }
 }
 
 /* Next to a main button, or for something less important */
@@ -315,6 +319,19 @@ footer p {
   --fill: var(--raised-color);
   --fill-hover: var(--raised-hover-color);
   --fill-text: var(--text-color);
+}
+
+/* One of several, of which one is chosen */
+.toggle-button {
+  --fill: var(--raised-color);
+  --fill-hover: var(--raised-hover-color);
+  --fill-text: var(--text-color);
+}
+
+.toggle-button.active {
+  --fill: var(--primary-color);
+  --fill-hover: var(--primary-hover-color);
+  --fill-text: var(--on-accent-color);
 }
 
 .btn-danger {
@@ -408,6 +425,7 @@ input[type="range"], input[type="radio"] {
   --bs-dropdown-border-radius: var(--std-border-radius);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   max-width: min(20rem, 90vw);
+  animation: fade 0.12s ease-out;
 }
 
 .small-logout-btn {
@@ -426,14 +444,6 @@ input[type="range"], input[type="radio"] {
   --bs-card-title-color: var(--text-color);
   color: var(--text-color);
   box-shadow: var(--button-shadow);
-  transition: var(--transition-ease);
-}
-
-@media (hover: hover) {
-  .card:hover {
-    transform: translateY(var(--button-hover-lift));
-    box-shadow: var(--button-hover-shadow);
-  }
 }
 
 .card-body {
@@ -639,6 +649,23 @@ input[type="range"], input[type="radio"] {
   white-space: nowrap;
 }
 
+.goal-reached svg {
+  animation: goal-reached 0.4s 0.2s var(--ease-out) backwards;
+}
+
+@keyframes goal-reached {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-reached svg {
+    animation-name: fade;
+  }
+}
+
 .graph-tooltip {
   background-color: var(--background-color);
   color: var(--text-color);
@@ -689,9 +716,6 @@ input[type="range"], input[type="radio"] {
 }
 
 .topic-button {
-  --fill: var(--raised-color);
-  --fill-hover: var(--raised-hover-color);
-  --fill-text: var(--text-color);
   --bs-btn-padding-y: 0.75rem;
   --bs-btn-padding-x: var(--space-s);
   --bs-btn-border-radius: var(--minor-border-radius);
@@ -699,12 +723,6 @@ input[type="range"], input[type="radio"] {
   width: 100%;
   margin-top: var(--space-xs);
   text-align: left; /* Align text to the left for a more button-like appearance */
-}
-
-.topic-button.active {
-  --fill: var(--primary-color);
-  --fill-hover: var(--primary-hover-color);
-  --fill-text: var(--on-accent-color);
 }
 
 .lesson-list-column {
@@ -739,8 +757,7 @@ input[type="range"], input[type="radio"] {
 
 @media (hover: hover) {
   .lesson-card:hover {
-    transform: translateY(var(--button-hover-lift));
-    box-shadow: var(--button-hover-shadow);
+    background-color: var(--raised-color);
   }
 }
 
@@ -887,7 +904,9 @@ input[type="range"], input[type="radio"] {
   height: 2px; /* Thickness of the underscore */
   background-color: var(--primary-hover-color);
   pointer-events: none;
-  transition: left 0.1s ease, top 0.1s ease;
+  left: 0;
+  top: 0;
+  transition: transform 0.1s ease-out;
 }
 
 .cursor.wrong {
@@ -971,7 +990,7 @@ input[type="range"], input[type="radio"] {
     forced-color-adjust: none;
   }
 
-  .topic-button.active, .layout-choice.selected {
+  .toggle-button.active, .layout-choice.selected {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
@@ -1047,7 +1066,7 @@ input[type="range"], input[type="radio"] {
   margin-bottom: var(--space-s);
 }
 
-.layout-explained p {
+.layout-explained p, .layout-demo {
   max-width: 40rem;
   margin: 0 auto;
   font-size: var(--text-l);
@@ -1103,6 +1122,60 @@ input[type="range"], input[type="radio"] {
 .landing-cta {
   padding: var(--space-xl) var(--space-s);
   text-align: center;
+}
+
+.layout-demo {
+  margin: var(--space-l) auto 0;
+}
+
+.layout-demo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-s);
+}
+
+.layout-demo-buttons .btn {
+  --bs-btn-padding-x: var(--space-s);
+}
+
+.layout-demo figcaption {
+  margin-top: var(--space-s);
+  color: var(--text-dim-color);
+  text-wrap: balance;
+}
+
+.demo-key {
+  fill: var(--tertiary-color);
+  rx: 10px;
+}
+
+.demo-key.home-row {
+  fill: var(--primary-tint-color);
+}
+
+.demo-letter {
+  fill: var(--text-color);
+  font-family: var(--primary-font);
+  font-size: 26px;
+  text-anchor: middle;
+  transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), fill 0.6s, opacity 0.3s;
+}
+
+/* On another key than with QWERTY */
+.demo-letter.moved {
+  fill: var(--secondary-light-color);
+}
+
+.demo-letter.elsewhere {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-letter {
+    transition: fill 0.3s;
+  }
 }
 
 /* <<<<<<<<<<< USER PROFILE >>>>>>>>>>>>> */

@@ -6,6 +6,7 @@ import Container from 'react-bootstrap/Container';
 import Row from 'react-bootstrap/Row';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBullseye, faChartLine, faGaugeHigh, faKeyboard, faListCheck, faRightLeft } from '@fortawesome/free-solid-svg-icons';
+import LayoutDemo from '../../components/keyboard/LayoutDemo';
 import ROUTES from '../../Routes';
 
 const LandingPage = () => (
@@ -30,6 +31,7 @@ const LandingPage = () => (
           It decides which letter each key types. Most keyboards use QWERTY. Layouts such as Colemak and Dvorak
           put the most common letters where your fingers already rest, so your fingers travel less.
         </p>
+        <LayoutDemo />
       </Container>
     </section>
 
