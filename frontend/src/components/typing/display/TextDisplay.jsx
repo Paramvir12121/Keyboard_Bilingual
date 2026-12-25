@@ -1,7 +1,8 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { Card } from 'react-bootstrap';
+import TypingInput from './TypingInput';
 
-const TextDisplay = ({ displayText, cursorIndex, isWrongKey }) => {
+const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType }) => {
   const textRef = useRef(null);
   const [cursorPosition, setCursorPosition] = useState({ left: 0, top: 0 });
   const [cursorWidth, setCursorWidth] = useState(0);
@@ -36,58 +37,28 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey }) => {
 
   let charIndex = 0; // Keeps track of the global character index
 
-  // Split the text into words and spaces
-  const textArray = displayText.split(/(\s+)/);
-
-  const renderedText = textArray.map((textItem, idx) => {
-    if (/\s+/.test(textItem)) {
-      // It's spaces
-      return (
-        <span key={`space-${idx}`} className="space">
-          {textItem.split('').map((char) => {
-            const index = charIndex++;
-            return (
-              <span
-                key={`char-${index}`}
-                className={`character ${
-                  index === cursorIndex
-                    ? isWrongKey
-                      ? 'current-character wrong'
-                      : 'current-character'
-                    : ''
-                }`}
-              >
-                {char === ' ' ? '\u00A0' : char}
-              </span>
-            );
-          })}
-        </span>
-      );
-    } else {
-      // It's a word
-      return (
-        <span key={`word-${idx}`} className="word">
-          {textItem.split('').map((char) => {
-            const index = charIndex++;
-            return (
-              <span
-                key={`char-${index}`}
-                className={`character ${
-                  index === cursorIndex
-                    ? isWrongKey
-                      ? 'current-character wrong'
-                      : 'current-character'
-                    : ''
-                }`}
-              >
-                {char}
-              </span>
-            );
-          })}
-        </span>
-      );
-    }
-  });
+  // Each word keeps the space after it, so that a new line never starts with a space
+  const renderedText = (displayText.match(/\S+\s*/g) || []).map((word, idx) => (
+    <span key={`word-${idx}`} className="word">
+      {word.split('').map((char) => {
+        const index = charIndex++;
+        return (
+          <span
+            key={`char-${index}`}
+            className={`character ${
+              index === cursorIndex
+                ? isWrongKey
+                  ? 'current-character wrong'
+                  : 'current-character'
+                : ''
+            }`}
+          >
+            {char === ' ' ? '\u00A0' : char}
+          </span>
+        );
+      })}
+    </span>
+  ));
 
   return (
     <Card className="text-display-card">
@@ -97,7 +68,9 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey }) => {
             {renderedText}
           </div>
           <div className="cursor" style={cursorStyle}></div>
+          <TypingInput onType={onType} />
         </div>
+        {cursorIndex === 0 && <p className="typing-hint">Tap the text to open your keyboard.</p>}
       </Card.Body>
     </Card>
   );

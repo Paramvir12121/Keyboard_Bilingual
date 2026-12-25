@@ -5,13 +5,7 @@ import useFetchSettings from '../../hooks/useFetchSettings';
 import { useNavigate } from 'react-router-dom';
 import baseApi from '../../hooks/baseApi';
 import ROUTES from '../../Routes';
-
-const keyboardLayouts = [
-  { name: 'QWERTY', code: 'qwerty', description: 'Standard layout commonly used worldwide.' },
-  { name: 'Colemak', code: 'colemak', description: 'Optimized for comfort, reducing finger movement.' },
-  { name: 'Dvorak', code: 'dvorak', description: 'Optimized for speed and typing efficiency.' },
-  { name: 'Workman', code: 'workman', description: 'Designed to minimize finger travel distance.' },
-];
+import { LAYOUTS } from '../../components/keyboard/keyboardLayouts';
 
 const SetupPage = ({ closeOverlay }) => {
   const navigate = useNavigate();
@@ -43,53 +37,29 @@ const SetupPage = ({ closeOverlay }) => {
       user_learning_layout: learningLayout,
       keyboard_layout: currentLayout,
       typing_speed_goal: parseInt(speedGoal, 10),
-      show_keyboard: true, // Ensure this matches your intended default
-      font_size: 'medium',
-      key_press_sound: true,
-      completion_sound: true,
-      error_sound: true,
-      background_music_enabled: true,
-      background_music_volume: 0.5,
-      show_success_rate: true,
-      show_average_time: true,
-      enable_error_heatmap: true,
-      accuracy_goal: 90,
-      custom_lessons: [],
-      email_notifications: true,
-      app_notifications: true,
-      reminders_enabled: true,
-      reminders_time: '18:00'
+      show_keyboard: true,
     };
 
     try {
       await updateSettings(newSettings);
+    } catch (error) {
+      console.error('Error updating settings:', error);
+      alert("Your setup wasn't saved. Please try again.");
+      return;
+    }
 
-      // Close the overlay
-      if (closeOverlay) {
-        closeOverlay();
-      }
-
-      // Navigate to the first lesson
-      const response = await api.get('/lessons/all', { withCredentials: true });
-      const lessons = response.data.lessons;
-
-      if (lessons && lessons.length > 0) {
-        const filteredLessons = lessons.filter(
-          (lesson) => lesson.keyboard_type === learningLayout || lesson.keyboard_type === 'all'
-        );
-
-        if (filteredLessons.length > 0) {
-          const firstLessonId = filteredLessons[0].id;
-          navigate(ROUTES.LESSON_PAGE(firstLessonId));
-        } else {
-          alert('No lessons found for the selected keyboard layout.');
-        }
+    try {
+      const { data } = await api.get('/lessons/all');
+      const firstLesson = data.lessons.find((lesson) => lesson.keyboard_type === learningLayout);
+      if (closeOverlay) closeOverlay();
+      if (firstLesson) {
+        navigate(ROUTES.LESSON_PAGE(firstLesson.id));
       } else {
-        alert('No lessons found.');
+        alert('Your setup is saved, but there are no lessons for this layout yet.');
       }
     } catch (error) {
-      console.error('Error updating settings or fetching lessons:', error);
-      alert("Your setup wasn't saved. Please try again.");
+      console.error('Error fetching lessons:', error);
+      alert("Your setup is saved, but we couldn't open the first lesson. Please refresh the page.");
     }
   };
 
@@ -108,7 +78,7 @@ const SetupPage = ({ closeOverlay }) => {
           marginBottom: '20px',
         }}
       >
-        {keyboardLayouts.map((layout) => (
+        {LAYOUTS.map((layout) => (
           <Card
             key={layout.name}
             onClick={() => handleLearningLayoutSelection(layout.code)}
@@ -140,7 +110,7 @@ const SetupPage = ({ closeOverlay }) => {
               marginBottom: '20px',
             }}
           >
-            {keyboardLayouts.map((layout) => (
+            {LAYOUTS.map((layout) => (
               <Card
                 key={layout.name}
                 onClick={() => handleCurrentLayoutSelection(layout.code)}

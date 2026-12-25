@@ -1,64 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { ResponsiveLine } from '@nivo/line';
-import Cookies from 'js-cookie';
 import Card from 'react-bootstrap/Card';
 
-const TypingSpeedGraph = ({ userTypingData }) => {
-  const [typingData, setTypingData] = useState([]);
-  const [speedGoal, setSpeedGoal] = useState(10);
-  const [maxScore, setMaxScore] = useState(50);
-
-  useEffect(() => {
-    const fetchTypingData = () => {
-      if (userTypingData && Array.isArray(userTypingData) && userTypingData.length > 0) {
-        const validData = userTypingData.filter(
-          (entry) => entry && typeof entry.score === 'number'
-        );
-
-        const transformedData = [
-          {
-            id: 'Typing Score',
-            data: validData.map((element, index) => ({
-              x: `Reading ${index + 1}`,
-              y: element.score,
-            })),
-          },
-        ];
-
-        // Debugging log to inspect transformed data
-        console.log("Transformed Data:", transformedData);
-
-        setTypingData(transformedData);
-
-        // Calculate maxScore based on valid data
-        const max = Math.max(50, ...validData.map((element) => element.score));
-        setMaxScore(max < 50 ? 50 : max + 10);
-      } else {
-        console.error("No valid typing data available.");
-        setTypingData([
-          {
-            id: 'Typing Score',
-            data: [{ x: 'No Data', y: 0 }],
-          },
-        ]); // Set a fallback data structure
-      }
-    };
-
-    const fetchSettings = () => {
-      const settings = Cookies.get('settings');
-      if (settings) {
-        try {
-          const parseSettings = JSON.parse(settings);
-          setSpeedGoal(parseSettings.typing_speed_goal || 10);
-        } catch (error) {
-          console.error("Invalid JSON format in settings cookie:", error);
-        }
-      }
-    };
-
-    fetchTypingData();
-    fetchSettings();
-  }, [userTypingData]);
+const TypingSpeedGraph = ({ userTypingData, speedGoal = 50 }) => {
+  const scores = userTypingData.map((entry) => entry.score).filter((score) => typeof score === 'number');
+  const typingData = [
+    { id: 'Typing Score', data: scores.map((score, index) => ({ x: `Reading ${index + 1}`, y: score })) },
+  ];
+  // Room for the best score and the goal line
+  const maxScore = Math.max(40, speedGoal, ...scores) + 10;
 
   return (
     <Card className="graph-card">
@@ -131,6 +81,7 @@ const TypingSpeedGraph = ({ userTypingData }) => {
               value: speedGoal,
               lineStyle: { stroke: 'var(--secondary-color)', strokeWidth: 2 },
               legend: `Speed Goal (${speedGoal})`,
+              textStyle: { fill: 'var(--text-color)' },
               legendPosition: 'top-left',
               legendOffsetY: -10,
               legendOffsetX: -10,

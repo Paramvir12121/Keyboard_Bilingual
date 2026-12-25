@@ -8,8 +8,8 @@ export default defineConfig({
     minify: 'terser',
     terserOptions: {
       compress: {
-        // Remove console.log in production builds
-        drop_console: true,
+        // Remove debugging output from production builds, but keep warnings and errors
+        drop_console: ['log', 'info', 'debug'],
       },
     },
   },

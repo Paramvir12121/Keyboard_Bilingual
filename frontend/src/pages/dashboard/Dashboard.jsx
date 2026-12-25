@@ -1,5 +1,5 @@
 // Dashboard.jsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Graphs from './components/Graphs';
 import LessonLists from '../lessons/LessonLists';
 import Loading from '../../components/common/Loading';
@@ -16,6 +16,7 @@ const Dashboard = () => {
   const [showSetupModal, setShowSetupModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
+  const lessonListRef = useRef(null);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -68,8 +69,13 @@ const Dashboard = () => {
 
   return (
     <div>
-      <Graphs userTypingData={userTypingData} userSettingsData={userSettingsData} />
-      <div className="lesson-list-div">
+      <Graphs
+        userTypingData={userTypingData}
+        userSettingsData={userSettingsData}
+        onStartSetup={() => setShowSetupModal(true)}
+        onStartTyping={() => lessonListRef.current?.scrollIntoView({ behavior: 'smooth' })}
+      />
+      <div className="lesson-list-div" ref={lessonListRef}>
         <LessonLists userTypingData={userTypingData} />
       </div>
 

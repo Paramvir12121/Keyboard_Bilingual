@@ -3,6 +3,7 @@ import { Container, Row, Col, Form, Button, Card, Alert } from 'react-bootstrap'
 import useFetchSettings from '../../hooks/useFetchSettings';
 import { useNavigate } from 'react-router-dom';
 import ROUTES from '../../Routes';
+import { LAYOUTS } from '../../components/keyboard/keyboardLayouts';
 
 
 const Settings = () => {
@@ -64,11 +65,7 @@ const Settings = () => {
                                     as="select"
                                     value={settings.user_learning_layout}
                                     onChange={e => handleChange('user_learning_layout', e.target.value)}>
-                                    <option value="colemak">Colemak</option>
-                                    <option value="colemakdh">Colemak DH</option>
-                                    <option value="qwerty">QWERTY</option>
-                                    <option value="dvorak">Dvorak</option>
-                                    <option value="workman">Workman</option>
+                                    {LAYOUTS.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
                                 </Form.Control>
                             </Col>
                         </Form.Group>
@@ -79,11 +76,7 @@ const Settings = () => {
                                     as="select"
                                     value={settings.keyboard_layout}
                                     onChange={e => handleChange('keyboard_layout', e.target.value)}>
-                                    <option value="colemak">Colemak</option>
-                                    <option value="colemakdh">Colemak DH</option>
-                                    <option value="qwerty">QWERTY</option>
-                                    <option value="dvorak">Dvorak</option>
-                                    <option value="workman">Workman</option>
+                                    {LAYOUTS.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
                                 </Form.Control>
                             </Col>
                         </Form.Group>
@@ -231,6 +224,8 @@ const Settings = () => {
                             <Col sm={9}>
                                 <Form.Control
                                     type="number"
+                                    min={1}
+                                    max={400}
                                     value={settings.typing_speed_goal}
                                     onChange={e => handleChange('typing_speed_goal', e.target.value)}
                                 />
@@ -241,71 +236,21 @@ const Settings = () => {
                             <Col sm={9}>
                                 <Form.Control
                                     type="number"
+                                    min={0}
+                                    max={100}
                                     value={settings.accuracy_goal}
                                     onChange={e => handleChange('accuracy_goal', e.target.value)}
-                                />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Custom Lessons</Form.Label>
-                            <Col sm={9}>
-                                <Form.Control
-                                    as="textarea"
-                                    value={(settings.custom_lessons || []).join('\n')}
-                                    onChange={e => handleChange('custom_lessons', e.target.value.split('\n'))}
                                 />
                             </Col>
                         </Form.Group>
                     </Card.Body>
                 </Card>
 
-                {/* Notifications */}
-                <Card className="mb-4">
-                    <Card.Header>Notifications</Card.Header>
-                    <Card.Body>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Email Notifications</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.email_notifications}
-                                    onChange={e => handleChange('email_notifications', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>App Notifications</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.app_notifications}
-                                    onChange={e => handleChange('app_notifications', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Reminders Enabled</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.reminders_enabled}
-                                    onChange={e => handleChange('reminders_enabled', e.target.checked)}
-                                />
-                                <Form.Label>Reminders Time</Form.Label>
-                                <Form.Control
-                                    type="time"
-                                    value={settings.reminders_time}
-                                    onChange={e => handleChange('reminders_time', e.target.value)}
-                                />
-                            </Col>
-                            {/* below button is too large, limit its size */}
-                           
-                        </Form.Group>
-                    </Card.Body>
-                    <Button variant="primary"  onClick={handleSubmit} disabled={saving} className=" m-3 btn-sm">
-                                {saving ? 'Saving...' : 'Save Settings'}
-                            </Button>
-                </Card>
+                {/* Custom lessons, notifications and reminders are stored by the backend, but
+                    nothing uses them yet, so there are no controls for them here. */}
+                <Button variant="primary" onClick={handleSubmit} disabled={saving} className="mb-4">
+                    {saving ? 'Saving...' : 'Save Settings'}
+                </Button>
             </Form>
         </Container>
     );

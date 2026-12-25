@@ -1,61 +1,60 @@
 import React, { useState, useEffect } from 'react';
 import LessonList from './LessonList';
 import baseApi from '../../hooks/baseApi';
-import { Container, Row, Col, Button } from 'react-bootstrap';
+import { getUserLesonData } from '../../hooks/getUserStats';
+import { Alert, Container, Row, Col, Button } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import Cookies from 'js-cookie';
+import ROUTES from '../../Routes';
 
+// The dashboard already has the user's results and passes them in; the lesson list page doesn't
 const LessonLists = ({ userTypingData }) => {
-    const api = baseApi();
-    const [groupedLessons, setGroupedLessons] = useState({});
-    const [keyboardLayout, setKeyboardLayout] = useState('qwerty');
+    const [groupedLessons, setGroupedLessons] = useState(null);
     const [selectedTopic, setSelectedTopic] = useState('');
     const [completedLessons, setCompletedLessons] = useState([]);
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [fetchedTypingData, setFetchedTypingData] = useState([]);
 
     useEffect(() => {
         const fetchLessons = async () => {
             try {
-                const response = await api.get('/lessons/all', { withCredentials: true });
-                const lessons = response.data.lessons;
-                const completedLessons = response.data.completed_lessons;
-                const completePercetnage = response.data.completion_percentage;
-                console.log("completePercetnage", completePercetnage);
-                Cookies.set('completePercentage', completePercetnage);
-                setCompletedLessons(response.data.completed_lessons);
+                // The server picks the lessons for the layout being learned
+                const { data } = await baseApi().get('/lessons/all');
+                Cookies.set('completePercentage', data.completion_percentage);
+                setCompletedLessons(data.completed_lessons);
 
-                const grouped = lessons.reduce((acc, lesson) => {
+                const grouped = {};
+                data.lessons.forEach((lesson) => {
                     const topic = lesson.topic || 'Uncategorized';
-                    if (!acc[topic]) {
-                        acc[topic] = [];
-                    }
-                    acc[topic].push(lesson);
-                    return acc;
-                }, {});
-
+                    grouped[topic] = [...(grouped[topic] || []), lesson];
+                });
                 setGroupedLessons(grouped);
-                if (Object.keys(grouped).length > 0) {
-                    setSelectedTopic(Object.keys(grouped)[0]);
-                }
+                setSelectedTopic(Object.keys(grouped)[0] || '');
             } catch (error) {
                 console.error('Error fetching lessons:', error);
+                setLoadFailed(true);
             }
         };
 
-        const fetchSettings = async () => {
-            const settings = Cookies.get('settings');
-            if (settings) {
-                try {
-                    const parseSettings = JSON.parse(settings);
-                    setKeyboardLayout(parseSettings.keyboard_layout || 'qwerty');
-                } catch (error) {
-                    console.error('Error parsing settings from cookies:', error);
-                }
-            }
-        };
-
-        fetchSettings();
         fetchLessons();
+        if (!userTypingData) {
+            getUserLesonData()
+                .then(setFetchedTypingData)
+                .catch((error) => console.error('Error fetching typing data:', error)); // only the scores are missing
+        }
     }, []);
-    console.log("user lessons on list", userTypingData);
+
+    if (loadFailed) {
+        return <Alert variant="danger" className="m-4">We couldn&apos;t load your lessons. Please refresh the page.</Alert>;
+    }
+    if (!groupedLessons) return null;
+    if (!selectedTopic) {
+        return (
+            <p className="m-4">
+                There are no lessons for this layout yet. You can choose another one in <Link to={ROUTES.SETTINGS}>Settings</Link>.
+            </p>
+        );
+    }
 
     return (
         <Container fluid>
@@ -78,28 +77,23 @@ const LessonLists = ({ userTypingData }) => {
 
                 {/* Lessons list on the right */}
                 <Col xs={12} md={9} xl={10} className='lesson-list-column'>
-                    {selectedTopic && groupedLessons[selectedTopic] && (
-                        <>
-                            <h2>{selectedTopic}</h2>
-                            <Row>
-                                {/* Separate completed and not completed lessons */}
-                                {groupedLessons[selectedTopic]
-                                    .filter(lesson => lesson.keyboard_type === keyboardLayout || lesson.keyboard_type === 'all')
-                                    .sort((a, b) => completedLessons.includes(a.id) - completedLessons.includes(b.id))
-                                    .map((lesson) => (
-                                        <Col key={lesson.id} xs={12}>
-                                            <LessonList
-                                                id={lesson.id}
-                                                title={lesson.title}
-                                                description={lesson.description}
-                                                completed={completedLessons.includes(lesson.id)}
-                                                userTypingData={userTypingData}
-                                            />
-                                        </Col>
-                                    ))}
-                            </Row>
-                        </>
-                    )}
+                    <h2>{selectedTopic}</h2>
+                    <Row>
+                        {/* Completed lessons go to the end */}
+                        {[...groupedLessons[selectedTopic]]
+                            .sort((a, b) => completedLessons.includes(a.id) - completedLessons.includes(b.id))
+                            .map((lesson) => (
+                                <Col key={lesson.id} xs={12}>
+                                    <LessonList
+                                        id={lesson.id}
+                                        title={lesson.title}
+                                        description={lesson.description}
+                                        completed={completedLessons.includes(lesson.id)}
+                                        userTypingData={userTypingData || fetchedTypingData}
+                                    />
+                                </Col>
+                            ))}
+                    </Row>
                 </Col>
             </Row>
         </Container>

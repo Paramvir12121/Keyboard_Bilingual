@@ -6,13 +6,13 @@ import Col from 'react-bootstrap/Col';
 import StatsBar from './StatsBar';
 import FirstLoginMessage from '../../../components/firstLogin/FirstLoginMessage';
 
-const Graphs = ({ userTypingData, userSettingsData }) => {
+const Graphs = ({ userTypingData, userSettingsData, onStartSetup, onStartTyping }) => {
   if (!userTypingData || !userSettingsData) {
     return null;
   }
 
   if (!userTypingData.length) {
-    return <FirstLoginMessage />;
+    return <FirstLoginMessage startSetup={onStartSetup} closeOverlay={onStartTyping} />;
   }
 
   return (
@@ -20,10 +20,10 @@ const Graphs = ({ userTypingData, userSettingsData }) => {
       <StatsBar userTypingData={userTypingData} userSettingsData={userSettingsData} />
       <Row>
         <Col lg={6} className="mb-3">
-          <TypingSpeedGraph userTypingData={userTypingData} />
+          <TypingSpeedGraph userTypingData={userTypingData} speedGoal={userSettingsData.typing_speed_goal} />
         </Col>
         <Col lg={6} className="mb-3">
-          <AccuracyGraph userTypingData={userTypingData} />
+          <AccuracyGraph userTypingData={userTypingData} accuracyGoal={userSettingsData.accuracy_goal} />
         </Col>
       </Row>
     </>

@@ -1,0 +1,56 @@
+// The rules of a typing session, kept apart from the screen.
+
+/** Lessons are stored with spaces between the words; older ones with commas. */
+export const lessonWords = (words = '') =>
+  words.split(words.includes(' ') ? /\s+/ : ',').map((word) => word.trim()).filter(Boolean);
+
+export const shuffled = (items) => {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+};
+
+export const newSession = (text) => ({
+  text,
+  cursor: 0,
+  isWrong: false,
+  typed: 0,
+  errors: 0,
+  errorKeys: {}, // the characters that should have been typed, and how often each was missed
+  startedAt: null,
+  endedAt: null,
+});
+
+/** Called for each typed character. The clock starts with the first and stops with the last. */
+export const typeCharacter = (session, { character, time }) => {
+  if (session.endedAt !== null) return session;
+  const expected = session.text[session.cursor];
+  const next = { ...session, typed: session.typed + 1, startedAt: session.startedAt ?? time };
+
+  if (character !== expected) {
+    return {
+      ...next,
+      isWrong: true,
+      errors: session.errors + 1,
+      errorKeys: { ...session.errorKeys, [expected]: (session.errorKeys[expected] || 0) + 1 },
+    };
+  }
+  const cursor = session.cursor + 1;
+  return { ...next, isWrong: false, cursor, endedAt: cursor === session.text.length ? time : null };
+};
+
+/** WPM uses the standard word of five characters, so short and long words count fairly. */
+export const statsOf = ({ text, typed, errors, errorKeys, startedAt, endedAt }) => {
+  const seconds = (endedAt - startedAt) / 1000;
+  return {
+    wpm: seconds > 0 ? text.length / 5 / (seconds / 60) : 0,
+    accuracy: typed > 0 ? ((typed - errors) / typed) * 100 : 0,
+    seconds,
+    typed,
+    errors,
+    errorKeys,
+  };
+};

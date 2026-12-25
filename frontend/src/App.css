@@ -269,6 +269,34 @@ a:hover {
   margin-bottom: 1rem;
 }
 
+/* Lies over the lesson text, so that tapping the text opens a phone's keyboard */
+.typing-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: text;
+  font-size: 16px; /* iPhones zoom in on anything smaller */
+}
+
+.text-display-card:focus-within {
+  outline: 2px solid var(--primary-color);
+}
+
+/* Only where there is no mouse, so most likely no real keyboard either */
+.typing-hint {
+  display: none;
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .typing-hint {
+    display: block;
+  }
+}
+
 .timer-card {
   background-color: var(--tertiary-color); /* Dark Slate Grey */
   color: var(--text-color); /* White */
@@ -431,11 +459,20 @@ a:hover {
 }
 
 .key-pressed {
-  fill: var(--success-color) !important; 
+  animation: key-pressed 0.25s step-end;
+}
+
+@keyframes key-pressed {
+  from { fill: var(--success-color); }
+}
+
+/* SVG text takes its colour from fill, not color */
+.key-text {
+  fill: var(--text-color);
 }
 .key-subtext {
   font-size: 0.8rem;
-  color: var(--text-dim-color); /* Light Grey */
+  fill: var(--text-dim-color); /* Light Grey */
 }
 
 

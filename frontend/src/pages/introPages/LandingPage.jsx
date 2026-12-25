@@ -116,7 +116,7 @@ const features = [
   { title: 'Dual Proficiency', description: 'Master a new keyboard layout without forgetting the old one.' },
   { title: 'Flexible Learning', description: 'Practice any keyboard style on your existing hardware.' },
   { title: 'Seamless Transition', description: 'Switch between layouts effortlessly as you become more comfortable.' },
-  { title: 'Tailored Lessons', description: 'Tailor your learning experience with lessons best tailored to learinig each format.' },
+  { title: 'Tailored Lessons', description: 'Learn each layout with lessons made for it, a few keys at a time.' },
   { title: 'Interactive Exercises', description: 'Engage with fun and challenging exercises to build muscle memory.' },
   { title: 'Progress Tracking', description: 'Monitor your improvement with statistics and milestones.' },
 ];

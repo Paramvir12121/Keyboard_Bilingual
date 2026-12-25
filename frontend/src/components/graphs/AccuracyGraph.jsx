@@ -1,25 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { ResponsiveLine } from '@nivo/line';
 import Card from 'react-bootstrap/Card';
 
-const AccuracyGraph = ({ userTypingData }) => {
-  const [typingData, setTypingData] = useState([]);
-
-  useEffect(() => {
-    if (userTypingData && Array.isArray(userTypingData)) {
-      const validData = userTypingData.filter((entry) => entry && typeof entry.accuracy === 'number');
-      const transformedData = [
-        {
-          id: 'Accuracy',
-          data: validData.map((entry, index) => ({
-            x: `Lesson ${index + 1}`,
-            y: entry.accuracy,
-          })),
-        },
-      ];
-      setTypingData(transformedData);
-    }
-  }, [userTypingData]);
+const AccuracyGraph = ({ userTypingData, accuracyGoal = 90 }) => {
+  const accuracies = userTypingData.map((entry) => entry.accuracy).filter((value) => typeof value === 'number');
+  const typingData = [
+    { id: 'Accuracy', data: accuracies.map((value, index) => ({ x: `Lesson ${index + 1}`, y: value })) },
+  ];
+  // Usually 70 to 100%, but low enough for the worst result and the goal to stay on the graph
+  const minAccuracy = Math.floor(Math.min(70, accuracyGoal, ...accuracies) / 10) * 10;
+  const tickSize = minAccuracy < 70 ? 10 : 5;
 
   return (
     <Card className="graph-card">
@@ -28,13 +18,13 @@ const AccuracyGraph = ({ userTypingData }) => {
           data={typingData}
           margin={{ top: 5, right: 5, bottom: 5, left: 45 }}
           xScale={{ type: 'point' }}
-          yScale={{ type: 'linear', min: 70, max: 100, stacked: false, reverse: false }}
+          yScale={{ type: 'linear', min: minAccuracy, max: 100, stacked: false, reverse: false }}
           axisLeft={{
             orient: 'left',
             legend: 'Accuracy (%)',
             legendOffset: -35,
             legendPosition: 'middle',
-            tickValues: [70, 75, 80, 85, 90, 95, 100],
+            tickValues: Array.from({ length: (100 - minAccuracy) / tickSize + 1 }, (_, i) => minAccuracy + i * tickSize),
             tickLabelComponent: (props) => (
               <text {...props} className="graph-axis-labels" />
             ),
@@ -83,6 +73,15 @@ const AccuracyGraph = ({ userTypingData }) => {
           }}
           legends={[]}
           markers={[
+            {
+              axis: 'y',
+              value: accuracyGoal,
+              lineStyle: { stroke: 'var(--secondary-color)', strokeWidth: 2 },
+              legend: `Accuracy Goal (${accuracyGoal}%)`,
+              textStyle: { fill: 'var(--text-color)' },
+              legendPosition: 'top-left',
+              legendOrientation: 'horizontal',
+            },
             {
               axis: 'y',
               value: 100,

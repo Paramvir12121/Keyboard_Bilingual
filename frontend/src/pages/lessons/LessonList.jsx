@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import ROUTES from '../../Routes';  // Import the routes
 
-const LessonList = ({ id, title, description, completed, userTypingData }) => {
+const LessonList = ({ id, title, description, completed, userTypingData = [] }) => {
     const navigate = useNavigate();
 
     const handleClick = () => {
@@ -13,12 +13,8 @@ const LessonList = ({ id, title, description, completed, userTypingData }) => {
     const lessonTypingData = userTypingData.filter(data => data.lesson_id === id);
 
     // Find the highest score and accuracy from the filtered data
-    const highestScore = lessonTypingData.length > 0 
-        ? Math.max(...lessonTypingData.map(data => data.score)) 
-        : null;
-    const highestAccuracy = lessonTypingData.length > 0 
-        ? Math.max(...lessonTypingData.map(data => data.accuracy)) 
-        : null;
+    const highestScore = Math.max(0, ...lessonTypingData.map(data => data.score));
+    const highestAccuracy = Math.max(0, ...lessonTypingData.map(data => data.accuracy));
 
     return (
         <div className={`lesson-card ${completed ? 'completed-lesson' : ''}`} onClick={handleClick}>

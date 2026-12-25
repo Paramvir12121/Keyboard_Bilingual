@@ -18,14 +18,14 @@ You keep both layouts. You learn a new one without losing the one you already us
 ## Operating Context
 - Sign up, choose the layout to learn and the layout of the physical keyboard, then set a typing speed goal.
 - The dashboard shows statistics and lessons grouped by topic. A lesson shows the text and an on-screen keyboard, followed by a results page.
-- Practice needs a physical keyboard. Lessons cannot be typed on a phone today.
+- Lessons are made for a physical keyboard. On a phone, tapping the text opens the phone's keyboard, which works but does not teach finger positions.
 
 ## Capabilities and Constraints
-- Layouts offered: QWERTY, Colemak, Colemak DH, Dvorak and Workman. Only QWERTY and Colemak have their own lessons so far.
+- Layouts offered: QWERTY, Colemak, Colemak DH, Dvorak and Workman. Each has 33 lessons that only use keys taught so far, plus three shared speed tests.
 - Terms used in the product: "learning layout" (the one being learned) and "keyboard layout" (the one on the physical keyboard).
 - Built with React, React Bootstrap and Vite.
 - Premium is a one-time payment, shown as $13.99 for "an ad-free experience and full access". No feature is limited to premium yet. Undecided: what premium includes.
-- Some settings are saved but have no effect yet, such as sounds, font size, heatmap and reminders.
+- Sounds, font size, custom lessons, notifications and reminders are stored but not built. Settings does not show them.
 
 ## Brand Commitments
 - Name: Keyboard Bilingual. Website: keyboardbilingual.com.
