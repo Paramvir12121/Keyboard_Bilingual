@@ -28,8 +28,8 @@ const SingleKeyboard = ({ pressed, isWrong, userKeyboardLayout, userLearningLayo
 
     const name = layoutName(userLearningLayout);
     const description = missedKeys
-        ? `${name} keyboard with the keys you missed coloured in. They are also listed above.`
-        : `${name} keyboard. Each finger's keys have their own colour.`;
+        ? `${name} keyboard with the keys you missed marked in red. They are also listed above.`
+        : `${name} keyboard. Each finger's keys have their own color.`;
 
     return (
         <svg
@@ -49,8 +49,8 @@ const SingleKeyboard = ({ pressed, isWrong, userKeyboardLayout, userLearningLayo
                             style={{ fill: colorOf(key) }}
                             className={`key ${isPressed ? 'key-pressed' : ''} ${isWrong ? 'wrong' : ''}`}
                         />
-                        <text x={middle} y={key.y + (key.name ? 31 : 25)} className="key-text">{key.name || labelOf(key.id, userLearningLayout)}</text>
-                        {!key.name && <text x={middle} y={key.y + 42} className="key-subtext">{labelOf(key.id, userKeyboardLayout)}</text>}
+                        <text x={middle} y={key.y + (key.name || userKeyboardLayout === userLearningLayout ? 31 : 25)} className="key-text">{key.name || labelOf(key.id, userLearningLayout)}</text>
+                        {!key.name && userKeyboardLayout !== userLearningLayout && <text x={middle} y={key.y + 42} className="key-subtext">{labelOf(key.id, userKeyboardLayout)}</text>}
                     </g>
                 );
             })}

@@ -4,7 +4,7 @@ import FirstLoginMessage from '../../../components/firstLogin/FirstLoginMessage'
 import SetupPage from '../../introPages/SetupPage';
 
 // backdrop="static": a click next to a dialog doesn't close it. Escape does.
-const FirstLoginModal = ({ showFirstLoginModal, setShowFirstLoginModal,showSetupModal,setShowSetupModal }) => {
+const FirstLoginModal = ({ layout, showFirstLoginModal, setShowFirstLoginModal, showSetupModal, setShowSetupModal }) => {
     return (
         <>
         <Modal
@@ -18,6 +18,7 @@ const FirstLoginModal = ({ showFirstLoginModal, setShowFirstLoginModal,showSetup
           <FirstLoginMessage
             heading="h2"
             headingId="first-login-title"
+            layout={layout}
             closeOverlay={() => setShowFirstLoginModal(false)}
             startSetup={() => {
               setShowFirstLoginModal(false);

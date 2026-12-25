@@ -27,7 +27,7 @@ const TypingSpeedGraph = ({ userTypingData, speedGoal = 50 }) => {
           axisBottom={null}
           axisLeft={{
             orient: 'left',
-            legend: 'Score',
+            legend: 'Speed (WPM)',
             legendOffset: -30,
             legendPosition: 'middle',
             tickValues: ticks,
@@ -56,7 +56,7 @@ const TypingSpeedGraph = ({ userTypingData, speedGoal = 50 }) => {
                 borderRadius: 'var(--minor-border-radius)',
               }}
             >
-              {point.data.yFormatted} wpm
+              {point.data.yFormatted} WPM
             </div>
           )}
           colors={['var(--primary-color)']}
@@ -87,7 +87,7 @@ const TypingSpeedGraph = ({ userTypingData, speedGoal = 50 }) => {
               axis: 'y',
               value: speedGoal,
               lineStyle: { stroke: 'var(--secondary-color)', strokeWidth: 2, strokeDasharray: '6 4' },
-              legend: `Speed Goal (${speedGoal})`,
+              legend: `Goal: ${speedGoal} WPM`,
               textStyle: { fill: 'var(--text-color)' },
               legendPosition: 'top-left',
               legendOffsetY: -10,

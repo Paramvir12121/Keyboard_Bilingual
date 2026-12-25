@@ -216,7 +216,7 @@ def layout_lessons(layout):
         second = real_words(row, known, LESSON_LENGTH, skip=first)
         if len(second) < 30:
             second += real_words(row, known, 30 - len(second), skip=second)
-        add(topic, 'Complete', 2, row, 'hard', f'Practise every key of the {topic.lower()}.', second)
+        add(topic, 'Complete', 2, row, 'hard', f'Practice every key of the {topic.lower()}.', second)
     return lessons
 
 

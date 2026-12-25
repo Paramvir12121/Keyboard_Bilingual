@@ -80,7 +80,11 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType }) => {
           ></div>
           <TypingInput onType={onType} />
         </div>
-        {cursorIndex === 0 && <p className="typing-hint">Tap the text to open your keyboard.</p>}
+        {/* Always there, so that nothing moves when the typing starts */}
+        <p className="typing-hint" style={{ visibility: started ? 'hidden' : 'visible' }}>
+          <span className="touch-only">Tap the text to open your keyboard. </span>
+          The clock starts with your first letter.
+        </p>
       </Card.Body>
     </Card>
   );

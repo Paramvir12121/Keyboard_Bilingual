@@ -105,7 +105,7 @@ def bounded_number(data, name, high):
     except (TypeError, ValueError):
         value = math.nan
     if not 0 <= value <= high:  # also false for NaN
-        lessons_ns.abort(400, f'{name} is out of range.')
+        lessons_ns.abort(400, f'The {name.replace("_", " ")} of this result is not possible.')
     return value
 
 def error_keys_to_text(error_keys):

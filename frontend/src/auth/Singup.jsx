@@ -11,16 +11,12 @@ import ROUTES from '../Routes';
 import AuthCard from './AuthCard';
 import { PASSWORD_ERROR, PASSWORD_RULES, isValidPassword } from './passwordRules';
 import ErrorMessage from '../components/common/ErrorMessage';
-import SuccessMessage from '../components/common/SuccessMessage';
 
 const FIELDS = [
     { name: 'email', label: 'Email', type: 'email', placeholder: 'Enter your email', autoComplete: 'email', maxLength: 120 },
     { name: 'username', label: 'Username', type: 'text', placeholder: 'Enter your username', autoComplete: 'username', maxLength: 80 },
     { name: 'password', label: 'Password', type: 'password', placeholder: 'Enter your password', autoComplete: 'new-password', hint: PASSWORD_RULES },
 ];
-
-// What the server answers with a 409, and the field it is about
-const TAKEN = { 'Email already exists.': 'email', 'Username already exists.': 'username' };
 
 /** The messages for the wrong fields, in the order of the form. */
 const validate = ({ email, username, password }) => {
@@ -48,7 +44,6 @@ const Signup = () => {
 
     const [formErrors, setFormErrors] = useState({});
     const [errorMessage, setErrorMessage] = useState('');
-    const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
@@ -63,7 +58,6 @@ const Signup = () => {
     const handleSignup = async (e) => {
         e.preventDefault();
         setErrorMessage('');
-        setMessage('');
 
         const form = e.target;
         const showErrors = (errors) => {
@@ -84,21 +78,18 @@ const Signup = () => {
             const response = await api.post('/auth/signup', signup, { withCredentials: true });
             if (response.data) {
                 Cookies.set('signup_username', signup.username, { expires: 1 });
-                setMessage(response.data.message);
-                setTimeout(() => {
-                    navigate(ROUTES.CONFIRM_EMAIL);
-                }, 2000);
+                navigate(ROUTES.CONFIRM_EMAIL, { state: { notice: response.data.message } });
             }
         } catch (error) {
             setLoading(false);
-            const text = errorText(error);
-            if (TAKEN[text]) showErrors({ [TAKEN[text]]: text });
-            else setErrorMessage(text);
+            const field = error.response?.data?.field; // which one is taken
+            if (field) showErrors({ [field]: errorText(error) });
+            else setErrorMessage(errorText(error));
         }
     };
 
     return (
-        <AuthCard title="Signup">
+        <AuthCard title="Sign Up">
             <Form noValidate onSubmit={handleSignup}>
                 {FIELDS.map(({ name, label, hint, ...field }) => {
                     const error = formErrors[name];
@@ -124,12 +115,11 @@ const Signup = () => {
                 })}
 
                 {errorMessage && <ErrorMessage message={errorMessage} />}
-                {message && <SuccessMessage message={message} />}
                 <br />
-                <SubmitButton loading={loading} loadingText="Signing up...">Signup</SubmitButton>
+                <SubmitButton loading={loading} loadingText="Signing up...">Sign Up</SubmitButton>
 
                 <p className="text-center">
-                    Already have an account? <Link to={ROUTES.LOGIN}>Login Here!</Link>
+                    Already have an account? <Link to={ROUTES.LOGIN}>Log In</Link>
                 </p>
             </Form>
         </AuthCard>

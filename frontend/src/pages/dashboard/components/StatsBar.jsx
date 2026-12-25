@@ -2,9 +2,10 @@ import React from 'react';
 import { Container, Row, Col } from 'react-bootstrap';
 import GoalReached from '../../../components/common/GoalReached';
 
+/** Rounded, because a tenth of a word per minute means nothing. */
 const averageOf = (values) => {
   const numbers = values.filter((value) => typeof value === 'number');
-  return numbers.length ? numbers.reduce((sum, value) => sum + value, 0) / numbers.length : 0;
+  return numbers.length ? Math.round(numbers.reduce((sum, value) => sum + value, 0) / numbers.length) : 0;
 };
 
 /** The key missed most often. The results hold entries such as 'a:3', and ',:1' for the comma. */
@@ -14,8 +15,9 @@ const mostMissedKey = (results) => {
     const count = Number(entry.slice(2));
     if (count > 0) counts[entry[0]] = (counts[entry[0]] || 0) + count;
   });
-  const [key] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] || ['None'];
-  return key === ' ' ? 'Space' : key;
+  const [key] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] || [''];
+  if (!key) return 'None so far';
+  return key === ' ' ? 'Space' : key.toUpperCase();
 };
 
 const StatsBar = ({ userTypingData, userSettingsData }) => {
@@ -23,12 +25,12 @@ const StatsBar = ({ userTypingData, userSettingsData }) => {
   const accuracy = averageOf(userTypingData.map((result) => result.accuracy));
   const stats = [
     ['Speed Goal', `${userSettingsData.typing_speed_goal || 'N/A'} WPM`],
-    ['Avg Speed (Last 5)', `${speed.toFixed(2)} WPM`, <GoalReached key="speed" value={speed} goal={userSettingsData.typing_speed_goal} />],
-    ['Problematic Key', mostMissedKey(userTypingData)],
+    ['Average Speed (Last 5)', `${speed} WPM`, <GoalReached key="speed" value={speed} goal={userSettingsData.typing_speed_goal} />],
+    ['Most Missed Key', mostMissedKey(userTypingData)],
     userSettingsData.show_success_rate
-      && ['Accuracy', `${accuracy.toFixed(2)}%`, <GoalReached key="accuracy" value={accuracy} goal={userSettingsData.accuracy_goal} />],
+      && ['Average Accuracy', `${accuracy}%`, <GoalReached key="accuracy" value={accuracy} goal={userSettingsData.accuracy_goal} />],
     userSettingsData.show_average_time
-      && ['Avg Time', `${averageOf(userTypingData.map((result) => result.completion_time)).toFixed(0)} sec`],
+      && ['Average Time', `${averageOf(userTypingData.map((result) => result.completion_time))} sec`],
   ].filter(Boolean);
 
   return (

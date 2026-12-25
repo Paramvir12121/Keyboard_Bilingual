@@ -9,13 +9,11 @@ import AuthCard from '../AuthCard';
 import ROUTES from '../../Routes';
 import { useNavigate } from "react-router-dom";
 import ErrorMessage from "../../components/common/ErrorMessage";
-import SucessMessage from "../../components/common/SuccessMessage";
 // import Cookies from 'js-cookie';
 
 const ForgotPasswordEmail = () => {
     const [email, setEmail] = useState('');
     const [error, setError] = useState(null);
-    const [message, setMessage] = useState(null);
     const [sending, setSending] = useState(false);
     const navigate = useNavigate();
 
@@ -25,14 +23,12 @@ const ForgotPasswordEmail = () => {
         Cookies.set('forgot_password_email', email.trim());
         Cookies.remove('forgot_password_username');
         setError(null);
-        setMessage(null);
         setSending(true); // stays on until the next page: each request sends an email, and only a few are allowed
         try {
             const api = baseApi();
             const response = await api.post('/auth/reset_forgotten_password_request', { email: email.trim() }, {withCredentials: true});
             if (response.status === 201) {
-                setMessage(response.data.message);
-                setTimeout(() => navigate(ROUTES.RESET_PASSWORD_CONFIRM), 2000);
+                navigate(ROUTES.RESET_PASSWORD_CONFIRM, { state: { notice: response.data.message } });
             }
         } catch (error) {
             setError(errorText(error));
@@ -41,13 +37,12 @@ const ForgotPasswordEmail = () => {
     };
 
   return (
-    <AuthCard title="Forgot Password?">
+    <AuthCard title="Reset Your Password">
         <Form onSubmit={handleSubmit}>
             <p id="reset-help">We&apos;ll email you a code to set a new password.</p>
             <Form.Group controlId="Email" className="mb-3">
                 <Form.Label>Email</Form.Label>
                 <Form.Control
-                    placeholder="Enter your email"
                     type="email"
                     required
                     value={email}
@@ -56,15 +51,15 @@ const ForgotPasswordEmail = () => {
                     onChange={(e) => setEmail(e.target.value)}
                 />
             </Form.Group>
-            {error ? <ErrorMessage message={error} /> : message && <SucessMessage message={message} />}
-            <SubmitButton loading={sending} loadingText="Sending...">Request Code</SubmitButton>
+            {error && <ErrorMessage message={error} />}
+            <SubmitButton loading={sending} loadingText="Sending...">Email Me a Code</SubmitButton>
             <div className="text-center">
                 Know your username? <Link to={ROUTES.FORGOT_PASSWORD}>Use it instead</Link><br />
-                Don&apos;t have an account? <Link to={ROUTES.SIGNUP}>Signup</Link> here!
+                Don&apos;t have an account? <Link to={ROUTES.SIGNUP}>Sign Up</Link>
             </div>
         </Form>
     </AuthCard>
   )
 }
 
-export default ForgotPasswordEmail
+export default ForgotPasswordEmail;

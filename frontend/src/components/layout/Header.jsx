@@ -35,13 +35,13 @@ const Header = () => {
                                 className="me-2"
                                 onClick={() => navigate(ROUTES.LOGIN)}
                             >
-                                Login
+                                Log In
                             </Button>
                             <Button
                                 variant="primary"
                                 onClick={() => navigate(ROUTES.SIGNUP)}
                             >
-                                Signup
+                                Sign Up
                             </Button>
                         </div>
                     )}

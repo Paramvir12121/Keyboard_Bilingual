@@ -31,12 +31,12 @@ const router = createBrowserRouter([
         errorElement: <ErrorPage />,
         children: [
           { index: true, element: <LandingPage /> },
-          page(ROUTES.LOGIN, 'Login', () => import('./auth/Login')),
-          page(ROUTES.CONFIRM_EMAIL, 'Confirm Email', () => import('./auth/misc/ConfirmEmail')),
-          page(ROUTES.SIGNUP, 'Signup', () => import('./auth/Singup')),
-          page(ROUTES.FORGOT_PASSWORD, 'Forgot Password', () => import('./auth/resetPassword/ForgotPassoword')),
-          page(ROUTES.FORGOT_PASSWORD_EMAIL, 'Forgot Password', () => import('./auth/resetPassword/ForgotPasswordEmail')),
-          page(ROUTES.RESET_PASSWORD_CONFIRM, 'Reset Password', () => import('./auth/resetPassword/ResetPasswordConfirm')),
+          page(ROUTES.LOGIN, 'Log In', () => import('./auth/Login')),
+          page(ROUTES.CONFIRM_EMAIL, 'Confirm Your Email', () => import('./auth/misc/ConfirmEmail')),
+          page(ROUTES.SIGNUP, 'Sign Up', () => import('./auth/Singup')),
+          page(ROUTES.FORGOT_PASSWORD, 'Reset Your Password', () => import('./auth/resetPassword/ForgotPassoword')),
+          page(ROUTES.FORGOT_PASSWORD_EMAIL, 'Reset Your Password', () => import('./auth/resetPassword/ForgotPasswordEmail')),
+          page(ROUTES.RESET_PASSWORD_CONFIRM, 'Set a New Password', () => import('./auth/resetPassword/ResetPasswordConfirm')),
           {
             element: <ProtectedRoute />,
             children: [

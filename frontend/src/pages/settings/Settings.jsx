@@ -67,16 +67,18 @@ const Settings = () => {
             <Form noValidate onSubmit={handleSubmit}>
                 {/* General Settings */}
                 <Card className="mb-4">
-                    <Card.Header as="h2" className="h6">General Settings</Card.Header>
+                    <Card.Header as="h2" className="h6">Layouts</Card.Header>
                     <Card.Body>
                     <Form.Group as={Row} className="mb-3" controlId="learning-layout">
                             <Form.Label column sm={3}>Learning Layout</Form.Label>
                             <Col sm={9}>
                                 <Form.Select
                                     value={settings.user_learning_layout}
+                                    aria-describedby="user-learning-layout-help"
                                     onChange={e => handleChange('user_learning_layout', e.target.value)}>
                                     {LAYOUTS.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
                                 </Form.Select>
+                                <Form.Text id="user-learning-layout-help">The lessons are made for this layout.</Form.Text>
                             </Col>
                         </Form.Group>
                         <Form.Group as={Row} className="mb-3" controlId="keyboard-layout">
@@ -84,9 +86,11 @@ const Settings = () => {
                             <Col sm={9}>
                                 <Form.Select
                                     value={settings.keyboard_layout}
+                                    aria-describedby="keyboard-layout-help"
                                     onChange={e => handleChange('keyboard_layout', e.target.value)}>
                                     {LAYOUTS.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
                                 </Form.Select>
+                                <Form.Text id="keyboard-layout-help">What your keyboard types now. Lessons work without changing it.</Form.Text>
                             </Col>
                         </Form.Group>
                         
@@ -189,10 +193,10 @@ const Settings = () => {
 
                 {/* Feedback Settings */}
                 <Card className="mb-4">
-                    <Card.Header as="h2" className="h6">Feedback Settings</Card.Header>
+                    <Card.Header as="h2" className="h6">Results</Card.Header>
                     <Card.Body>
                         <Form.Group as={Row} className="mb-3" controlId="show-success-rate">
-                            <Form.Label column sm={3}>Show Success Rate</Form.Label>
+                            <Form.Label column sm={3}>Show Average Accuracy</Form.Label>
                             <Col sm={9}>
                                 <Form.Check
                                     type="switch"
@@ -212,7 +216,7 @@ const Settings = () => {
                             </Col>
                         </Form.Group>
                         <Form.Group as={Row} className="mb-3" controlId="error-heatmap">
-                            <Form.Label column sm={3}>Enable Error Heatmap</Form.Label>
+                            <Form.Label column sm={3}>Mark Missed Keys on a Keyboard</Form.Label>
                             <Col sm={9}>
                                 <Form.Check
                                     type="switch"
@@ -226,7 +230,7 @@ const Settings = () => {
 
                 {/* Advanced Learning Options */}
                 <Card className="mb-4">
-                    <Card.Header as="h2" className="h6">Advanced Learning Options</Card.Header>
+                    <Card.Header as="h2" className="h6">Goals</Card.Header>
                     <Card.Body>
                         {GOALS.map(({ name, id, label, min, max }) => (
                             <Form.Group as={Row} className="mb-3" controlId={id} key={name}>

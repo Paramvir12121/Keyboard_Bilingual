@@ -9,9 +9,10 @@ import ROUTES from '../../Routes';
 import { LAYOUTS } from '../../components/keyboard/keyboardLayouts';
 import ErrorMessage from '../../components/common/ErrorMessage';
 
-const LayoutChoices = ({ name, question, value, onChange, showDescriptions }) => (
+const LayoutChoices = ({ name, question, help, value, onChange, showDescriptions }) => (
   <fieldset className={`layout-choices ${showDescriptions ? '' : 'names-only'}`}>
     <legend>{question}</legend>
+    <p className="setup-help">{help}</p>
     {LAYOUTS.map((layout) => (
       <label key={layout.code} className={`layout-choice ${value === layout.code ? 'selected' : ''}`}>
         <span className="layout-choice-name">
@@ -88,6 +89,7 @@ const SetupPage = ({ closeOverlay }) => {
       <LayoutChoices
         name="learning-layout"
         question="Which layout do you want to learn?"
+        help="A layout decides which letter each key types. Coming from QWERTY, Colemak moves the fewest keys."
         value={learningLayout}
         onChange={setLearningLayout}
         showDescriptions
@@ -97,7 +99,8 @@ const SetupPage = ({ closeOverlay }) => {
       {learningLayout && (
         <LayoutChoices
           name="current-layout"
-          question="Which layout does your keyboard use now?"
+          question="Which layout do you type on now?"
+          help="If the top row of letters starts with Q W E R T Y, choose QWERTY. You keep this keyboard as it is."
           value={currentLayout}
           onChange={setCurrentLayout}
         />
@@ -106,7 +109,7 @@ const SetupPage = ({ closeOverlay }) => {
       {/* Step 3: Enter Typing Speed Goal */}
       {learningLayout && currentLayout && (
         <>
-          <label htmlFor="speed-goal" className="setup-question">What is your typing speed goal?</label>
+          <label htmlFor="speed-goal" className="setup-question">How fast do you want to type?</label>
           <div className="speed-goal">
             <span>30</span>
             <input
@@ -121,7 +124,7 @@ const SetupPage = ({ closeOverlay }) => {
             />
             <span>100</span>
           </div>
-          <p>Your goal: {speedGoal} words per minute (WPM)</p>
+          <p>Your goal: {speedGoal} words per minute (WPM). You can change it in Settings at any time.</p>
 
           <ErrorMessage message={error} />
           <Button type="submit" disabled={saving}>

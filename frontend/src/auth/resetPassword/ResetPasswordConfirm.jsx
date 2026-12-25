@@ -8,7 +8,7 @@ import SubmitButton from '../../components/common/SubmitButton';
 import { cleanCode } from '../cleanCode';
 import AuthCard from '../AuthCard';
 import { PASSWORD_ERROR, PASSWORD_RULES, isValidPassword } from '../passwordRules';
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import ErrorMessage from "../../components/common/ErrorMessage";
 import SuccessMessage from "../../components/common/SuccessMessage";
 import ROUTES from "../../Routes";
@@ -16,7 +16,7 @@ import ROUTES from "../../Routes";
 const ResetPasswordConfirm = () => {
     const [code, setCode] = useState('');
     const [error, setError] = useState(null);
-    const [message, setMessage] = useState(null);
+    const { state } = useLocation(); // says that the code is on its way
     const [password, setPassword] = useState('');
     const [sending, setSending] = useState(false);
     // Remembered from the page before. Gone on another device, or after the browser was closed.
@@ -44,8 +44,7 @@ const ResetPasswordConfirm = () => {
             });
             Cookies.remove('forgot_password_username');
             Cookies.remove('forgot_password_email');
-            setMessage(response.data.message);
-            setTimeout(() => navigate(ROUTES.LOGIN), 1500);
+            navigate(ROUTES.LOGIN, { state: { notice: response.data.message } });
         } catch (error) {
             setError(errorText(error));
             setSending(false);
@@ -54,6 +53,7 @@ const ResetPasswordConfirm = () => {
 
     return (
         <AuthCard title="Set a New Password">
+            {state?.notice && !error && <SuccessMessage message={state.notice} />}
             <Form onSubmit={handleSubmit}>
                 {!isRemembered && (
                     <Form.Group controlId="Account" className="mb-3">
@@ -70,7 +70,6 @@ const ResetPasswordConfirm = () => {
                 <Form.Group controlId="VerificationCode" className="mb-3">
                     <Form.Label>Verification Code</Form.Label>
                     <Form.Control
-                        placeholder="Enter the code from the email"
                         type="text"
                         required
                         value={code}
@@ -82,7 +81,6 @@ const ResetPasswordConfirm = () => {
                 <Form.Group controlId="Password" className="mb-3">
                     <Form.Label>New Password</Form.Label>
                     <Form.Control
-                        placeholder="Enter new password"
                         type="password"
                         required
                         autoComplete="new-password"
@@ -91,10 +89,10 @@ const ResetPasswordConfirm = () => {
                     />
                     <Form.Text id="password-rules">{PASSWORD_RULES}</Form.Text>
                 </Form.Group>
-                {error ? <ErrorMessage message={error} /> : message && <SuccessMessage message={message} />}
+                {error && <ErrorMessage message={error} />}
                 <SubmitButton loading={sending} loadingText="Saving...">Set New Password</SubmitButton>
                 <div className="text-center">
-                    Didn&apos;t get a code? <Link to={ROUTES.FORGOT_PASSWORD}>Request another one</Link>
+                    Didn&apos;t get a code? <Link to={ROUTES.FORGOT_PASSWORD}>Request a new one</Link>
                 </div>
             </Form>
         </AuthCard>

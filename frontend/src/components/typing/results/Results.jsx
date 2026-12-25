@@ -7,11 +7,12 @@ import SingleKeyboard from '../../keyboard/SingleKeyboard';
 
 const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboardLayout, learningLayout }) => {
     const [saveError, setSaveError] = useState('');
+    const [canRetry, setCanRetry] = useState(true);
     const [saving, setSaving] = useState(false);
     const saveState = useRef(''); // 'sending' or 'saved': one result per lesson, whoever calls save()
     const headingRef = useRef(null);
 
-    const save = async () => {
+    const save = async (retries = 3) => {
         if (saveState.current) return;
         saveState.current = 'sending';
         setSaving(true);
@@ -31,8 +32,13 @@ const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboa
             console.error('Could not save the result:', error);
             saveState.current = '';
             setSaveError(errorText(error));
-            // Also after the user has left this page, so that the result isn't lost
-            if (!navigator.onLine) window.addEventListener('online', save, { once: true });
+            setCanRetry(error.response?.status !== 400); // the server would refuse the same result again
+            // Only when nothing was sent, or the result could be saved twice. This goes on after the
+            // user has left the page, so that the result isn't lost.
+            if (error.code === 'ERR_NETWORK') {
+                if (!navigator.onLine) window.addEventListener('online', () => save(), { once: true });
+                else if (retries > 0) setTimeout(() => save(retries - 1), 2000); // 'online' can come too early
+            }
         } finally {
             setSaving(false);
         }
@@ -50,24 +56,26 @@ const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboa
             {saveError && (
                 <Alert variant="danger" className="d-flex justify-content-between align-items-center">
                     Your result wasn&apos;t saved. {saveError}
-                    <Button variant="danger" onClick={save} disabled={saving}>
-                        {saving ? 'Saving...' : 'Save result'}
-                    </Button>
+                    {canRetry && (
+                        <Button variant="danger" onClick={() => save()} disabled={saving}>
+                            {saving ? 'Saving...' : 'Save Result'}
+                        </Button>
+                    )}
                 </Alert>
             )}
             <Card>
                 <Card.Body className='results-card'>
-                    <h2 ref={headingRef} tabIndex={-1}>Typing Test Results</h2>
-                    <div><strong>Words Per Minute:</strong> {stats.wpm.toFixed(2)} <GoalReached value={stats.wpm} goal={speedGoal} /></div>
-                    <div><strong>Accuracy:</strong> {stats.accuracy.toFixed(2)}% <GoalReached value={stats.accuracy} goal={accuracyGoal} /></div>
-                    <div><strong>Error Count:</strong> {stats.errors}</div>
-                    <div><strong>Total Characters:</strong> {stats.typed}</div>
-                    <div><strong>Time Elapsed:</strong> {stats.seconds.toFixed(1)} seconds</div>
+                    <h2 ref={headingRef} tabIndex={-1}>Lesson Results</h2>
+                    <div><strong>Speed:</strong> {Math.round(stats.wpm)} WPM <GoalReached value={Math.round(stats.wpm)} goal={speedGoal} /></div>
+                    <div><strong>Accuracy:</strong> {Math.round(stats.accuracy)}% <GoalReached value={Math.round(stats.accuracy)} goal={accuracyGoal} /></div>
+                    <div><strong>Mistakes:</strong> {stats.errors}</div>
+                    <div><strong>Letters and Spaces Typed:</strong> {stats.typed}</div>
+                    <div><strong>Time:</strong> {Math.round(stats.seconds)} seconds</div>
                     {missed.length > 0 && (
                         <div>
                             <strong>Keys You Missed:</strong>
                             {missed.map(([key, count]) => (
-                                <div key={key}>{key === ' ' ? 'Space' : key}: {count}</div>
+                                <div key={key}>{key === ' ' ? 'Space' : key.toUpperCase()}: {count}</div>
                             ))}
                         </div>
                     )}

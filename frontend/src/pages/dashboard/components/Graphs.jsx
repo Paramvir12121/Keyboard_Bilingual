@@ -7,7 +7,7 @@ import FirstLoginMessage from '../../../components/firstLogin/FirstLoginMessage'
 
 const Graphs = ({ userTypingData, userSettingsData, onStartSetup, onStartTyping }) => {
   if (!userTypingData.length) {
-    return <FirstLoginMessage startSetup={onStartSetup} closeOverlay={onStartTyping} />;
+    return <FirstLoginMessage layout={userSettingsData.user_learning_layout} startSetup={onStartSetup} closeOverlay={onStartTyping} />;
   }
 
   return (

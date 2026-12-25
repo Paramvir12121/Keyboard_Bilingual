@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import SuccessMessage from '../../components/common/SuccessMessage';
 import baseApi from '../../hooks/baseApi';
@@ -13,7 +13,8 @@ import Form from 'react-bootstrap/Form';
 
 const ConfirmEmail = () => {
     const [error, setError] = useState(''); // Error state
-    const [message, setMessage] = useState('');
+    const { state } = useLocation();
+    const [message, setMessage] = useState(state?.notice || ''); // from signup
     // Empty if the cookie from signup is gone, e.g. on another device
     const [username, setUsername] = useState(Cookies.get('signup_username') || '');
     const [verificationCode, setVerificationCode] = useState('');
@@ -52,12 +53,13 @@ const ConfirmEmail = () => {
         });
         if (data) {
             Cookies.remove('signup_username');
-            navigate(ROUTES.LOGIN); // Navigate using ROUTES
+            navigate(ROUTES.LOGIN, { state: { notice: data.message } });
         }
     };
 
     return (
-        <AuthCard title="Confirm Email">
+        <AuthCard title="Confirm Your Email">
+            {message && <SuccessMessage message={message} />}
             <Form onSubmit={handleConfirmEmail}>
                 <Form.Group controlId="username" className="mb-3">
                     <Form.Label>Username</Form.Label>
@@ -74,22 +76,25 @@ const ConfirmEmail = () => {
                     <Form.Label>Verification Code</Form.Label>
                     <Form.Control
                         type="text"
-                        placeholder="Enter verification code"
                         value={verificationCode}
                         autoComplete="one-time-code"
                         inputMode="numeric"
                         required
+                        aria-describedby="code-help"
                         onChange={handleVerificationCodeChange}
                     />
+                    <Form.Text id="code-help">
+                        It&apos;s in the email we sent you. If it doesn&apos;t arrive within a few minutes, check your
+                        spam folder or request a new code.
+                    </Form.Text>
                 </Form.Group>
 
                 <div className="d-flex justify-content-center gap-2 mt-3">
-                    <Button type="submit" size="sm" className="w-auto" disabled={sending}>Confirm</Button>
-                    <Button onClick={handleResendCode} size="sm" variant="secondary" className="w-auto" disabled={sending || !username.trim()}>Resend Code</Button>
+                    <Button type="submit" size="sm" className="w-auto" disabled={sending}>Confirm Email</Button>
+                    <Button onClick={handleResendCode} size="sm" variant="secondary" className="w-auto" disabled={sending || !username.trim()}>Send a New Code</Button>
                 </div>
                 
                 {error && <ErrorMessage message={error} />}
-                {message && <SuccessMessage message={message} />}
             </Form>
         </AuthCard>
     );

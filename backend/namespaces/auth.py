@@ -23,7 +23,10 @@ auth_ns = Namespace('auth', description='User Authentication APIs namespace')
 # Never log request bodies, tokens, cookies or session contents in this file.
 
 BAD_LOGIN = 'Username or password is incorrect.'
-BAD_CODE = 'That code is invalid or has expired. Please request a new one.'
+BAD_CODE = 'That code is wrong or has expired. Check it, or request a new one.'
+TOO_MANY_ATTEMPTS = 'Too many attempts. Please wait a while and try again.'
+EMAIL_TAKEN = {'message': 'There is already an account with this email address.', 'field': 'email'}
+USERNAME_TAKEN = {'message': 'This username is taken. Please choose another one.', 'field': 'username'}
 SESSION_EXPIRED = 'Your session has expired. Please log in again.'
 RESET_REQUESTED = ("If that account exists, we've sent a code to its email address. "
                    "If nothing arrives, wait a few minutes and try again.")
@@ -38,9 +41,9 @@ COGNITO_ERRORS = {
     'CodeMismatchException': (BAD_CODE, 400),
     'ExpiredCodeException': (BAD_CODE, 400),
     'InvalidParameterException': ('Please check the details you entered and try again.', 400),
-    'LimitExceededException': ('Attempt limit exceeded, please try after some time.', 429),
-    'TooManyRequestsException': ('Too many requests. Please try again later.', 429),
-    'TooManyFailedAttemptsException': ('Attempt limit exceeded, please try after some time.', 429),
+    'LimitExceededException': (TOO_MANY_ATTEMPTS, 429),
+    'TooManyRequestsException': (TOO_MANY_ATTEMPTS, 429),
+    'TooManyFailedAttemptsException': (TOO_MANY_ATTEMPTS, 429),
 }
 
 
@@ -253,9 +256,9 @@ class SignUp(Resource):
             return {'message': 'Please use a shorter username or email address.'}, 400
 
         if User.query.filter(func.lower(User.email) == email.lower()).first():
-            return {'message': 'Email already exists.'}, 409
+            return EMAIL_TAKEN, 409
         if User.query.filter(func.lower(User.username) == username.lower()).first():
-            return {'message': 'Username already exists.'}, 409
+            return USERNAME_TAKEN, 409
 
         client = get_cognito_client()
         client_id = current_app.config['COGNITO_CLIENT_ID']
@@ -272,7 +275,7 @@ class SignUp(Resource):
                     {'Name': 'preferred_username', 'Value': username},
                 ],
             )
-            return {'message': 'Signup successful, please confirm your email!'}, 200
+            return {'message': 'Almost done. We have emailed you a code to confirm your address.'}, 200
         except ClientError as error:
             if error_code(error) != 'UsernameExistsException':
                 return handle_cognito_error(error)
@@ -287,7 +290,7 @@ class SignUp(Resource):
             return {'message': 'You already signed up with this username. We have sent a new code to the email you used.'}, 200
         except ClientError as error:
             if error_code(error) == 'InvalidParameterException':  # already confirmed
-                return {'message': 'Username already exists.'}, 409
+                return USERNAME_TAKEN, 409
             return handle_cognito_error(error)
 
 

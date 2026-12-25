@@ -49,7 +49,7 @@ const UserProfile = () => {
     const { user, settings, progress } = data;
     return (
         <div className="user-profile-container">
-            <h1 className="profile-title">User Profile</h1>
+            <h1 className="profile-title">Profile</h1>
             <Card className="profile-card">
                 <Card.Body>
                     {/* bdi: a name in Arabic or Hebrew must not reorder the text around it */}

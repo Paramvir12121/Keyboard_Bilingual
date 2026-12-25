@@ -3,11 +3,11 @@
 // The backend has the same layouts in backend/lesson_data.py.
 
 export const LAYOUTS = [
-  { code: 'qwerty', name: 'QWERTY', description: 'Standard layout commonly used worldwide.' },
-  { code: 'colemak', name: 'Colemak', description: 'Optimized for comfort, reducing finger movement.' },
-  { code: 'colemakdh', name: 'Colemak DH', description: 'Colemak with less sideways reaching for the index fingers.' },
-  { code: 'dvorak', name: 'Dvorak', description: 'Optimized for speed and typing efficiency.' },
-  { code: 'workman', name: 'Workman', description: 'Designed to minimize finger travel distance.' },
+  { code: 'qwerty', name: 'QWERTY', description: 'The layout on most keyboards.' },
+  { code: 'colemak', name: 'Colemak', description: 'Puts the most common letters under your fingers. Moves 17 keys and keeps Z, X, C and V in place.' },
+  { code: 'colemakdh', name: 'Colemak DH', description: 'Colemak with D and H on the bottom row, so your index fingers reach sideways less.' },
+  { code: 'dvorak', name: 'Dvorak', description: 'Vowels under your left hand, common consonants under your right. Almost every key moves.' },
+  { code: 'workman', name: 'Workman', description: 'Puts common letters on the keys that are easiest to reach. Moves 21 keys.' },
 ];
 
 export const layoutName = (code) => LAYOUTS.find((layout) => layout.code === code)?.name || 'QWERTY';

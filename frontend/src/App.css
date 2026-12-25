@@ -521,6 +521,12 @@ input[type="range"], input[type="radio"] {
   height: 1.1rem;
 }
 
+.setup-help {
+  width: 100%;
+  margin: -0.75rem 0 0;
+  text-wrap: balance;
+}
+
 .speed-goal {
   display: flex;
   align-items: center;
@@ -806,17 +812,26 @@ input[type="range"], input[type="radio"] {
   font-size: 16px; /* iPhones zoom in on anything smaller */
 }
 
-/* Only where there is no mouse, so most likely no real keyboard either */
 .typing-hint {
-  display: none;
   margin: 0.5rem 0 0;
   font-size: 1rem;
 }
 
+/* Only where there is no mouse, so most likely no real keyboard either */
+.touch-only {
+  display: none;
+}
+
 @media (hover: none) and (pointer: coarse) {
-  .typing-hint {
-    display: block;
+  .touch-only {
+    display: inline;
   }
+}
+
+.keyboard-legend {
+  margin: 0.75rem 0 0;
+  color: var(--text-dim-color);
+  text-align: center;
 }
 
 .word {
@@ -1000,6 +1015,22 @@ input[type="range"], input[type="radio"] {
 
 .features-section {
   padding: 4rem 0;
+}
+
+.layout-explained {
+  padding: 4rem 0 0;
+  text-align: center;
+}
+
+.layout-explained .section-title {
+  margin-bottom: 1rem;
+}
+
+.layout-explained p {
+  max-width: 40rem;
+  margin: 0 auto;
+  font-size: 1.2rem;
+  color: var(--text-dim-color);
 }
 
 .section-title {

@@ -77,7 +77,7 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
       <p className="visually-hidden" role="status">{announcement}</p>
       <Card className="timer-card">
         <Card.Body>
-          <Card.Text>Session: {stats ? Math.round(stats.seconds) : seconds} sec</Card.Text>
+          <Card.Text>Time: {stats ? Math.round(stats.seconds) : seconds} sec</Card.Text>
         </Card.Body>
       </Card>
 
@@ -118,6 +118,11 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
                 userKeyboardLayout={keyboardLayout}
                 userLearningLayout={learningLayout}
               />
+              <p className="keyboard-legend">
+                {learningLayout === keyboardLayout
+                  ? 'Each color is one finger.'
+                  : `Large letters: ${layoutName(learningLayout)}. Small letters: your ${layoutName(keyboardLayout)} keyboard. Each color is one finger.`}
+              </p>
             </div>
           )}
         </>

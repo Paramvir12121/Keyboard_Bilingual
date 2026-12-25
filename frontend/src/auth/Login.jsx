@@ -18,10 +18,11 @@ const Login = () => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState(null);
-    const [message, setMessage] = useState(null);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const { state } = useLocation();
+    // Why the user is here: from the page before, or because a page needs a login
+    const notice = state?.notice || (state?.returnTo && 'Please log in to continue.');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -29,7 +30,6 @@ const Login = () => {
         if (loading) return; // Prevent multiple submissions
 
         setError(null);
-        setMessage(null);
         setLoading(true);
 
         try {
@@ -38,7 +38,6 @@ const Login = () => {
             if (response.data) {
                 startLocalSession(response.data);
                 setSignedIn(true);
-                setMessage('Login successful');
                 // Back to the page that asked for the login (see ProtectedRoutes.jsx)
                 navigate(state?.returnTo || ROUTES.DASHBOARD, { replace: true });
             }
@@ -56,12 +55,12 @@ const Login = () => {
     };
 
     return (
-        <AuthCard title="Login">
+        <AuthCard title="Log In">
+            {notice && !error && <SuccessMessage message={notice} />}
             <Form onSubmit={handleSubmit}>
                 <Form.Group controlId="username" className="mb-3">
                     <Form.Label>Username</Form.Label>
                     <Form.Control
-                        placeholder="Enter your username"
                         type="text"
                         value={username}
                         autoComplete="username"
@@ -74,7 +73,6 @@ const Login = () => {
                 <Form.Group controlId="password" className="mb-3">
                     <Form.Label>Password</Form.Label>
                     <Form.Control
-                        placeholder="Enter your password"
                         type="password"
                         value={password}
                         autoComplete="current-password"
@@ -85,12 +83,11 @@ const Login = () => {
                 </Form.Group>
 
                 {error && <ErrorMessage message={error} />}
-                {message && <SuccessMessage message={message} />}
                 <br />
-                <SubmitButton loading={loading} loadingText="Logging in...">Login</SubmitButton>
+                <SubmitButton loading={loading} loadingText="Logging in...">Log In</SubmitButton>
                 <div className="text-center">
-                    <Link to={ROUTES.FORGOT_PASSWORD}>Forgot Password?</Link><br />
-                    Don't have an account? <Link to={ROUTES.SIGNUP}>Signup</Link> here!
+                    <Link to={ROUTES.FORGOT_PASSWORD}>Forgot your password?</Link><br />
+                    Don&apos;t have an account? <Link to={ROUTES.SIGNUP}>Sign Up</Link>
                 </div>
             </Form>
         </AuthCard>

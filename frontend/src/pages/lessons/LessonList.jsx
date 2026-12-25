@@ -28,8 +28,8 @@ const LessonList = ({ id, title, description, completed, userTypingData = [], to
                 {/* Right 1/4 section for score and accuracy */}
                 {completed && lessonTypingData.length > 0 && (
                     <div className="completed-lesson-right">
-                        <p><FontAwesomeIcon icon={faCircleCheck} className="text-primary" /> High Score: {highestScore} wpm</p>
-                        <p>Accuracy: {highestAccuracy}%</p>
+                        <p><FontAwesomeIcon icon={faCircleCheck} className="text-primary" /> Best Speed: {highestScore} WPM</p>
+                        <p>Best Accuracy: {highestAccuracy}%</p>
                     </div>
                 )}
             </div>

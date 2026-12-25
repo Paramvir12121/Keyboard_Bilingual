@@ -9,6 +9,13 @@ import LoadError from '../../components/common/LoadError';
 import Loading from '../../components/common/Loading';
 import ROUTES from '../../Routes';
 
+const TOPIC_HELP = {
+    'Home Row': 'The middle row, where your fingers rest. Start here.',
+    'Top Row': 'The row above the home row.',
+    'Bottom Row': 'The row below the home row.',
+    'Speed Test': 'Common English words, to see how fast you are on the layout you are learning.',
+};
+
 // The dashboard already has the user's results and passes them in; the lesson list page doesn't
 const LessonLists = ({ userTypingData }) => {
     // The server picks the lessons for the layout being learned
@@ -65,6 +72,7 @@ const LessonLists = ({ userTypingData }) => {
                 {/* Lessons list on the right */}
                 <Col xs={12} md={9} xl={10} className='lesson-list-column'>
                     <h2>{selectedTopic}</h2>
+                    {TOPIC_HELP[selectedTopic] && <p>{TOPIC_HELP[selectedTopic]}</p>}
                     <Row>
                         {/* Completed lessons go to the end */}
                         {[...groupedLessons[selectedTopic]]

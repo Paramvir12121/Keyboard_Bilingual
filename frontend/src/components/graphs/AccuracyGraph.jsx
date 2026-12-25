@@ -84,7 +84,7 @@ const AccuracyGraph = ({ userTypingData, accuracyGoal = 90 }) => {
               axis: 'y',
               value: accuracyGoal,
               lineStyle: { stroke: 'var(--secondary-color)', strokeWidth: 2, strokeDasharray: '6 4' },
-              legend: `Accuracy Goal (${accuracyGoal}%)`,
+              legend: `Goal: ${accuracyGoal}%`,
               textStyle: { fill: 'var(--text-color)' },
               legendPosition: 'top-left',
               legendOrientation: 'horizontal',

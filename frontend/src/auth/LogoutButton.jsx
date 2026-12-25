@@ -33,7 +33,7 @@ const LogoutButton = () => {
         <div className="text-center">
             <Button variant="outline-primary"
             className="me-2 px-3 small-logout-btn" onClick={handleLogout} disabled={loading}>
-                {loading ? 'Logging out...' : 'Logout'}
+                {loading ? 'Logging out...' : 'Log Out'}
             </Button>
             {error && <p className="text-danger small mt-2 mb-0 px-2" role="alert">{error}</p>}
         </div>
