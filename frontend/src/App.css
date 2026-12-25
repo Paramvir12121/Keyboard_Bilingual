@@ -146,6 +146,20 @@ footer p {
   flex-grow: 1; /* Takes up all available space */
   /* padding-bottom: 2rem;  */
 }
+/* The red strip above the header while the website is a test */
+.test-notice {
+  padding: 0.25rem 1rem;
+  background-color: var(--error-color);
+  color: #fff;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.test-notice p {
+  margin: 0;
+  text-wrap: balance;
+}
+
 /* Navbar Styling */
 .navbar {
   background-color: var(--tertiary-color); /* Semi-transparent */

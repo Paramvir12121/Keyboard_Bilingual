@@ -51,14 +51,14 @@ const router = createBrowserRouter([
     children: [
       { path: ROUTES.LOGIN, element: <Login /> },
       { path: ROUTES.CONFIRM_EMAIL, element: <ConfirmEmail /> },
-      { path: ROUTES.SIGNUP, element: <Signup /> },
+      { path: ROUTES.SIGNUP, element: <Signup />, handle: { testNotice: true } },
       { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPassoword /> },
       { path: ROUTES.FORGOT_PASSWORD_EMAIL, element: <ForgotPasswordEmail /> },
       { path: ROUTES.RESET_PASSWORD_CONFIRM, element: <ResetPasswordConfirm /> },
       { path: ROUTES.FIRST_PAGE, element: <FirstPage /> },
       { path: ROUTES.SECOND_PAGE, element: <SecondPage /> },
       { path: ROUTES.THIRD_PAGE, element: <ThirdPage /> },
-      { path: ROUTES.LANDING_PAGE, element: <LandingPage /> },
+      { path: ROUTES.LANDING_PAGE, element: <LandingPage />, handle: { testNotice: true } },
       {
         path: ROUTES.HOME,
         element: <ProtectedRoute />,
