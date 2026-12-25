@@ -13,10 +13,13 @@ import NotFoundPage from './pages/errors/NotFoundPage';
 import LandingPage from './pages/introPages/LandingPage';
 import ROUTES from "./Routes";  // Import the routes
 
-/** A page that is only downloaded when someone opens it. App.jsx shows the title in the browser tab. */
-const page = (path, title, load) => ({
+/**
+ * A page that is only downloaded when someone opens it. App.jsx shows the title in the browser tab,
+ * and TestNotice above the header for `testNotice`.
+ */
+const page = (path, title, load, { testNotice } = {}) => ({
   path,
-  handle: { title },
+  handle: { title, testNotice },
   lazy: async () => ({ Component: (await load()).default }),
   hydrateFallbackElement: <Loading />,
 });
@@ -31,10 +34,10 @@ const router = createBrowserRouter([
         // Inside App, so that the header stays when a page fails
         errorElement: <ErrorPage />,
         children: [
-          { index: true, element: <LandingPage /> },
+          { index: true, element: <LandingPage />, handle: { testNotice: true } },
           page(ROUTES.LOGIN, 'Log In', () => import('./auth/Login')),
           page(ROUTES.CONFIRM_EMAIL, 'Confirm Your Email', () => import('./auth/misc/ConfirmEmail')),
-          page(ROUTES.SIGNUP, 'Sign Up', () => import('./auth/Singup')),
+          page(ROUTES.SIGNUP, 'Sign Up', () => import('./auth/Singup'), { testNotice: true }),
           page(ROUTES.FORGOT_PASSWORD, 'Reset Your Password', () => import('./auth/resetPassword/ForgotPassoword')),
           page(ROUTES.FORGOT_PASSWORD_EMAIL, 'Reset Your Password', () => import('./auth/resetPassword/ForgotPasswordEmail')),
           page(ROUTES.RESET_PASSWORD_CONFIRM, 'Set a New Password', () => import('./auth/resetPassword/ResetPasswordConfirm')),

@@ -440,6 +440,20 @@ input[type="range"], input[type="radio"] {
 
 /* <<<<<<<<<<< HEADER >>>>>>>>>>>>> */
 
+/* The red strip above the header while the website is a test */
+.test-notice {
+  padding: var(--space-2xs) var(--space-s);
+  background-color: var(--error-color);
+  color: #fff;
+  font-size: var(--text-s);
+  text-align: center;
+}
+
+.test-notice p {
+  margin: 0;
+  text-wrap: balance;
+}
+
 .navbar {
   --bs-navbar-padding-y: var(--space-2xs);
   --bs-navbar-padding-x: 0; /* the content has the same edges as the page */
