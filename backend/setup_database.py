@@ -1,4 +1,6 @@
-"""Creates any missing tables and indexes and brings the lessons up to date. Safe to run again.
+"""Creates any missing tables and indexes, brings the lessons up to date and closes the tables
+to Supabase's public API. Safe to run again. deploy.sh runs it on Cloud Run before each new
+version of the backend.
 
     python setup_database.py
 
@@ -8,6 +10,7 @@ happened when more than one of the old mock*.py scripts was run, the copies are 
 their results move to the one that stays. No results are deleted.
 """
 from collections import defaultdict
+from pathlib import Path
 
 from exts import db
 from lesson_data import all_lessons
@@ -46,10 +49,30 @@ def sync_lessons():
     return {'added': added, 'updated': updated, 'merged': merged, 'left as they were': others}
 
 
+def close_public_api():
+    """Runs supabase_rls.sql, if this is a Supabase database. The file explains what it does."""
+    if db.engine.dialect.name != 'postgresql':
+        return False
+    if db.session.execute(db.text("select to_regrole('anon')")).scalar() is None:
+        return False
+    db.session.commit()
+    sql = Path(__file__).with_name('supabase_rls.sql').read_text(encoding='utf-8')
+    connection = db.engine.raw_connection()  # SQLAlchemy would take the % signs for parameters
+    try:
+        connection.cursor().execute(sql)
+        connection.commit()
+    finally:
+        connection.close()
+    return True
+
+
 if __name__ == '__main__':
     from run import app
 
     with app.app_context():
         create_missing()
         counts = sync_lessons()
+        closed = close_public_api()
     print('Tables are ready. Lessons:', ', '.join(f'{count} {what}' for what, count in counts.items()))
+    if closed:
+        print("The tables can't be read through Supabase's public API.")

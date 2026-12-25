@@ -74,13 +74,7 @@ The application uses a relational database with the following key models:
 ## 🚀 Deployment
 
 ### Infrastructure as Code with Terraform
-This project uses Terraform to provision and manage cloud infrastructure on Google Cloud Platform (GCP). The infrastructure code is found in the `/terraform/gcp-cloud-run` directory. Copy `vars.tf.example` to `vars.tf` there and fill it in first.
-
-Key components:
-- **Cloud Run services** for containerized frontend and backend
-- **Artifact Registry** for Docker image storage
-- **Cloud DNS** for custom domain configuration
-- **SSL certificates** for secure HTTPS connections
+Terraform manages keyboardbilingual.com on Google Cloud Run: the backend, the website, and the job that updates the database. The files are in [`terraform/gcp-cloud-run`](terraform/gcp-cloud-run/README.md), and `./deploy.sh` runs them.
 
 ### Deployment Architecture
 The application is deployed with the following architecture:
@@ -90,39 +84,27 @@ The application is deployed with the following architecture:
 4. **Authentication**: AWS Cognito for user management
 5. **CORS Configuration**: Secure cross-origin resource sharing between services
 
-### Managing Dependencies
-The deployment uses a two-step process to handle the circular dependency between frontend and backend services:
-1. Deploy backend service initially without CORS configuration
-2. Deploy frontend service that references backend URL
-3. Update backend with a new revision that includes CORS settings with the frontend URL
-
 ### Where the Site Runs
 | Address | Served by | Published when |
 |---|---|---|
-| keyboardbilingual.com | Cloud Run, `frontend-service` | you deploy the frontend image |
-| api.keyboardbilingual.com | Cloud Run, `backend-service` | you deploy the backend image |
+| keyboardbilingual.com | Cloud Run, `frontend-service` | you run `./deploy.sh` |
+| api.keyboardbilingual.com | Cloud Run, `backend-service` | you run `./deploy.sh` |
 | learn-colemak.vercel.app | Vercel, from the `frontend` folder | `main` changes |
 
-Both websites use the same backend, so deploy the backend before merging a change to `main` that needs it. `frontend/vercel.json` passes `/api/*` on to the backend, so that the login cookie belongs to the site's own domain; browsers such as Safari block it otherwise. On Cloud Run, `VITE_API_URL` has to be `https://api.keyboardbilingual.com` for the same reason.
+Both websites use the same backend, so run `./deploy.sh` right after merging a change to `main` that needs a new backend. `frontend/vercel.json` passes `/api/*` on to the backend, so that the login cookie belongs to the site's own domain; browsers such as Safari block it otherwise. On Cloud Run, `VITE_API_URL` has to be `https://api.keyboardbilingual.com` for the same reason.
 
 ### Deploying a New Version
-Build both images and push them with `./push_images_to_gcp.sh`. Pushing alone changes nothing: Cloud Run keeps running the old images until it is told to use the new ones.
+Vercel does it by itself. For keyboardbilingual.com, open [Google Cloud Shell](https://shell.cloud.google.com), which has all the tools and your login, and run:
 
 ```bash
-gcloud run services update backend-service --project=apis-419919 --region=us-east1 \
-  --image=us-east1-docker.pkg.dev/apis-419919/keyboard-bilingul/backend_image:latest \
-  --update-env-vars=ENV_FILE=/secrets/my-secret/secret_key
+git clone https://github.com/Paramvir12121/Keyboard_Bilingual.git   # only the first time
+cd Keyboard_Bilingual && git pull
+./deploy.sh
 ```
 
-`ENV_FILE` is where the settings from Secret Manager are mounted. Without it the backend stops at startup, and Cloud Run keeps the old version running.
+It shows what will change and asks before doing it. Then Terraform builds the images that have changed, updates the database, and switches the backend and the website over, in that order. If a step fails, everything after it stays as it was. No `.env` or other local file is needed.
 
-```bash
-gcloud run services update frontend-service --project=apis-419919 --region=us-east1 \
-  --image=us-east1-docker.pkg.dev/apis-419919/keyboard-bilingul/frontend_image:latest \
-  --update-env-vars=VITE_API_URL=https://api.keyboardbilingual.com
-```
-
-The new backend is running when https://api.keyboardbilingual.com/docs says "Not Found".
+[terraform/gcp-cloud-run/README.md](terraform/gcp-cloud-run/README.md) explains how to change a password or setting and how to go back to an older version.
 
 ## 🛠️ Local Development
 
@@ -158,7 +140,7 @@ python run.py
 
 Run the backend tests with `pip install -r requirements-dev.txt` and `pytest`. They need no AWS, Stripe or Supabase access.
 
-After the tables exist, run `backend/supabase_rls.sql` once in the Supabase SQL Editor. It stops the tables from being readable through Supabase's public API.
+On Supabase, `setup_database.py` also runs `supabase_rls.sql`, which stops the tables from being readable through Supabase's public API.
 
 ### Frontend Setup
 ```bash
