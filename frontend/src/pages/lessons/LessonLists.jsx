@@ -61,10 +61,11 @@ const LessonLists = ({ userTypingData }) => {
             <Row className="align-items-start">
                 {/* Vertical Navbar for topics */}
                 <Col xs={12} md={3} xl={2}>
-                    <div className="nav-column">
+                    <div className="nav-column" role="group" aria-label="Topics">
                         {Object.keys(groupedLessons).map(topic => (
                             <Button
                                 active={topic === selectedTopic}
+                                aria-pressed={topic === selectedTopic}
                                 onClick={() => setSelectedTopic(topic)}
                                 className='topic-button'
                                 key={topic}

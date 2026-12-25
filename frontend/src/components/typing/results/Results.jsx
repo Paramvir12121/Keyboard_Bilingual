@@ -7,6 +7,7 @@ const Results = ({ lessonId, stats, showHeatmap, keyboardLayout, learningLayout 
     const [saveError, setSaveError] = useState('');
     const [saving, setSaving] = useState(false);
     const saveStarted = useRef(false);
+    const headingRef = useRef(null);
 
     const save = async () => {
         setSaving(true);
@@ -36,6 +37,9 @@ const Results = ({ lessonId, stats, showHeatmap, keyboardLayout, learningLayout 
         save();
     }, []);
 
+    // The text field that had the focus is gone. Not on a button: the user may still be typing.
+    useEffect(() => headingRef.current?.focus(), []);
+
     const missed = Object.entries(stats.errorKeys).sort((a, b) => b[1] - a[1]);
 
     return (
@@ -50,7 +54,7 @@ const Results = ({ lessonId, stats, showHeatmap, keyboardLayout, learningLayout 
             )}
             <Card>
                 <Card.Body className='results-card'>
-                    <h2>Typing Test Results</h2>
+                    <h2 ref={headingRef} tabIndex={-1}>Typing Test Results</h2>
                     <div><strong>Words Per Minute:</strong> {stats.wpm.toFixed(2)}</div>
                     <div><strong>Accuracy:</strong> {stats.accuracy.toFixed(2)}%</div>
                     <div><strong>Error Count:</strong> {stats.errors}</div>

@@ -29,10 +29,11 @@ You keep both layouts. You learn a new one without losing the one you already us
 
 ## Brand Commitments
 - Name: Keyboard Bilingual. Website: keyboardbilingual.com.
-- Logo: `frontend/public/logo1.png`.
+- Logo: `frontend/public/logo1.png` is the original. The site uses two small copies of it, `logo-small.webp` (header) and `favicon.png` (browser tab).
+- Colours: teal `#00ADB5` and coral `#FF6F61` on charcoal, dark theme only. Text on teal and coral is dark (`#1C1C1C`), because white is too faint on both.
 
 ## Evidence on Hand
-- The landing page (`frontend/src/pages/introPages/LandingPage.jsx`) shows three testimonials. Only the one from Anjali Anjali is real (confirmed by the owner). Sarah and Emily are placeholders: don't treat them as evidence, and replace or remove them when that section is next worked on.
+- The landing page (`frontend/src/pages/introPages/LandingPage.jsx`) shows one testimonial, from Anjali Anjali, which is real (confirmed by the owner). Add others only when they are real too.
 - There are no usage numbers, case studies or press quotes. Do not invent any.
 
 ## Product Principles

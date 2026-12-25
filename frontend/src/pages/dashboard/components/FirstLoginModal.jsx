@@ -1,8 +1,9 @@
 import React from 'react';
-import { Modal, Button } from 'react-bootstrap';
+import { Modal } from 'react-bootstrap';
 import FirstLoginMessage from '../../../components/firstLogin/FirstLoginMessage';
 import SetupPage from '../../introPages/SetupPage';
 
+// backdrop="static": a click next to a dialog doesn't close it. Escape does.
 const FirstLoginModal = ({ showFirstLoginModal, setShowFirstLoginModal,showSetupModal,setShowSetupModal }) => {
     return (
         <>
@@ -11,11 +12,12 @@ const FirstLoginModal = ({ showFirstLoginModal, setShowFirstLoginModal,showSetup
         onHide={() => setShowFirstLoginModal(false)}
         centered
         backdrop="static"
-        keyboard={false}
-        dialogClassName="custom-modal"
+        aria-labelledby="first-login-title"
       >
         <Modal.Body>
           <FirstLoginMessage
+            heading="h2"
+            headingId="first-login-title"
             closeOverlay={() => setShowFirstLoginModal(false)}
             startSetup={() => {
               setShowFirstLoginModal(false);
@@ -31,10 +33,12 @@ const FirstLoginModal = ({ showFirstLoginModal, setShowFirstLoginModal,showSetup
         onHide={() => setShowSetupModal(false)}
         centered
         backdrop="static"
-        keyboard={false}
         size="lg"
-        dialogClassName="custom-modal"
+        aria-labelledby="setup-title"
       >
+        <Modal.Header closeButton>
+          <Modal.Title as="h2" id="setup-title">Set Up Your Keyboard Layouts</Modal.Title>
+        </Modal.Header>
         <Modal.Body>
           <SetupPage closeOverlay={() => setShowSetupModal(false)} />
         </Modal.Body>

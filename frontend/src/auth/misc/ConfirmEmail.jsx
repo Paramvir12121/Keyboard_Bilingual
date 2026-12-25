@@ -5,7 +5,7 @@ import SuccessMessage from '../../components/common/SuccessMessage';
 import baseApi from '../../hooks/baseApi';
 import Cookies from 'js-cookie';
 import ROUTES from '../../Routes'; // Importing ROUTES for navigation
-import Card from 'react-bootstrap/Card';
+import AuthCard from '../AuthCard';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 
@@ -48,45 +48,40 @@ const ConfirmEmail = () => {
     };
 
     return (
-        <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "80vh" }}>
-            <Card className="shadow p-4" style={{ maxWidth: '500px', width: '100%' }}>
-                <Card.Body>
-                    <h2 className="text-center mb-4">Confirm Email</h2>
-                    <Form onSubmit={handleConfirmEmail}>
-                        <Form.Group controlId="username" className="mb-3">
-                            <Form.Label>Username</Form.Label>
-                            <Form.Control
-                                type="text"
-                                value={username}
-                                autoComplete="username"
-                                onChange={(e) => setUsername(e.target.value)}
-                                required
-                            />
-                        </Form.Group>
+        <AuthCard title="Confirm Email">
+            <Form onSubmit={handleConfirmEmail}>
+                <Form.Group controlId="username" className="mb-3">
+                    <Form.Label>Username</Form.Label>
+                    <Form.Control
+                        type="text"
+                        value={username}
+                        autoComplete="username"
+                        onChange={(e) => setUsername(e.target.value)}
+                        required
+                    />
+                </Form.Group>
 
-                        <Form.Group controlId="verificationCode" className="mb-3">
-                            <Form.Label>Verification Code</Form.Label>
-                            <Form.Control
-                                type="text"
-                                placeholder="Enter verification code"
-                                value={verificationCode}
-                                autoComplete="one-time-code"
-                                required
-                                onChange={handleVerificationCodeChange}
-                            />
-                        </Form.Group>
+                <Form.Group controlId="verificationCode" className="mb-3">
+                    <Form.Label>Verification Code</Form.Label>
+                    <Form.Control
+                        type="text"
+                        placeholder="Enter verification code"
+                        value={verificationCode}
+                        autoComplete="one-time-code"
+                        required
+                        onChange={handleVerificationCodeChange}
+                    />
+                </Form.Group>
 
-                        <div className="d-flex justify-content-center gap-2 mt-3">
-                            <Button type="submit" size="sm" className="w-auto">Confirm</Button>
-                            <Button onClick={handleResendCode} size="sm" variant="secondary" className="w-auto">Resend Code</Button>
-                        </div>
-                        
-                        {error && <ErrorMessage message={error} />}
-                        {message && <SuccessMessage message={message} />}
-                    </Form>
-                </Card.Body>
-            </Card>
-        </div>
+                <div className="d-flex justify-content-center gap-2 mt-3">
+                    <Button type="submit" size="sm" className="w-auto">Confirm</Button>
+                    <Button onClick={handleResendCode} size="sm" variant="secondary" className="w-auto">Resend Code</Button>
+                </div>
+                
+                {error && <ErrorMessage message={error} />}
+                {message && <SuccessMessage message={message} />}
+            </Form>
+        </AuthCard>
     );
 };
 

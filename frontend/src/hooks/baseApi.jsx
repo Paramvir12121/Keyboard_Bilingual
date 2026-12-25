@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { SESSION_EXPIRED_EVENT } from '../auth/localSession';
 
 const PRODUCTION_API = 'https://backend-service-4r3uedulzq-ue.a.run.app';
 
@@ -10,8 +11,6 @@ const getBaseURL = () => {
     return import.meta.env.VITE_API_URL
         || (import.meta.env.DEV ? 'http://localhost:5000' : PRODUCTION_API);
 };
-
-export const SESSION_EXPIRED_EVENT = 'session-expired';
 
 const api = axios.create({
     baseURL: getBaseURL(),

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-bootstrap';
-import AccuracyGraph from '../../components/graphs/AccuracyGraph';
-import TypingSpeedGraph from '../../components/graphs/TypingSpeedGraph';
+import { AccuracyGraph, TypingSpeedGraph } from '../../components/graphs/LazyGraphs';
 import Loading from '../../components/common/Loading';
 import { getUserLesonData } from '../../hooks/getUserStats';
 import useFetchSettings from '../../hooks/useFetchSettings';

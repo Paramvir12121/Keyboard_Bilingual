@@ -1,11 +1,8 @@
-import React from 'react';
-
-
-
 const Loading = () => {
     return (
-        <div className="loader-container">
+        <div className="loader-container" role="status">
             <div className="loader"></div>
+            <span className="visually-hidden">Loading...</span>
         </div>
     );
 };

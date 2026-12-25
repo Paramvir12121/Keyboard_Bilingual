@@ -1,5 +1,5 @@
 import React from 'react';
-import { Container, Row, Col, Nav } from 'react-bootstrap';
+import { Container, Row, Col } from 'react-bootstrap';
 
 const averageOf = (values) => {
   const numbers = values.filter((value) => typeof value === 'number');
@@ -29,18 +29,18 @@ const StatsBar = ({ userTypingData, userSettingsData }) => {
   ].filter(Boolean);
 
   return (
-    <Nav className="stats-bar">
+    <div className="stats-bar">
       <Container>
-        <Row className="d-flex justify-content-between align-items-center">
+        <Row as="dl" className="justify-content-center align-items-center">
           {stats.map(([name, value]) => (
-            <Col className="text-center" key={name}>
-              <h6>{name}</h6>
-              <p>{value}</p>
+            <Col xs={6} md className="text-center" key={name}>
+              <dt>{name}</dt>
+              <dd>{value}</dd>
             </Col>
           ))}
         </Row>
       </Container>
-    </Nav>
+    </div>
   );
 };
 

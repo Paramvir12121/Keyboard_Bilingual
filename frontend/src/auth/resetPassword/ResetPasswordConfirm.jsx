@@ -3,7 +3,9 @@ import Cookies from 'js-cookie';
 import baseApi from '../../hooks/baseApi';
 import { Link } from 'react-router-dom';
 import Form from 'react-bootstrap/Form';
-import Card from 'react-bootstrap/Card';
+import Button from 'react-bootstrap/Button';
+import AuthCard from '../AuthCard';
+import { PASSWORD_RULES } from '../passwordRules';
 import { useNavigate } from "react-router-dom";
 import ErrorMessage from "../../components/common/ErrorMessage";
 import SuccessMessage from "../../components/common/SuccessMessage";
@@ -37,43 +39,39 @@ const ResetPasswordConfirm = () => {
     }
 
     return (
-        <>
-        <Card className="shadow p-4">
-            <div className='text-center'>
-            <h3>Reset Password Confirmation</h3>
-            </div>
-            <div className="row mb-3 text-center">
-                <div className="col-3"></div>
-                <Form className="col-6" onSubmit={handleSubmit}>
-                    <Form.Group controlId="VerificationCode">
-                        <Form.Control 
-                            placeholder="Enter Verification Code" 
-                            type="text" 
-                            value={code} 
-                            maxLength={6}
-                            autoComplete="one-time-code" 
-                            onChange={(e) => setCode(e.target.value)} 
-                        />
-                    </Form.Group>
-                    <br />
-                    <Form.Group controlId="Password">
-                        <Form.Control 
-                            placeholder="Enter new password" 
-                            type="password" 
-                            autoComplete="new-password" 
-                            onChange={(e) => setPassword(e.target.value)}
-                        />
-                    </Form.Group>
-                    <Card.Footer>
-                        Don't have an account? <Link to="/signup">Signup</Link> here!
-                    </Card.Footer>
-                    <button type="submit">Submit Code</button>
-                    {error ? <ErrorMessage message={error} /> : message && <SuccessMessage message={message} />}
-                </Form>
-                <div className="col-3"></div>
-            </div>
-            </Card>
-        </>
+        <AuthCard title="Set a New Password">
+            <Form onSubmit={handleSubmit}>
+                <Form.Group controlId="VerificationCode" className="mb-3">
+                    <Form.Label>Verification Code</Form.Label>
+                    <Form.Control
+                        placeholder="Enter the code from the email"
+                        type="text"
+                        required
+                        value={code}
+                        maxLength={6}
+                        autoComplete="one-time-code"
+                        onChange={(e) => setCode(e.target.value)}
+                    />
+                </Form.Group>
+                <Form.Group controlId="Password" className="mb-3">
+                    <Form.Label>New Password</Form.Label>
+                    <Form.Control
+                        placeholder="Enter new password"
+                        type="password"
+                        required
+                        autoComplete="new-password"
+                        aria-describedby="password-rules"
+                        onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <Form.Text id="password-rules">{PASSWORD_RULES}</Form.Text>
+                </Form.Group>
+                {error ? <ErrorMessage message={error} /> : message && <SuccessMessage message={message} />}
+                <Button type="submit" className="w-100 mb-3">Set New Password</Button>
+                <div className="text-center">
+                    Didn&apos;t get a code? <Link to={ROUTES.FORGOT_PASSWORD}>Request another one</Link>
+                </div>
+            </Form>
+        </AuthCard>
     )
 }
 

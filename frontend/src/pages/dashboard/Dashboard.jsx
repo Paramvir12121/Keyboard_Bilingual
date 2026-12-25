@@ -6,6 +6,7 @@ import Loading from '../../components/common/Loading';
 import { getUserLesonData } from '../../hooks/getUserStats';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import FirstLoginModal from './components/FirstLoginModal';
+import { prefersReducedMotion } from '../../utils/motion';
 
 
 
@@ -73,7 +74,7 @@ const Dashboard = () => {
         userTypingData={userTypingData}
         userSettingsData={userSettingsData}
         onStartSetup={() => setShowSetupModal(true)}
-        onStartTyping={() => lessonListRef.current?.scrollIntoView({ behavior: 'smooth' })}
+        onStartTyping={() => lessonListRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
       />
       <div className="lesson-list-div" ref={lessonListRef}>
         <LessonLists userTypingData={userTypingData} />

@@ -7,6 +7,9 @@ import Cookies from 'js-cookie';
 const SESSION_DAYS = 30;
 const USER_COOKIES = ['signedIn', 'username', 'email', 'settings', 'completePercentage'];
 
+/** Sent by hooks/baseApi.jsx when the server has ended the session; App.jsx listens. */
+export const SESSION_EXPIRED_EVENT = 'session-expired';
+
 export const clearLocalSession = () => {
     USER_COOKIES.forEach((name) => Cookies.remove(name));
     localStorage.removeItem('signedIn');

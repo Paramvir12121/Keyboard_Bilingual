@@ -24,7 +24,7 @@ const SpeedTestLists = () => {
 
     return (
         <Container>
-            <h2>Speed Tests</h2>
+            <h1>Speed Tests</h1>
             {speedTests.length === 0 && <p>There are no speed tests yet.</p>}
             <Row>
                 {speedTests.map((lesson) => (

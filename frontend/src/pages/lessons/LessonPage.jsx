@@ -5,6 +5,7 @@ import useFetchSettings from '../../hooks/useFetchSettings';
 import TypingViewer from '../../components/typing/TypingViewer';
 import Loading from '../../components/common/Loading';
 import ROUTES from '../../Routes';
+import { pageTitle } from '../../utils/pageTitle';
 
 // Also used for speed tests, which are lessons at another address
 const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
@@ -33,6 +34,10 @@ const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
 
     return () => { isCurrent = false; };
   }, [id]); // Re-run the effect when the id parameter changes
+
+  useEffect(() => {
+    if (loaded) document.title = pageTitle(loaded.lesson.title);
+  }, [loaded]);
 
   if (error) return <div className="alert alert-danger m-4" role="alert">{error}</div>;
   if (!loaded) return <div><Loading /></div>;

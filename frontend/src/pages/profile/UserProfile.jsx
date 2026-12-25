@@ -60,18 +60,18 @@ const UserProfile = () => {
         <div className="user-profile-container">
             <h1 className="profile-title">User Profile</h1>
             {error ? (
-                <p className="error-message">{error}</p>
+                <p className="error-message" role="alert">{error}</p>
             ) : (
                 userData ? (
                     <Card className="profile-card">
                         <Card.Body>
-                            <Card.Title className="profile-header">Welcome, {userData.username}!</Card.Title>
+                            <Card.Title as="h2" className="profile-header">Welcome, {userData.username}!</Card.Title>
                             <Card.Text className="profile-details"><strong>Email:</strong> {userData.email}</Card.Text>
                             <Card.Text className="profile-details"><strong>Keyboard Layout You Are Learning:</strong> {settingData?.user_learning_layout}</Card.Text>
                             <Card.Text className="profile-details"><strong>Keyboard Layout:</strong> {settingData?.keyboard_layout}</Card.Text>
                             <Card.Text className="profile-details"><strong>Keyboard Progress:</strong> {completePercentage ?? 0}%</Card.Text>
                             <Card.Text className="profile-details"><strong>Speed Goal:</strong> {settingData?.typing_speed_goal} WPM</Card.Text>
-                            <Button variant="danger" onClick={() => setConfirmDelete(true)} className="delete-profile-btn">
+                            <Button variant="danger" onClick={() => setConfirmDelete(true)}>
                                 Delete Profile
                             </Button>
                         </Card.Body>
@@ -81,9 +81,9 @@ const UserProfile = () => {
                 )
             )}
 
-            <Modal show={confirmDelete} onHide={() => setConfirmDelete(false)} centered>
+            <Modal show={confirmDelete} onHide={() => setConfirmDelete(false)} centered aria-labelledby="delete-profile-title">
                 <Modal.Header closeButton>
-                    <Modal.Title>Delete your profile?</Modal.Title>
+                    <Modal.Title as="h2" id="delete-profile-title">Delete your profile?</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     This permanently deletes your account, settings and lesson history. You can't undo it.

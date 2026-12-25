@@ -1,14 +1,9 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import ROUTES from '../../Routes';  // Import the routes
 
-const LessonList = ({ id, title, description, completed, userTypingData = [] }) => {
-    const navigate = useNavigate();
-
-    const handleClick = () => {
-        navigate(ROUTES.LESSON_PAGE(id));  // Use ROUTES.LESSON_PAGE to generate the route
-    };
-
+// `heading` is the level below the heading above the cards
+const LessonList = ({ id, title, description, completed, userTypingData = [], to = ROUTES.LESSON_PAGE(id), heading: Heading = 'h3' }) => {
     // Filter the userTypingData to get all the entries for the current lesson
     const lessonTypingData = userTypingData.filter(data => data.lesson_id === id);
 
@@ -17,11 +12,14 @@ const LessonList = ({ id, title, description, completed, userTypingData = [] }) 
     const highestAccuracy = Math.max(0, ...lessonTypingData.map(data => data.accuracy));
 
     return (
-        <div className={`lesson-card ${completed ? 'completed-lesson' : ''}`} onClick={handleClick}>
+        <div className={`lesson-card ${completed ? 'completed-lesson' : ''}`}>
             <div className="lesson-content">
                 {/* Left 3/4 section for lesson info */}
                 <div className="lesson-info">
-                    <h5>{title}</h5>
+                    <Heading className="h5">
+                        {/* stretched-link makes the whole card open the lesson */}
+                        <Link to={to} className="lesson-link stretched-link">{title}</Link>
+                    </Heading>
                     <p>{description}</p>
                 </div>
 

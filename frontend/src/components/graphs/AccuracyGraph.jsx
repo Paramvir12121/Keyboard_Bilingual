@@ -1,6 +1,8 @@
 import React from 'react';
 import { ResponsiveLine } from '@nivo/line';
 import Card from 'react-bootstrap/Card';
+import { describeGraph } from './describeGraph';
+import { prefersReducedMotion } from '../../utils/motion';
 
 const AccuracyGraph = ({ userTypingData, accuracyGoal = 90 }) => {
   const accuracies = userTypingData.map((entry) => entry.accuracy).filter((value) => typeof value === 'number');
@@ -13,8 +15,10 @@ const AccuracyGraph = ({ userTypingData, accuracyGoal = 90 }) => {
 
   return (
     <Card className="graph-card">
-      <div style={{ height: 300 }}>
+      <div style={{ height: 300 }} role="img" aria-label={describeGraph('accuracy', accuracies, '%', accuracyGoal)}>
         <ResponsiveLine
+          role="presentation" // described above
+          animate={!prefersReducedMotion()}
           data={typingData}
           margin={{ top: 5, right: 5, bottom: 5, left: 45 }}
           xScale={{ type: 'point' }}

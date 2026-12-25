@@ -5,6 +5,7 @@ import { translate } from '../keyboard/keyboardLayouts';
 import TextDisplay from './display/TextDisplay';
 import Results from './results/Results';
 import ResultNavbar from './results/ResultNavbar';
+import { spokenName } from './spokenName';
 import { lessonWords, newSession, shuffled, statsOf, typeCharacter } from './typingSession';
 
 // Caps Lock is ignored, so it can't make a whole lesson come out wrong
@@ -62,9 +63,14 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
   if (!session.text) return <p>This lesson has no words yet.</p>;
 
   const stats = finished ? statsOf(session) : null;
+  const announcement = stats
+    ? `Lesson finished. ${Math.round(stats.wpm)} words per minute, ${Math.round(stats.accuracy)} percent accuracy.`
+    : session.isWrong ? `Wrong key. Type ${spokenName(session.text[session.cursor])}.` : '';
 
   return (
     <>
+      {/* For screen readers, which can't see the letter change or the results appear */}
+      <p className="visually-hidden" role="status">{announcement}</p>
       <Card className="timer-card">
         <Card.Body>
           <Card.Text>Session: {stats ? Math.round(stats.seconds) : seconds} sec</Card.Text>

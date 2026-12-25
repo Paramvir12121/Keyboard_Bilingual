@@ -1,6 +1,5 @@
 import React from 'react';
-import TypingSpeedGraph from '../../../components/graphs/TypingSpeedGraph';
-import AccuracyGraph from '../../../components/graphs/AccuracyGraph';
+import { AccuracyGraph, TypingSpeedGraph } from '../../../components/graphs/LazyGraphs';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import StatsBar from './StatsBar';
@@ -17,6 +16,7 @@ const Graphs = ({ userTypingData, userSettingsData, onStartSetup, onStartTyping 
 
   return (
     <>
+      <h1 className="visually-hidden">Dashboard</h1>
       <StatsBar userTypingData={userTypingData} userSettingsData={userSettingsData} />
       <Row>
         <Col lg={6} className="mb-3">

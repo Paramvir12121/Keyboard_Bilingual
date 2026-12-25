@@ -1,130 +1,80 @@
 // src/components/LandingPage.js
-import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Navbar,
-  Nav,
-  Container,
-  Button,
-  Row,
-  Col,
-  Card,
-  Carousel,
-} from 'react-bootstrap';
+import Card from 'react-bootstrap/Card';
+import Col from 'react-bootstrap/Col';
+import Container from 'react-bootstrap/Container';
+import Row from 'react-bootstrap/Row';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faBrain, faChartLine, faDumbbell, faKeyboard, faListCheck, faRightLeft } from '@fortawesome/free-solid-svg-icons';
+import ROUTES from '../../Routes';
 
-const LandingPage = () => {
-  const schemaOrgJSONLD = {
-    "@context": "http://schema.org",
-    "@type": "WebApplication",
-    "name": "Keyboard Bilingual",
-    "url": "https://yourwebsite.com",
-    "description": "Learn new keyboard layouts effortlessly while keeping your current typing skills intact.",
-    "author": {
-      "@type": "Organization",
-      "name": "Your Company Name",
-    },
-  };
-
-  return (
-    <div className="landing-container">
-      {/* Navigation Bar */}
-      {/* <Navbar expand="lg" fixed="top" className="navbar-custom">
-        <Container>
-          <Navbar.Brand href="#" className="navbar-logo">
-            Keyboard Bilingual
-          </Navbar.Brand>
-          <Navbar.Toggle aria-controls="basic-navbar-nav" className="navbar-toggle-custom" />
-          <Navbar.Collapse id="basic-navbar-nav">
-            <Nav className="ml-auto navbar-links">
-              <Nav.Link href="#features">Features</Nav.Link>
-              <Nav.Link href="#testimonials">Testimonials</Nav.Link>
-              <Nav.Link href="#footer">Contact</Nav.Link>
-              <Link to="/signup" className="btn btn-primary nav-btn">
-                Get Started
-              </Link>
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar> */}
-
-      {/* Hero Section */}
-      <Container fluid className="hero-section">
-        <Container className="hero-content">
-          <h1 className="hero-heading">Master Any Keyboard Layout Without Losing Your Touch</h1>
-          <p className="hero-subheading">
-            Learn new keyboard layouts effortlessly while keeping your current typing skills intact.
-          </p>
-          <Link to="/signup" className="btn btn-primary cta-button">
-            Start Your Journey
-          </Link>
-        </Container>
+const LandingPage = () => (
+  <div className="landing-container">
+    {/* Hero Section */}
+    <section className="hero-section">
+      <Container className="hero-content">
+        <h1 className="hero-heading">Master Any Keyboard Layout Without Losing Your Touch</h1>
+        <p className="hero-subheading">
+          Learn new keyboard layouts effortlessly while keeping your current typing skills intact.
+        </p>
+        <Link to={ROUTES.SIGNUP} className="btn btn-primary cta-button">
+          Start Your Journey
+        </Link>
       </Container>
+    </section>
 
-      {/* Features Section */}
-      <section id="features" className="features-section">
-        <Container>
-          <h2 className="section-title">Why Choose Keyboard Bilingual?</h2>
-          <Row className="features-grid">
-            {features.map((feature, index) => (
-              <Col key={index} md={4} className="mb-4">
-                <Card className="feature-card">
-                  <div className={`feature-icon icon-${index + 1}`}></div>
-                  <Card.Body>
-                    <Card.Title className="feature-title">{feature.title}</Card.Title>
-                    <Card.Text className="feature-description">{feature.description}</Card.Text>
-                  </Card.Body>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        </Container>
-      </section>
+    {/* Features Section */}
+    <section id="features" className="features-section">
+      <Container>
+        <h2 className="section-title">Why Choose Keyboard Bilingual?</h2>
+        <Row className="features-grid">
+          {features.map((feature) => (
+            <Col key={feature.title} md={4} className="mb-4">
+              <Card className="feature-card">
+                <div className="feature-icon"><FontAwesomeIcon icon={feature.icon} /></div>
+                <Card.Body>
+                  <Card.Title as="h3" className="feature-title">{feature.title}</Card.Title>
+                  <Card.Text className="feature-description">{feature.description}</Card.Text>
+                </Card.Body>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      </Container>
+    </section>
 
-      {/* Testimonials Section */}
-      <section id="testimonials" className="testimonials-section">
-        <Container>
-          <h2 className="section-title">What Our Users Say</h2>
-          <Carousel className="testimonial-carousel">
-            {testimonials.map((testimonial, index) => (
-              <Carousel.Item key={index}>
-                <Card className="testimonial-card">
-                  <div className="testimonial-avatar">{testimonial.author.charAt(0)}</div>
-                  <Card.Body>
-                    <Card.Text className="testimonial-text">"{testimonial.text}"</Card.Text>
-                    <Card.Title className="testimonial-author">- {testimonial.author}</Card.Title>
-                  </Card.Body>
-                </Card>
-              </Carousel.Item>
-            ))}
-          </Carousel>
-        </Container>
-      </section>
+    {/* Testimonials Section. Only real quotes: see "Evidence on Hand" in PRODUCT.md. */}
+    <section id="testimonials" className="testimonials-section">
+      <Container>
+        <h2 className="section-title">What Our Users Say</h2>
+        {testimonials.map((testimonial) => (
+          <figure className="testimonial" key={testimonial.author}>
+            <blockquote>&ldquo;{testimonial.text}&rdquo;</blockquote>
+            <figcaption>{testimonial.author}</figcaption>
+          </figure>
+        ))}
+      </Container>
+    </section>
 
-      {/* Footer Section */}
-      <footer id="footer" className="footer">
-        <Container>
-          <Link to="/signup" className="btn btn-primary cta-button">
-            Try It Free
-          </Link>
-        </Container>
-      </footer>
+    <div className="landing-cta">
+      <Link to={ROUTES.SIGNUP} className="btn btn-primary cta-button">
+        Try It Free
+      </Link>
     </div>
-  );
-};
+  </div>
+);
 
 const features = [
-  { title: 'Dual Proficiency', description: 'Master a new keyboard layout without forgetting the old one.' },
-  { title: 'Flexible Learning', description: 'Practice any keyboard style on your existing hardware.' },
-  { title: 'Seamless Transition', description: 'Switch between layouts effortlessly as you become more comfortable.' },
-  { title: 'Tailored Lessons', description: 'Learn each layout with lessons made for it, a few keys at a time.' },
-  { title: 'Interactive Exercises', description: 'Engage with fun and challenging exercises to build muscle memory.' },
-  { title: 'Progress Tracking', description: 'Monitor your improvement with statistics and milestones.' },
+  { icon: faBrain, title: 'Dual Proficiency', description: 'Master a new keyboard layout without forgetting the old one.' },
+  { icon: faKeyboard, title: 'Flexible Learning', description: 'Practice any keyboard style on your existing hardware.' },
+  { icon: faRightLeft, title: 'Seamless Transition', description: 'Switch between layouts effortlessly as you become more comfortable.' },
+  { icon: faListCheck, title: 'Tailored Lessons', description: 'Learn each layout with lessons made for it, a few keys at a time.' },
+  { icon: faDumbbell, title: 'Interactive Exercises', description: 'Engage with fun and challenging exercises to build muscle memory.' },
+  { icon: faChartLine, title: 'Progress Tracking', description: 'Follow your speed and accuracy in graphs that grow with every lesson.' },
 ];
 
 const testimonials = [
   { text: 'Simple and Amazing! It is a joy to work with and best thing, I can check my porgress on mobile too.', author: 'Anjali Anjali' },
-  { text: 'The customizable lessons are a game changer.', author: 'Sarah' },
-  { text: 'My typing speed and accuracy improved significantly.', author: 'Emily' },
 ];
 
 export default LandingPage;

@@ -24,17 +24,6 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType }) => {
     }
   }, [cursorIndex, displayText]);
 
-  const cursorStyle = {
-    position: 'absolute',
-    left: cursorPosition.left,
-    top: cursorPosition.top,
-    width: cursorWidth,
-    height: '2px', // Thickness of the underscore
-    transition: 'left 0.1s ease, top 0.1s ease',
-    backgroundColor: isWrongKey ? 'rgba(198, 46, 46, 1)' : 'rgba(119, 205, 255, 1)',
-    pointerEvents: 'none',
-  };
-
   let charIndex = 0; // Keeps track of the global character index
 
   // Each word keeps the space after it, so that a new line never starts with a space
@@ -64,10 +53,15 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType }) => {
     <Card className="text-display-card">
       <Card.Body>
         <div style={{ position: 'relative', fontFamily: 'monospace' }}>
-          <div ref={textRef} style={{ display: 'flex', flexWrap: 'wrap' }}>
+          {/* Screen readers get whole words instead of one piece per letter */}
+          <p className="visually-hidden">{displayText}</p>
+          <div ref={textRef} style={{ display: 'flex', flexWrap: 'wrap' }} aria-hidden="true">
             {renderedText}
           </div>
-          <div className="cursor" style={cursorStyle}></div>
+          <div
+            className={`cursor ${isWrongKey ? 'wrong' : ''}`}
+            style={{ left: cursorPosition.left, top: cursorPosition.top, width: cursorWidth }}
+          ></div>
           <TypingInput onType={onType} />
         </div>
         {cursorIndex === 0 && <p className="typing-hint">Tap the text to open your keyboard.</p>}
