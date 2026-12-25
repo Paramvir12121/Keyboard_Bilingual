@@ -10,10 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fortawesome/free-solid-svg-icons": "^6.6.0",
-    "@fortawesome/react-fontawesome": "^0.2.2",
-    "@nivo/core": "^0.87.0",
-    "@nivo/line": "^0.87.0",
+    "@fontsource/ubuntu": "^5.3.1",
+    "@fontsource/ubuntu-mono": "^5.3.1",
     "@stripe/react-stripe-js": "^2.7.3",
     "@stripe/stripe-js": "^4.1.0",
     "axios": "^1.7.2",
@@ -22,10 +20,7 @@
     "react": "^18.2.0",
     "react-bootstrap": "^2.10.2",
     "react-dom": "^18.2.0",
-    "react-helmet": "^6.1.0",
-    "react-icons": "^5.2.1",
-    "react-router-dom": "^7.18.8",
-    "recharts": "^2.12.7"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@types/react": "^18.2.66",

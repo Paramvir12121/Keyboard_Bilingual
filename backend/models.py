@@ -61,7 +61,7 @@ class Lesson(db.Model):
 class UserLesson(db.Model):
     __tablename__ = 'user_lessons'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
     lesson_id = db.Column(db.Integer, db.ForeignKey('lessons.id'), nullable=False)
     completed = db.Column(db.Boolean, default=False)
     score = db.Column(db.Integer)
@@ -88,7 +88,7 @@ class UserLesson(db.Model):
 class Setting(db.Model):
     __tablename__ = 'settings'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
     user_learning_layout = db.Column(db.String(50), default='qwerty')
     keyboard_layout = db.Column(db.String(50), default='qwerty')
     font_size = db.Column(db.String(50), default='medium')

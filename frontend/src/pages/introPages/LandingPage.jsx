@@ -4,8 +4,7 @@ import Card from 'react-bootstrap/Card';
 import Col from 'react-bootstrap/Col';
 import Container from 'react-bootstrap/Container';
 import Row from 'react-bootstrap/Row';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBullseye, faChartLine, faGaugeHigh, faKeyboard, faListCheck, faRightLeft } from '@fortawesome/free-solid-svg-icons';
+import Icon from '../../components/common/Icon';
 import LayoutDemo from '../../components/keyboard/LayoutDemo';
 import ROUTES from '../../Routes';
 
@@ -43,7 +42,7 @@ const LandingPage = () => (
           {features.map((feature) => (
             <Col key={feature.title} md={4} className="mb-4">
               <Card className="feature-card">
-                <div className="feature-icon"><FontAwesomeIcon icon={feature.icon} /></div>
+                <div className="feature-icon"><Icon name={feature.icon} /></div>
                 <Card.Body>
                   <Card.Title as="h3" className="feature-title">{feature.title}</Card.Title>
                   <Card.Text className="feature-description">{feature.description}</Card.Text>
@@ -78,12 +77,12 @@ const LandingPage = () => (
 
 // Only what works today: see "Product Principles" in PRODUCT.md
 const features = [
-  { icon: faListCheck, title: 'A Few Keys at a Time', description: 'Each layout has 33 lessons. Each one uses only the keys taught so far.' },
-  { icon: faKeyboard, title: 'Your Own Keyboard', description: 'Keep your keyboard and computer as they are. The screen shows where each letter of the new layout is.' },
-  { icon: faRightLeft, title: 'Keep Your Old Layout', description: 'QWERTY has lessons too. Practice both layouts and switch between them in Settings.' },
-  { icon: faBullseye, title: 'See What You Missed', description: 'Every lesson ends with your speed, your accuracy and the keys you got wrong.' },
-  { icon: faGaugeHigh, title: 'Test Your Speed', description: 'Three speed tests with common English words, on the layout you are learning.' },
-  { icon: faChartLine, title: 'Watch Your Progress', description: 'Graphs compare your speed and accuracy with the goals you set.' },
+  { icon: 'list', title: 'A Few Keys at a Time', description: 'Each layout has 33 lessons. Each one uses only the keys taught so far.' },
+  { icon: 'keyboard', title: 'Your Own Keyboard', description: 'Keep your keyboard and computer as they are. The screen shows where each letter of the new layout is.' },
+  { icon: 'swap', title: 'Keep Your Old Layout', description: 'QWERTY has lessons too. Practice both layouts and switch between them in Settings.' },
+  { icon: 'goal', title: 'See What You Missed', description: 'Every lesson ends with your speed, your accuracy and the keys you got wrong.' },
+  { icon: 'speed', title: 'Test Your Speed', description: 'Three speed tests with common English words, on the layout you are learning.' },
+  { icon: 'progress', title: 'Watch Your Progress', description: 'Graphs compare your speed and accuracy with the goals you set.' },
 ];
 
 const testimonials = [

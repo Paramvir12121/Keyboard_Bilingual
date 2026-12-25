@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import { useNavigate } from 'react-router-dom';
-import baseApi from '../../hooks/baseApi';
+import { getLessons } from '../../hooks/getLessons';
 import { errorText } from '../../hooks/errorText';
 import ROUTES from '../../Routes';
 import { LAYOUTS } from '../../components/keyboard/keyboardLayouts';
@@ -35,7 +35,6 @@ const LayoutChoices = ({ name, question, help, value, onChange, showDescriptions
 const SetupPage = ({ closeOverlay }) => {
   const navigate = useNavigate();
   const { updateSettings } = useFetchSettings(false);
-  const api = baseApi();
   const [learningLayout, setLearningLayout] = useState('');
   const [currentLayout, setCurrentLayout] = useState('');
   const [speedGoal, setSpeedGoal] = useState(60); // Default speed goal
@@ -59,7 +58,7 @@ const SetupPage = ({ closeOverlay }) => {
     }
 
     try {
-      const { data } = await api.get('/lessons/all');
+      const data = await getLessons();
       const firstLesson = data.lessons.find((lesson) => lesson.keyboard_type === learningLayout);
       if (!firstLesson) {
         setError('Your setup is saved, but there are no lessons for this layout yet.');

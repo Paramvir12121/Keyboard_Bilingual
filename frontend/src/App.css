@@ -55,7 +55,7 @@
   --button-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 
   /* Fonts */
-  --primary-font: "Ubuntu Mono", monospace;
+  --primary-font: "Ubuntu Mono", "Ubuntu Mono Fallback", monospace;
   --header-font: "Ubuntu", sans-serif;
 
   /* The same edges for the header and the page. Wider lines are hard to read. */
@@ -186,7 +186,7 @@ footer p {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 50vh;
+  min-height: 90vh; /* the footer stays below the screen, so it has no way to jump */
   animation: loader-appear 0.2s 0.2s backwards; /* most pages are there before it is needed */
 }
 
@@ -247,6 +247,15 @@ footer p {
 
 @keyframes fade {
   from { opacity: 0.3; }
+}
+
+.icon {
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.icon-large {
+  height: 1.25em;
 }
 
 /* <<<<<<<<<<< FOCUS >>>>>>>>>>>>> */
@@ -666,11 +675,89 @@ input[type="range"], input[type="radio"] {
   }
 }
 
+.graph-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-s);
+  margin-bottom: var(--space-xs);
+}
+
+.graph-header h2 {
+  margin: 0;
+  font-size: var(--text-m);
+}
+
+.graph-goal::before {
+  content: "";
+  display: inline-block;
+  width: 1.5rem;
+  margin-right: var(--space-xs);
+  border-top: 2px dashed var(--secondary-color);
+  vertical-align: middle;
+}
+
+.graph-plot {
+  position: relative;
+  touch-action: pan-y; /* moving a finger sideways reads the results */
+}
+
+.graph-plot svg {
+  display: block;
+  overflow: visible;
+}
+
+.graph-plot text {
+  fill: var(--text-dim-color);
+  font-size: var(--text-s);
+}
+
+.graph-plot .graph-latest {
+  fill: var(--text-color);
+}
+
+.graph-grid {
+  stroke: var(--line-color);
+}
+
+.graph-goal-line {
+  stroke: var(--secondary-color);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.graph-line {
+  fill: none;
+  stroke: var(--primary-color);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.graph-marker {
+  fill: var(--primary-color);
+  stroke: var(--tertiary-color); /* keeps close results apart */
+  stroke-width: 2;
+}
+
+.graph-crosshair {
+  stroke: var(--text-dim-color);
+}
+
 .graph-tooltip {
+  position: absolute;
+  top: 0;
+  max-width: 50%;
   background-color: var(--background-color);
-  color: var(--text-color);
+  color: var(--text-dim-color);
+  font-size: var(--text-s);
   padding: var(--space-2xs) var(--space-xs);
   border-radius: var(--minor-border-radius);
+  pointer-events: none;
+}
+
+.graph-tooltip strong {
+  display: block;
+  color: var(--text-color);
 }
 
 /* <<<<<<<<<<< LESSON LIST >>>>>>>>>>>>> */

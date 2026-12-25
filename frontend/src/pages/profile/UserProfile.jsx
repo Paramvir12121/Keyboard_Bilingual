@@ -1,5 +1,6 @@
 import React, { useContext, useState } from 'react';
 import baseApi from '../../hooks/baseApi';
+import { getLessons } from '../../hooks/getLessons';
 import { useNavigate } from 'react-router-dom';
 import { Card, Button, Modal } from 'react-bootstrap';
 import useFetchSettings from '../../hooks/useFetchSettings';
@@ -19,9 +20,9 @@ const UserProfile = () => {
     const { fetchSettings } = useFetchSettings(false);
     const { data, error, reload } = useLoad(async () => {
         const [user, settings, lessons] = await Promise.all([
-            api.get('/auth/getuserprofile'), fetchSettings(), api.get('/lessons/all'),
+            api.get('/auth/getuserprofile'), fetchSettings(), getLessons(),
         ]);
-        return { user: user.data, settings, progress: lessons.data.completion_percentage };
+        return { user: user.data, settings, progress: lessons.completion_percentage };
     });
     const [, setSignedIn] = useContext(Context);
     const navigate = useNavigate();

@@ -1,3 +1,4 @@
+import gzip
 import logging
 import os
 from urllib.parse import urlsplit
@@ -67,6 +68,18 @@ def register_request_guards(app, allowed_origins):
         response.headers.setdefault('X-Frame-Options', 'DENY')
         response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
         response.headers.setdefault('Cache-Control', 'no-store')
+        return response
+
+    @app.after_request
+    def compress_long_answers(response):
+        # Cloud Run sends answers as they are. A long list of results gets about 30 times smaller.
+        if (response.mimetype == 'application/json' and not response.is_streamed
+                and 'gzip' in request.accept_encodings and 'Content-Encoding' not in response.headers):
+            data = response.get_data()
+            if len(data) > 2000:
+                response.set_data(gzip.compress(data, compresslevel=5))
+                response.headers['Content-Encoding'] = 'gzip'
+                response.vary.add('Accept-Encoding')
         return response
 
 ###################### APP ############################

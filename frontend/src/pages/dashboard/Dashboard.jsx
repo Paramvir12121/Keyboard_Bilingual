@@ -4,6 +4,7 @@ import Graphs from './components/Graphs';
 import LessonLists from '../lessons/LessonLists';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
+import { getLessons } from '../../hooks/getLessons';
 import { getUserLesonData } from '../../hooks/getUserStats';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
@@ -12,11 +13,11 @@ import { prefersReducedMotion } from '../../utils/motion';
 
 const Dashboard = () => {
   const { fetchSettings } = useFetchSettings(false);
-  const { data, error, reload } = useLoad(() => Promise.all([fetchSettings(), getUserLesonData()]));
+  const { data, error, reload } = useLoad(() => Promise.all([fetchSettings(), getUserLesonData(), getLessons()]));
   const [showFirstLoginModal, setShowFirstLoginModal] = useState(false);
   const [showSetupModal, setShowSetupModal] = useState(false);
   const lessonListRef = useRef(null);
-  const [userSettingsData, userTypingData] = data || [];
+  const [userSettingsData, userTypingData, lessonData] = data || [];
 
   useEffect(() => {
     if (userTypingData?.length === 0) setShowFirstLoginModal(true);
@@ -34,7 +35,7 @@ const Dashboard = () => {
         onStartTyping={() => lessonListRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
       />
       <div className="lesson-list-div" ref={lessonListRef}>
-        <LessonLists userTypingData={userTypingData} />
+        <LessonLists lessonData={lessonData} userTypingData={userTypingData} />
       </div>
 
       {/* FirstLoginMessage Modal */}

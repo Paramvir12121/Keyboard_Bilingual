@@ -130,7 +130,7 @@ def error_keys_to_list(text):
 
 def results_of(user_id):
     """The user's results, oldest first, which the graphs and 'last 5' averages rely on."""
-    return (UserLesson.query.options(joinedload(UserLesson.lesson))
+    return (UserLesson.query.options(joinedload(UserLesson.lesson).load_only(Lesson.title))
             .filter_by(user_id=user_id).order_by(UserLesson.id).all())
 
 
@@ -168,28 +168,19 @@ class LessonList(Resource):
             Lesson.keyboard_type.in_([user_learning_layout, 'all'])
         ).all(), key=teaching_order)
 
-        # Get all completed lessons for the user
-        user_lessons = UserLesson.query.filter_by(user_id=user_id).all()
-
-        # Create a list of lesson IDs that the user has completed
-        completed_lessons = [
-            user_lesson.lesson_id for user_lesson in user_lessons 
-            if user_lesson.completed and 
-            (user_lesson.lesson.keyboard_type == user_learning_layout or user_lesson.lesson.keyboard_type == 'all')
-        ]
-        #remove deplicates
-        completed_lessons = list(set(completed_lessons)) 
-        # sort the completed lessons
-        completed_lessons.sort()
+        # The IDs of those that the user has completed, however often
+        completed_ids = {lesson_id for (lesson_id,) in db.session.query(UserLesson.lesson_id)
+                         .filter_by(user_id=user_id, completed=True).distinct()}
+        completed_lessons = sorted(lesson.id for lesson in lessons if lesson.id in completed_ids)
         # Calculate the completion percentage
         total_lessons = len(lessons)
         completed_count = len(completed_lessons)
         complete_percent = (completed_count / total_lessons) * 100 if total_lessons > 0 else 0
         complete_percent = int(round(complete_percent, 2))
 
-        # # Remove duplicates in case of multiple completions
-        # You can return the lessons and completed lessons as needed
-        lessons_data = [lesson_to_dict(lesson) for lesson in lessons]
+        # Without the text to type, which is most of a lesson and only needed on its own page
+        lessons_data = [{name: value for name, value in lesson_to_dict(lesson).items() if name != 'words'}
+                        for lesson in lessons]
         data = {"lessons": lessons_data, "completed_lessons": completed_lessons, "completion_percentage": complete_percent}
         return data, 200
 

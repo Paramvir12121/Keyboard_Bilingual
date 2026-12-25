@@ -1,4 +1,4 @@
-"""Creates any missing tables and brings the lessons up to date. Safe to run again.
+"""Creates any missing tables and indexes and brings the lessons up to date. Safe to run again.
 
     python setup_database.py
 
@@ -12,6 +12,13 @@ from collections import defaultdict
 from exts import db
 from lesson_data import all_lessons
 from models import Lesson, UserLesson
+
+
+def create_missing():
+    db.create_all()  # leaves tables that exist as they are, also without a new index
+    for table in db.metadata.tables.values():
+        for index in table.indexes:
+            index.create(db.engine, checkfirst=True)
 
 
 def sync_lessons():
@@ -43,6 +50,6 @@ if __name__ == '__main__':
     from run import app
 
     with app.app_context():
-        db.create_all()
+        create_missing()
         counts = sync_lessons()
     print('Tables are ready. Lessons:', ', '.join(f'{count} {what}' for what, count in counts.items()))

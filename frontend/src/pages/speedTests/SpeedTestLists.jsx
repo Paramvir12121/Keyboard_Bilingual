@@ -1,6 +1,6 @@
 import React from 'react';
 import SpeedTestList from './SpeedTestList';
-import baseApi from '../../hooks/baseApi';
+import { getLessons } from '../../hooks/getLessons';
 import { Container, Row, Col } from 'react-bootstrap';
 import useLoad from '../../hooks/useLoad';
 import LoadError from '../../components/common/LoadError';
@@ -8,8 +8,8 @@ import Loading from '../../components/common/Loading';
 
 const SpeedTestLists = () => {
     const { data: speedTests, error, reload } = useLoad(async () => {
-        const { data } = await baseApi().get('/lessons/all');
-        return data.lessons.filter((lesson) => lesson.topic === 'Speed Test');
+        const { lessons } = await getLessons();
+        return lessons.filter((lesson) => lesson.topic === 'Speed Test');
     });
 
     if (error) return <LoadError title="We couldn't load the speed tests" error={error} onRetry={reload} />;

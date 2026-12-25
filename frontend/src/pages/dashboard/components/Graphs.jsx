@@ -1,5 +1,6 @@
 import React from 'react';
-import { AccuracyGraph, TypingSpeedGraph } from '../../../components/graphs/LazyGraphs';
+import AccuracyGraph from '../../../components/graphs/AccuracyGraph';
+import TypingSpeedGraph from '../../../components/graphs/TypingSpeedGraph';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import StatsBar from './StatsBar';

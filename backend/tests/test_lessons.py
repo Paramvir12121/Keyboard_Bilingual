@@ -1,9 +1,12 @@
+import gzip
+
 import pytest
+from sqlalchemy import event, inspect, text
 
 from exts import db
 from lesson_data import LAYOUTS, RUDE, TOPICS, WORDS, all_lessons, layout_lessons
 from models import Lesson, Payment, UserLesson
-from setup_database import sync_lessons
+from setup_database import create_missing, sync_lessons
 from test_security import rows, send_webhook
 
 RESULT = {'completed': True, 'score': 45, 'completion_time': 5, 'accuracy': 95, 'attempts': 1, 'errors': 0}
@@ -117,3 +120,47 @@ def test_a_payment_is_recorded_once_and_does_not_block_deleting_the_account(app,
     assert [(payment.user_id, payment.amount, payment.currency) for payment in rows(app, Payment)] == [(1, 13.99, 'usd')]
     assert alice.delete('/auth/deleteprofile').status_code == 200
     assert not rows(app, Payment)
+
+
+# --- Speed ---
+
+def test_the_list_of_lessons_leaves_out_the_text_to_type(seeded, alice):
+    lesson = learn(alice, 'colemak')[0]
+    assert 'words' not in lesson
+    assert alice.get(f"/lessons/{lesson['id']}").get_json()['words']
+
+
+def test_many_results_need_no_more_queries(seeded, alice):
+    with seeded.app_context():
+        lesson_ids = [lesson.id for lesson in Lesson.query]
+        db.session.add_all(UserLesson(user_id=1, lesson_id=lesson_ids[i % len(lesson_ids)], completed=True, score=40)
+                           for i in range(400))
+        db.session.commit()
+        engine = db.engine
+    queries = []
+    event.listen(engine, 'before_cursor_execute', lambda *args: queries.append(args[2]))
+    learned = alice.get('/lessons/all').get_json()
+    assert len(alice.get('/lessons/typingspeed').get_json()) == 400
+    assert len(learned['completed_lessons']) == len(learned['lessons'])
+    assert learned['completion_percentage'] == 100
+    assert len(queries) <= 10, queries
+
+
+def test_setup_adds_missing_indexes_to_tables_that_exist(app):
+    with app.app_context():
+        db.session.execute(text('DROP INDEX ix_user_lessons_user_id'))
+        db.session.commit()
+        for _ in range(2):  # safe to run again
+            create_missing()
+        assert 'ix_user_lessons_user_id' in {index['name'] for index in inspect(db.engine).get_indexes('user_lessons')}
+
+
+def test_long_answers_are_compressed_for_browsers_that_ask(seeded, alice):
+    plain = alice.get('/lessons/all')
+    small = alice.get('/lessons/all', headers={'Accept-Encoding': 'gzip, br'})
+    assert 'Content-Encoding' not in plain.headers
+    assert small.headers['Content-Encoding'] == 'gzip'
+    assert 'Accept-Encoding' in small.headers['Vary']
+    assert gzip.decompress(small.data) == plain.data
+    assert int(small.headers['Content-Length']) == len(small.data) < len(plain.data) / 5
+    assert 'Content-Encoding' not in alice.get('/settings/all', headers={'Accept-Encoding': 'gzip'}).headers

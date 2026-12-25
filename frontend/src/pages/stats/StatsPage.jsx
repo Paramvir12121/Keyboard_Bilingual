@@ -1,4 +1,5 @@
-import { AccuracyGraph, TypingSpeedGraph } from '../../components/graphs/LazyGraphs';
+import AccuracyGraph from '../../components/graphs/AccuracyGraph';
+import TypingSpeedGraph from '../../components/graphs/TypingSpeedGraph';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import { getUserLesonData } from '../../hooks/getUserStats';
