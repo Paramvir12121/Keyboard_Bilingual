@@ -12,6 +12,8 @@ const TypingSpeedGraph = ({ userTypingData, speedGoal = 50 }) => {
   // Room for the best score and the goal line
   const maxScore = Math.max(40, speedGoal, ...scores) + 10;
 
+  const ticks = Array.from({ length: Math.ceil(maxScore / 25) + 1 }, (_, i) => i * 25);
+
   return (
     <Card className="graph-card">
       <div style={{ height: 300 }} role="img" aria-label={describeGraph('typing speed', scores, ' WPM', speedGoal)}>
@@ -28,7 +30,7 @@ const TypingSpeedGraph = ({ userTypingData, speedGoal = 50 }) => {
             legend: 'Score',
             legendOffset: -30,
             legendPosition: 'middle',
-            tickValues: Array.from({ length: Math.ceil(maxScore / 25) + 1 }, (_, i) => i * 25),
+            tickValues: ticks,
             tickLabelComponent: (props) => (
               <text {...props} className="graph-axis-labels" />
             ),
@@ -36,7 +38,8 @@ const TypingSpeedGraph = ({ userTypingData, speedGoal = 50 }) => {
           axisTop={null}
           axisRight={null}
           enableGridX={false}
-          enableGridY={false}
+          enableGridY={true}
+          gridYValues={ticks}
           enablePoints={true}
           lineWidth={2}
           pointSize={6}
@@ -60,7 +63,7 @@ const TypingSpeedGraph = ({ userTypingData, speedGoal = 50 }) => {
           theme={{
             axis: {
               ticks: {
-                line: { stroke: 'var(--primary-color)' },
+                line: { stroke: 'var(--line-color)' },
                 text: { fill: 'var(--text-dim-color)' },
               },
               legend: {
@@ -68,7 +71,7 @@ const TypingSpeedGraph = ({ userTypingData, speedGoal = 50 }) => {
               },
             },
             grid: {
-              line: { stroke: 'var(--grid-line-color)' },
+              line: { stroke: 'var(--line-color)' },
             },
             crosshair: {
               line: {
@@ -83,7 +86,7 @@ const TypingSpeedGraph = ({ userTypingData, speedGoal = 50 }) => {
             {
               axis: 'y',
               value: speedGoal,
-              lineStyle: { stroke: 'var(--secondary-color)', strokeWidth: 2 },
+              lineStyle: { stroke: 'var(--secondary-color)', strokeWidth: 2, strokeDasharray: '6 4' },
               legend: `Speed Goal (${speedGoal})`,
               textStyle: { fill: 'var(--text-color)' },
               legendPosition: 'top-left',

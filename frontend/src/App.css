@@ -6,34 +6,49 @@
 */
 
 :root {
-  /* Color Palette */
-  --primary-color: #00ADB5; /* Teal */
-  --primary-hover-color: #33C4CB; /* Lighter teal */
-  --secondary-color: #FF6F61; /* Coral */
-  --secondary-hover-color: #FF8D82; /* Lighter coral */
-  --tertiary-color: #2E2E2E; /* Dark Slate Grey */
-  --background-color: #1C1C1C; /* Charcoal Black */
-  --background-gradient: linear-gradient(to bottom, #1C1C1C, #2E2E2E); /* Gradient background */
+  /* Every colour has one job, so that seeing it already says something */
+  --primary-color: #00ADB5; /* Teal: what to press, what is selected, and progress */
+  --primary-hover-color: #33C4CB;
+  --primary-tint-color: #19484B; /* Teal as a background, for finished lessons */
+  --secondary-color: #FF6F61; /* Coral: the user's goal, and the landing page */
+
+  /* Surfaces, from back to front */
+  --background-color: #1C1C1C;
+  --background-gradient: linear-gradient(to bottom, #1C1C1C, #2E2E2E);
+  --tertiary-color: #2E2E2E; /* cards */
+  --raised-color: #404040; /* on cards: secondary buttons and topics */
+  --raised-hover-color: #505050;
+  --line-color: #4A4A4A; /* separates, but isn't something to press */
 
   /* Text Colors */
   --text-color: #FFFFFF; /* White */
   --text-dim-color: #cccccc; /* Light Grey */
+  --text-done-color: #9E9E9E; /* the part of a lesson that is already typed */
   --on-accent-color: #1C1C1C; /* On teal, coral and light red, where white is too faint (2.7:1) */
 
   /* Status Colors */
   --error-color: #dc3545; /* Crimson Red, behind white text */
   --error-hover-color: #c82333;
   --error-light-color: #FF8A80; /* Error text on dark, or behind dark text */
-  --success-color: #0a661fb6; /* Green */
-  --current-character-color: #77CDFF; /* Light blue */
+  --success-color: #7BD88F; /* A goal is reached. Always with an icon and words. */
 
   /* Outlines */
   --focus-color: #FFFFFF;
   --input-border-color: #8A8F93;
   --key-border-color: #333333;
 
-  /* Gradient */
-  --primary-gradient: linear-gradient(45deg, #00ADB5, #FF6F61); /* Teal to Coral */
+  /* One colour per finger, the same on both hands except for the index fingers, which are next
+     to each other. Neighbours stay apart for colour-blind people too, and none of them is red,
+     which means a mistake. White text is readable on all of them. */
+  --finger-pinky: #7C630D; /* gold */
+  --finger-ring: #425AC6; /* blue */
+  --finger-middle: #8B3F03; /* orange */
+  --finger-left-index: #005559; /* teal */
+  --finger-right-index: #993793; /* magenta */
+  --finger-thumb: #4A4A4A; /* also Shift, Tab and the other keys that no lesson asks for */
+
+  /* Teal and coral, dark enough for text at both ends */
+  --hero-gradient: linear-gradient(135deg, #005559, #1C1C1C 50%, #8A342B);
 
   /* Shadows and Hover */
   --button-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
@@ -59,7 +74,8 @@
   /* Bootstrap's own colours */
   --bs-body-bg: var(--background-color);
   --bs-body-color: var(--text-color);
-  --bs-link-color-rgb: 0, 173, 181; /* --primary-color */
+  --bs-primary-rgb: 0, 173, 181; /* --primary-color, for .text-primary */
+  --bs-link-color-rgb: 0, 173, 181;
   --bs-link-hover-color-rgb: 51, 196, 203; /* --primary-hover-color */
   --bs-danger-rgb: 255, 138, 128; /* --error-light-color, for .text-danger */
 }
@@ -80,8 +96,13 @@ html, body {
 
 body {
   font-family: var(--primary-font);
-  color: var(--primary-color);
+  color: var(--text-color);
   overflow-wrap: anywhere; /* long names and addresses wrap instead of widening the page */
+}
+
+::selection {
+  background-color: var(--primary-color);
+  color: var(--on-accent-color);
 }
 
 /* Buttons and other short labels keep their words whole */
@@ -261,9 +282,11 @@ footer p {
   box-shadow: none;
 }
 
+/* Next to a main button, or for something less important */
 .btn-secondary {
-  --fill: var(--secondary-color);
-  --fill-hover: var(--secondary-hover-color);
+  --fill: var(--raised-color);
+  --fill-hover: var(--raised-hover-color);
+  --fill-text: var(--text-color);
 }
 
 .btn-danger {
@@ -276,6 +299,7 @@ footer p {
 
 .form-control, .form-select, .form-check-input {
   border-color: var(--input-border-color);
+  caret-color: var(--primary-color);
 }
 
 .form-control:focus, .form-select:focus, .form-check-input:focus {
@@ -388,7 +412,7 @@ input[type="range"], input[type="radio"] {
 }
 
 .modal-title {
-  color: var(--primary-color);
+  color: var(--text-color);
 }
 
 .modal-backdrop {
@@ -436,7 +460,7 @@ input[type="range"], input[type="radio"] {
 }
 
 .layout-choices legend, .setup-question {
-  color: var(--primary-color);
+  color: var(--text-color);
   font-size: 1.5rem;
   margin-bottom: 1rem;
 }
@@ -503,7 +527,6 @@ input[type="range"], input[type="radio"] {
 .stats-bar {
   background-color: var(--tertiary-color); /* Dark Slate Grey */
   padding: 1rem;
-  border: 2px solid var(--primary-color); /* Teal border */
   border-radius: var(--std-border-radius);
   box-shadow: var(--button-shadow);
 }
@@ -529,9 +552,15 @@ input[type="range"], input[type="radio"] {
 
 .graph-card {
   padding: var(--padding-card);
-  border: 2px solid var(--primary-color); /* Teal border */
   margin-top: 1rem;
   margin-bottom: 1rem;
+}
+
+/* The words and the icon say it too */
+.goal-reached {
+  color: var(--success-color);
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
 
 .graph-axis-labels {
@@ -562,13 +591,14 @@ input[type="range"], input[type="radio"] {
 }
 
 .nav-column::-webkit-scrollbar-thumb {
-  background-color: var(--primary-color);
+  background-color: var(--raised-hover-color);
   border-radius: var(--minor-border-radius);
 }
 
 .topic-button {
-  --fill: var(--secondary-color);
-  --fill-hover: var(--secondary-hover-color);
+  --fill: var(--raised-color);
+  --fill-hover: var(--raised-hover-color);
+  --fill-text: var(--text-color);
   --bs-btn-padding-y: 0.75rem;
   --bs-btn-padding-x: 1rem;
   --bs-btn-border-radius: var(--minor-border-radius);
@@ -581,6 +611,7 @@ input[type="range"], input[type="radio"] {
 .topic-button.active {
   --fill: var(--primary-color);
   --fill-hover: var(--primary-hover-color);
+  --fill-text: var(--on-accent-color);
 }
 
 .lesson-list-column {
@@ -591,10 +622,9 @@ input[type="range"], input[type="radio"] {
 }
 
 .lesson-list-column h2 {
-  color: var(--primary-color); /* Primary color for the section title */
   text-transform: uppercase;
   font-size: 1.5rem;
-  border-bottom: 2px solid var(--primary-color);
+  border-bottom: 2px solid var(--line-color);
 }
 
 @media (max-width: 767.98px) {
@@ -651,8 +681,8 @@ input[type="range"], input[type="radio"] {
 /* Right side of the card for completed lesson info */
 .completed-lesson-right {
   flex: 1;
-  background-color: var(--primary-color);
-  color: var(--on-accent-color);
+  background-color: var(--primary-tint-color); /* quieter than the lessons that are still to do */
+  color: var(--text-color);
   padding: 15px;
   display: flex;
   flex-direction: column;
@@ -733,8 +763,13 @@ input[type="range"], input[type="radio"] {
   color: var(--text-color)
 }
 
+/* What is done steps back, so the eye finds where to go on */
+.character.typed {
+  color: var(--text-done-color);
+}
+
 .current-character {
-  color: var(--current-character-color);
+  color: var(--primary-hover-color);
 }
 
 /* Filled in, so that a wrong key doesn't depend on seeing the difference between two colours */
@@ -746,7 +781,7 @@ input[type="range"], input[type="radio"] {
 .cursor {
   position: absolute;
   height: 2px; /* Thickness of the underscore */
-  background-color: var(--current-character-color);
+  background-color: var(--primary-hover-color);
   pointer-events: none;
   transition: left 0.1s ease, top 0.1s ease;
 }
@@ -787,7 +822,21 @@ input[type="range"], input[type="radio"] {
 }
 
 @keyframes key-pressed {
-  from { fill: var(--success-color); }
+  from {
+    stroke: var(--text-color);
+    stroke-width: 6;
+  }
+}
+
+.key-pressed.wrong {
+  animation-name: key-pressed-wrong;
+}
+
+@keyframes key-pressed-wrong {
+  from {
+    stroke: var(--error-light-color);
+    stroke-width: 6;
+  }
 }
 
 /* SVG text takes its colour from fill, not color */
@@ -797,7 +846,7 @@ input[type="range"], input[type="radio"] {
 
 .key-subtext {
   font-size: 0.8rem;
-  fill: var(--text-dim-color); /* Light Grey */
+  fill: #E6E6E6; /* readable on every finger's colour */
 }
 
 /* Windows high contrast replaces every background, and with it these three signs */
@@ -842,23 +891,11 @@ input[type="range"], input[type="radio"] {
 }
 
 .hero-section {
-  position: relative;
   padding: clamp(3rem, 12vw, 100px) 0;
-  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-}
-
-/* Darkens the gradient everywhere, so that the text is readable on all of it */
-.hero-section::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--background-color);
-  opacity: 0.75;
+  background: var(--hero-gradient);
 }
 
 .hero-content {
-  position: relative;
-  z-index: 1;
   text-align: center;
 }
 
@@ -872,7 +909,7 @@ input[type="range"], input[type="radio"] {
 .hero-subheading {
   font-size: clamp(1.2rem, 3vw, 1.5rem);
   margin-bottom: 2rem;
-  color: var(--text-dim-color);
+  color: #E6E6E6; /* readable on both ends of the gradient */
 }
 
 .cta-button {
@@ -902,12 +939,12 @@ input[type="range"], input[type="radio"] {
   height: 60px;
   margin: 0 auto 1rem;
   border-radius: 50%;
-  background: var(--primary-gradient);
+  background: var(--primary-tint-color);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
-  color: var(--on-accent-color);
+  color: var(--primary-hover-color);
 }
 
 .feature-title {
@@ -963,7 +1000,6 @@ input[type="range"], input[type="radio"] {
 
 .profile-header {
   font-size: 1.75rem;
-  color: var(--primary-color);
   margin-bottom: 15px;
 }
 

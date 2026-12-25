@@ -86,6 +86,8 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
           <Results
             lessonId={lesson.id}
             stats={stats}
+            speedGoal={settings.typing_speed_goal}
+            accuracyGoal={settings.accuracy_goal}
             showHeatmap={settings.enable_error_heatmap}
             keyboardLayout={keyboardLayout}
             learningLayout={learningLayout}
@@ -110,7 +112,7 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
           {settings.show_keyboard && (
             <div className="container-fluid">
               <div className="keyboard-container">
-                <SingleKeyboard pressed={pressed} userKeyboardLayout={keyboardLayout} userLearningLayout={learningLayout} />
+                <SingleKeyboard pressed={pressed} isWrong={session.isWrong} userKeyboardLayout={keyboardLayout} userLearningLayout={learningLayout} />
               </div>
             </div>
           )}

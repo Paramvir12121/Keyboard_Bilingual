@@ -31,7 +31,7 @@ const Header = () => {
                     ) : (
                         <div className="d-flex">
                             <Button
-                                variant="outline-primary"
+                                variant="secondary"
                                 className="me-2"
                                 onClick={() => navigate(ROUTES.LOGIN)}
                             >

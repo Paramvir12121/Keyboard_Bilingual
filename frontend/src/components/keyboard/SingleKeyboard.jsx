@@ -2,21 +2,22 @@ import React from 'react';
 import { keyFor, labelOf, layoutName } from './keyboardLayouts';
 
 
+// See App.css
 const fingerColorMap = {
-    leftPinky: 'rgba(255, 111, 97, 0.2)',     // Coral
-    leftRing: 'rgba(255, 171, 97, 0.2)',      // Light coral
-    leftMiddle: 'rgba(255, 213, 97, 0.2)',    // Yellow
-    leftIndex: 'rgba(97, 255, 97, 0.2)',      // Green
-    rightIndex: 'rgba(97, 210, 255, 0.2)',    // Light blue
-    rightMiddle: 'rgba(97, 150, 255, 0.2)',   // Blue
-    rightRing: 'rgba(150, 97, 255, 0.2)',     // Purple
-    rightPinky: 'rgba(255, 97, 171, 0.2)',    // Pink
-    thumb: 'rgba(97, 255, 150, 0.2)',         // Light green
+    leftPinky: 'var(--finger-pinky)',
+    leftRing: 'var(--finger-ring)',
+    leftMiddle: 'var(--finger-middle)',
+    leftIndex: 'var(--finger-left-index)',
+    rightIndex: 'var(--finger-right-index)',
+    rightMiddle: 'var(--finger-middle)',
+    rightRing: 'var(--finger-ring)',
+    rightPinky: 'var(--finger-pinky)',
+    thumb: 'var(--finger-thumb)',
 };
 
 // Large print: the layout being learned. Small print: the user's own keyboard.
 // `missedKeys` ({ e: 3 }) colours the keys by how often they were missed, most often = darkest.
-const SingleKeyboard = ({ pressed, userKeyboardLayout, userLearningLayout, missedKeys }) => {
+const SingleKeyboard = ({ pressed, isWrong, userKeyboardLayout, userLearningLayout, missedKeys }) => {
     const misses = {};
     Object.entries(missedKeys || {}).forEach(([character, count]) => {
         const keyId = keyFor(character, userLearningLayout);
@@ -24,8 +25,8 @@ const SingleKeyboard = ({ pressed, userKeyboardLayout, userLearningLayout, misse
     });
     const mostMisses = Math.max(1, ...Object.values(misses));
 
-    const colorOf = (id, fingerColor) => {
-        if (!missedKeys) return fingerColor;
+    const colorOf = (id, fingerColor, typesCharacter) => {
+        if (!missedKeys) return typesCharacter ? fingerColor : 'var(--finger-thumb)';
         return misses[id] ? `rgba(198, 46, 46, ${0.25 + 0.65 * (misses[id] / mostMisses)})` : 'transparent';
     };
 
@@ -36,8 +37,8 @@ const SingleKeyboard = ({ pressed, userKeyboardLayout, userLearningLayout, misse
                 <rect
                     key={isPressed ? pressed.count : 0} // a new element for each press restarts the highlight
                     x={x} y={y} width={width} height={height}
-                    style={{ fill: colorOf(id, fingerColor) }}
-                    className={`key ${isPressed ? 'key-pressed' : ''}`}
+                    style={{ fill: colorOf(id, fingerColor, !name) }}
+                    className={`key ${isPressed ? 'key-pressed' : ''} ${isWrong ? 'wrong' : ''}`}
                 />
                 <text x={x + width / 2} y={y + 25} textAnchor="middle" className="key-text">{name || labelOf(id, userLearningLayout)}</text>
                 {!name && <text x={x + width / 2} y={y + 40} textAnchor="middle" className="key-subtext">{labelOf(id, userKeyboardLayout)}</text>}

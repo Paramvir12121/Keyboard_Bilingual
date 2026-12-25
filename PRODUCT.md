@@ -31,6 +31,8 @@ You keep both layouts. You learn a new one without losing the one you already us
 - Name: Keyboard Bilingual. Website: keyboardbilingual.com.
 - Logo: `frontend/public/logo1.png` is the original. The site uses two small copies of it, `logo-small.webp` (header) and `favicon.png` (browser tab).
 - Colours: teal `#00ADB5` and coral `#FF6F61` on charcoal, dark theme only. Text on teal and coral is dark (`#1C1C1C`), because white is too faint on both.
+- Each colour has one job. Teal: what to press, what is selected, and progress. Coral: the user's goal, and the landing page. Green, with an icon and words: a goal is reached. Red: a mistake. Everything else is white or grey on charcoal.
+- The keyboard has one colour per finger. Neighbouring fingers stay apart for colour-blind people, and none is red. Keys that no lesson asks for are grey.
 
 ## Evidence on Hand
 - The landing page (`frontend/src/pages/introPages/LandingPage.jsx`) shows one testimonial, from Anjali Anjali, which is real (confirmed by the owner). Add others only when they are real too.

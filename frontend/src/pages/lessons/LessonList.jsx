@@ -1,5 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 import ROUTES from '../../Routes';  // Import the routes
 
 // `heading` is the level below the heading above the cards
@@ -26,7 +28,7 @@ const LessonList = ({ id, title, description, completed, userTypingData = [], to
                 {/* Right 1/4 section for score and accuracy */}
                 {completed && lessonTypingData.length > 0 && (
                     <div className="completed-lesson-right">
-                        <p>High Score: {highestScore} wpm</p>
+                        <p><FontAwesomeIcon icon={faCircleCheck} className="text-primary" /> High Score: {highestScore} wpm</p>
                         <p>Accuracy: {highestAccuracy}%</p>
                     </div>
                 )}

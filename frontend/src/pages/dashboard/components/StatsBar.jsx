@@ -1,5 +1,6 @@
 import React from 'react';
 import { Container, Row, Col } from 'react-bootstrap';
+import GoalReached from '../../../components/common/GoalReached';
 
 const averageOf = (values) => {
   const numbers = values.filter((value) => typeof value === 'number');
@@ -18,12 +19,14 @@ const mostMissedKey = (results) => {
 };
 
 const StatsBar = ({ userTypingData, userSettingsData }) => {
+  const speed = averageOf(userTypingData.slice(-5).map((result) => result.score));
+  const accuracy = averageOf(userTypingData.map((result) => result.accuracy));
   const stats = [
     ['Speed Goal', `${userSettingsData.typing_speed_goal || 'N/A'} WPM`],
-    ['Avg Speed (Last 5)', `${averageOf(userTypingData.slice(-5).map((result) => result.score)).toFixed(2)} WPM`],
+    ['Avg Speed (Last 5)', `${speed.toFixed(2)} WPM`, <GoalReached key="speed" value={speed} goal={userSettingsData.typing_speed_goal} />],
     ['Problematic Key', mostMissedKey(userTypingData)],
     userSettingsData.show_success_rate
-      && ['Accuracy', `${averageOf(userTypingData.map((result) => result.accuracy)).toFixed(2)}%`],
+      && ['Accuracy', `${accuracy.toFixed(2)}%`, <GoalReached key="accuracy" value={accuracy} goal={userSettingsData.accuracy_goal} />],
     userSettingsData.show_average_time
       && ['Avg Time', `${averageOf(userTypingData.map((result) => result.completion_time)).toFixed(0)} sec`],
   ].filter(Boolean);
@@ -32,10 +35,10 @@ const StatsBar = ({ userTypingData, userSettingsData }) => {
     <div className="stats-bar">
       <Container>
         <Row as="dl" className="justify-content-center align-items-center">
-          {stats.map(([name, value]) => (
+          {stats.map(([name, value, goalReached]) => (
             <Col xs={6} md className="text-center" key={name}>
               <dt>{name}</dt>
-              <dd>{value}</dd>
+              <dd>{value} {goalReached}</dd>
             </Col>
           ))}
         </Row>

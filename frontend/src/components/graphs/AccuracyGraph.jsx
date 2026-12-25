@@ -13,6 +13,8 @@ const AccuracyGraph = ({ userTypingData, accuracyGoal = 90 }) => {
   const minAccuracy = Math.floor(Math.min(70, accuracyGoal, ...accuracies) / 10) * 10;
   const tickSize = minAccuracy < 70 ? 10 : 5;
 
+  const ticks = Array.from({ length: (100 - minAccuracy) / tickSize + 1 }, (_, i) => minAccuracy + i * tickSize);
+
   return (
     <Card className="graph-card">
       <div style={{ height: 300 }} role="img" aria-label={describeGraph('accuracy', accuracies, '%', accuracyGoal)}>
@@ -28,7 +30,7 @@ const AccuracyGraph = ({ userTypingData, accuracyGoal = 90 }) => {
             legend: 'Accuracy (%)',
             legendOffset: -35,
             legendPosition: 'middle',
-            tickValues: Array.from({ length: (100 - minAccuracy) / tickSize + 1 }, (_, i) => minAccuracy + i * tickSize),
+            tickValues: ticks,
             tickLabelComponent: (props) => (
               <text {...props} className="graph-axis-labels" />
             ),
@@ -38,6 +40,7 @@ const AccuracyGraph = ({ userTypingData, accuracyGoal = 90 }) => {
           axisRight={null}
           enableGridX={false}
           enableGridY={true}
+          gridYValues={ticks}
           enablePoints={true}
           pointSize={6}
           pointBorderWidth={2}
@@ -50,7 +53,7 @@ const AccuracyGraph = ({ userTypingData, accuracyGoal = 90 }) => {
             axis: {
               ticks: {
                 line: {
-                  stroke: 'var(--primary-color)',
+                  stroke: 'var(--line-color)',
                 },
                 text: {
                   fill: 'var(--text-dim-color)',
@@ -64,7 +67,7 @@ const AccuracyGraph = ({ userTypingData, accuracyGoal = 90 }) => {
             },
             grid: {
               line: {
-                stroke: 'var(--grid-line-color)',
+                stroke: 'var(--line-color)',
               },
             },
             crosshair: {
@@ -80,37 +83,10 @@ const AccuracyGraph = ({ userTypingData, accuracyGoal = 90 }) => {
             {
               axis: 'y',
               value: accuracyGoal,
-              lineStyle: { stroke: 'var(--secondary-color)', strokeWidth: 2 },
+              lineStyle: { stroke: 'var(--secondary-color)', strokeWidth: 2, strokeDasharray: '6 4' },
               legend: `Accuracy Goal (${accuracyGoal}%)`,
               textStyle: { fill: 'var(--text-color)' },
               legendPosition: 'top-left',
-              legendOrientation: 'horizontal',
-            },
-            {
-              axis: 'y',
-              value: 100,
-              lineStyle: { stroke: 'green', strokeWidth: 2 },
-              legendPosition: 'top-left',
-              legendOffsetY: -10,
-              legendOffsetX: -10,
-              legendOrientation: 'horizontal',
-            },
-            {
-              axis: 'y',
-              value: 95,
-              lineStyle: { stroke: 'yellow', strokeWidth: 2 },
-              legendPosition: 'top-left',
-              legendOffsetY: 10,
-              legendOffsetX: -10,
-              legendOrientation: 'horizontal',
-            },
-            {
-              axis: 'y',
-              value: 90,
-              lineStyle: { stroke: 'red', strokeWidth: 2 },
-              legendPosition: 'top-left',
-              legendOffsetY: 30,
-              legendOffsetX: -10,
               legendOrientation: 'horizontal',
             },
           ]}

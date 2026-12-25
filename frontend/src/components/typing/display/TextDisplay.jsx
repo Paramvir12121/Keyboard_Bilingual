@@ -39,7 +39,7 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType }) => {
                 ? isWrongKey
                   ? 'current-character wrong'
                   : 'current-character'
-                : ''
+                : index < cursorIndex ? 'typed' : ''
             }`}
           >
             {char === ' ' ? '\u00A0' : char}

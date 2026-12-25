@@ -2,9 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Container, Card } from 'react-bootstrap';
 import baseApi from '../../../hooks/baseApi';
 import { errorText } from '../../../hooks/errorText';
+import GoalReached from '../../common/GoalReached';
 import SingleKeyboard from '../../keyboard/SingleKeyboard';
 
-const Results = ({ lessonId, stats, showHeatmap, keyboardLayout, learningLayout }) => {
+const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboardLayout, learningLayout }) => {
     const [saveError, setSaveError] = useState('');
     const [saving, setSaving] = useState(false);
     const saveState = useRef(''); // 'sending' or 'saved': one result per lesson, whoever calls save()
@@ -57,8 +58,8 @@ const Results = ({ lessonId, stats, showHeatmap, keyboardLayout, learningLayout 
             <Card>
                 <Card.Body className='results-card'>
                     <h2 ref={headingRef} tabIndex={-1}>Typing Test Results</h2>
-                    <div><strong>Words Per Minute:</strong> {stats.wpm.toFixed(2)}</div>
-                    <div><strong>Accuracy:</strong> {stats.accuracy.toFixed(2)}%</div>
+                    <div><strong>Words Per Minute:</strong> {stats.wpm.toFixed(2)} <GoalReached value={stats.wpm} goal={speedGoal} /></div>
+                    <div><strong>Accuracy:</strong> {stats.accuracy.toFixed(2)}% <GoalReached value={stats.accuracy} goal={accuracyGoal} /></div>
                     <div><strong>Error Count:</strong> {stats.errors}</div>
                     <div><strong>Total Characters:</strong> {stats.typed}</div>
                     <div><strong>Time Elapsed:</strong> {stats.seconds.toFixed(1)} seconds</div>
