@@ -90,7 +90,7 @@ The deployment uses a two-step process to handle the circular dependency between
 ## 🛠️ Local Development
 
 ### Prerequisites
-- Node.js (v20+)
+- Node.js 24
 - Python 3.12+
 - Docker and Docker Compose (optional)
 
