@@ -1,11 +1,14 @@
 import math
+import re
 from functools import wraps
 
 from flask import current_app, request, session
 from flask_restx import Resource, Namespace, fields
+from sqlalchemy.orm import joinedload
 from werkzeug.exceptions import HTTPException, NotFound, Unauthorized, Forbidden, BadRequest, InternalServerError
 
 from exts import db
+from lesson_data import teaching_order
 from models import Lesson, UserLesson, Setting
 from namespaces.auth import login_required
 
@@ -34,6 +37,9 @@ lesson_model = lessons_ns.model('Lesson', {
     'average_time': fields.Float,
     'success_rate': fields.Float,
     # 'content': fields.String
+    # The lessons before and after it for the same layout, if any
+    'previous_id': fields.Integer,
+    'next_id': fields.Integer,
 })
 
 lesson_completion_model = lessons_ns.model('LessonCompletion', {
@@ -114,6 +120,15 @@ def error_keys_to_text(error_keys):
         text += entry
     return text
 
+def error_keys_to_list(text):
+    """'a:2,,:1' -> ['a:2', ',:1']. A plain split(',') would tear the comma key apart."""
+    return re.findall(r'(?:^|(?<=,))[^\n]:\d+(?=,|$)', text or '')
+
+def results_of(user_id):
+    """The user's results, oldest first, which the graphs and 'last 5' averages rely on."""
+    return (UserLesson.query.options(joinedload(UserLesson.lesson))
+            .filter_by(user_id=user_id).order_by(UserLesson.id).all())
+
 
 ######################### APIs ###############################
 
@@ -145,10 +160,9 @@ class LessonList(Resource):
         user_learning_layout = user_settings.user_learning_layout if user_settings else 'qwerty'
 
         # Get all lessons for the user's learning layout or for 'all'
-        lessons = Lesson.query.filter(
-            (Lesson.keyboard_type == user_learning_layout) | 
-            (Lesson.keyboard_type == 'all')
-        ).all()
+        lessons = sorted(Lesson.query.filter(
+            Lesson.keyboard_type.in_([user_learning_layout, 'all'])
+        ).all(), key=teaching_order)
 
         # Get all completed lessons for the user
         user_lessons = UserLesson.query.filter_by(user_id=user_id).all()
@@ -184,8 +198,13 @@ class LessonDetail(Resource):
     def get(self, id):
         """Get a lesson by its ID"""
         lesson = Lesson.query.get_or_404(id)
-        print(lesson)
-        return lesson
+        same_layout = sorted(Lesson.query.filter_by(keyboard_type=lesson.keyboard_type).all(), key=teaching_order)
+        position = same_layout.index(lesson)
+        return {
+            **lesson_to_dict(lesson),
+            'previous_id': same_layout[position - 1].id if position > 0 else None,
+            'next_id': same_layout[position + 1].id if position + 1 < len(same_layout) else None,
+        }
 
 @lessons_ns.route('/user_lesson/<int:lesson_id>')
 class UserLessonCreate(Resource):
@@ -227,49 +246,14 @@ class UserLessonTypingSpeed(Resource):
         if not user_id:
             return {"message": "Unauthorized"}, 401
         
-        user_lessons = UserLesson.query.filter_by(user_id=user_id).all()
-        typing_speed_list = []
-        # A
-
-        # user_settings = Setting.query.filter_by(user_id=user_id).first()
-        # typing_speed_goal = user_settings.typing_speed_goal
-        
-        
-        for user_lesson in user_lessons:
-            # Check if score and accuracy are not None before rounding
-            if user_lesson.score is not None and user_lesson.accuracy is not None:
-                user_lesson_score = round(user_lesson.score, 0)
-                user_lesson_accuracy = round(user_lesson.accuracy, 0)
-                user_error_keys = user_lesson.error_keys.split(',')
-                user_lesson_name = user_lesson.lesson.title
-                user_completion_time = user_lesson.completion_time
-                lesson_id = user_lesson.lesson_id
-                
-                typing_data = {"score": user_lesson_score, 
-                               "accuracy": user_lesson_accuracy,
-                               "error_keys": user_error_keys,
-                               "lesson": user_lesson_name,
-                               "lesson_id": lesson_id,
-                               "completion_time": user_completion_time}
-                typing_speed_list.append(typing_data)
-
-            else:
-                # Handle the case where score or accuracy is None
-                user_lesson_score = user_lesson.score
-                user_lesson_accuracy = user_lesson.accuracy
-                user_error_keys = user_lesson.error_keys.split(',')
-                user_lesson_name = user_lesson.lesson.title
-                lesson_id = user_lesson.lesson_id
-                user_completion_time = user_lesson.completion_time
-                typing_data = {"score": user_lesson_score, 
-                               "accuracy": user_lesson_accuracy,
-                               "lesson_id": lesson_id,
-                               "error_keys": user_error_keys,
-                               "lesson": user_lesson_name,
-                               }
-                typing_speed_list.append(typing_data)
-
-        return typing_speed_list, 200
+        return [{
+            "score": result.score,
+            "accuracy": None if result.accuracy is None else round(result.accuracy),
+            "error_keys": error_keys_to_list(result.error_keys),
+            "lesson": result.lesson.title,
+            "lesson_id": result.lesson_id,
+            "completion_time": result.completion_time,
+        } for result in results_of(user_id)], 200
 
 
 @lessons_ns.route('/error_keys')
@@ -281,10 +265,4 @@ class UserLessonErrorKeys(Resource):
         user_id = session.get('user_id')
         if not user_id:
             return {"message":"Unauthorized"}, 401
-        user_lessons = UserLesson.query.filter_by(user_id=user_id).all()
-        error_keys_list = []
-        for user_lesson in user_lessons:
-            error_keys = user_lesson.error_keys.split(',')
-            error_keys_list.append(error_keys)
-        return error_keys_list, 200
-    
+        return [error_keys_to_list(result.error_keys) for result in results_of(user_id)], 200

@@ -6,7 +6,7 @@ services:
     container_name: backend
     restart: always
     ports:
-      - "443:443"  # Exposing the HTTPS port
+      - "5000:5000"
     environment:
       - FLASK_ENV=development
       - FLASK_APP=run.py

@@ -3,7 +3,7 @@ from flask import current_app, request, session
 from flask_restx import Namespace, Resource
 
 from exts import db
-from models import User
+from models import Payment, User
 from namespaces.auth import login_required
 
 payment_ns = Namespace('payment', description='Payment related operations')
@@ -65,8 +65,15 @@ class StripeWebhook(Resource):
             if user_id and checkout_session.get('payment_status') == 'paid':
                 user = db.session.get(User, int(user_id))
                 if user:
-                    user.has_paid = True
-                    db.session.commit()
+                    # Stripe can send the same event more than once
+                    if not user.has_paid:
+                        user.has_paid = True
+                        db.session.add(Payment(
+                            user_id=user.id,
+                            amount=(checkout_session.get('amount_total') or 0) / 100,  # Stripe counts in cents
+                            currency=checkout_session.get('currency') or '',
+                        ))
+                        db.session.commit()
                 else:
                     current_app.logger.error('Payment received for unknown user %s', user_id)
 
