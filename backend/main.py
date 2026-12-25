@@ -110,6 +110,7 @@ def create_app(config_to_use):
     allowed_origins = [
         origin_of(config_to_use.WEBSITE_URL),  # Website URL
         origin_of(config_to_use.ALLOWED_ORIGIN_PROD),  # Production domain
+        origin_of(config_to_use.VERCEL_URL),  # Copy of the site
     ]
     if app.debug:
         allowed_origins.append(origin_of(config_to_use.ALLOWED_ORIGIN_LOCAL))
