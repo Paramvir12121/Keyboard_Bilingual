@@ -76,7 +76,7 @@ const UserProfile = () => {
                     <Modal.Title as="h2" id="delete-profile-title">Delete your profile?</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    This permanently deletes your account, settings and lesson history. You can't undo it.
+                    This permanently deletes your account, settings and lesson history. You can&apos;t undo it.
                     {deleteError && <p className="text-danger mt-3 mb-0" role="alert">{deleteError}</p>}
                 </Modal.Body>
                 <Modal.Footer>

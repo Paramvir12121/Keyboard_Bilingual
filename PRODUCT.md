@@ -17,7 +17,7 @@ You keep both layouts. You learn a new one without losing the one you already us
 
 ## Operating Context
 - Sign up, choose the layout to learn and the layout of the physical keyboard, then set a typing speed goal.
-- The dashboard shows statistics and lessons grouped by topic. A lesson shows the text and an on-screen keyboard, followed by a results page.
+- The dashboard leads with the next lesson, then shows statistics and all lessons grouped by topic. A lesson shows the text and an on-screen keyboard, followed by a results page.
 - Lessons are made for a physical keyboard. On a phone, tapping the text opens the phone's keyboard, which works but does not teach finger positions.
 
 ## Capabilities and Constraints
@@ -32,6 +32,8 @@ You keep both layouts. You learn a new one without losing the one you already us
 - Logo: `frontend/public/logo1.png` is the original. The site uses two small copies of it, `logo-small.webp` (header) and `favicon.png` (browser tab).
 - Colours: teal `#00ADB5` and coral `#FF6F61` on charcoal, dark theme only. Text on teal and coral is dark (`#1C1C1C`), because white is too faint on both.
 - Each colour has one job. Teal: what to press, what is selected, and progress. Coral: the user's goal, and the landing page. Green, with an icon and words: a goal is reached. Red: a mistake. Everything else is white or grey on charcoal.
+- One main (teal) button per page. Others are grey.
+- Motion answers an action or shows where something went. Nothing in the app moves by itself; on the landing page, the letters of the small keyboard move once to show what a layout is. With reduced motion nothing travels.
 - The keyboard has one colour per finger. Neighbouring fingers stay apart for colour-blind people, and none is red. Keys that no lesson asks for are grey.
 
 ## Evidence on Hand

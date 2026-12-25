@@ -84,7 +84,6 @@
     box-shadow 0.15s ease, transform 0.1s ease;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --large-border-radius: 12px;
   --std-border-radius: 8px;
   --minor-border-radius: 4px;
 
@@ -119,6 +118,10 @@ body {
 ::selection {
   background-color: var(--primary-color);
   color: var(--on-accent-color);
+}
+
+h1, h2, h3 {
+  text-wrap: balance; /* no number of a lesson alone on a line */
 }
 
 /* Buttons and other short labels keep their words whole */
@@ -454,6 +457,11 @@ input[type="range"], input[type="radio"] {
 
 .navbar .nav-link {
   padding: var(--space-2xs) var(--space-xs);
+  margin-right: calc(-1 * var(--space-xs)); /* what can be seen of it ends where the page does */
+}
+
+.navbar-brand {
+  margin-left: -5px; /* the picture has an empty border */
 }
 
 /* Keeps the logo and both buttons on one line */
@@ -474,6 +482,11 @@ input[type="range"], input[type="radio"] {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   max-width: min(20rem, 90vw);
   animation: fade 0.12s ease-out;
+}
+
+/* Over the page. On a phone, Bootstrap makes the header taller instead. */
+.navbar-nav .dropdown-menu {
+  position: absolute;
 }
 
 .small-logout-btn {
@@ -693,8 +706,14 @@ input[type="range"], input[type="radio"] {
   margin-block: var(--space-m) var(--space-l);
 }
 
-.next-lesson > div {
+.next-lesson-text {
   flex: 1 1 20rem;
+}
+
+.next-lesson-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
 .next-lesson h2 {
@@ -715,7 +734,7 @@ input[type="range"], input[type="radio"] {
     margin-block: var(--space-s);
   }
 
-  .next-lesson .btn {
+  .next-lesson-buttons, .next-lesson .btn {
     flex-grow: 1;
   }
 }

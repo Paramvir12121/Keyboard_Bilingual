@@ -8,15 +8,15 @@ import LogoutButton from '../../auth/LogoutButton';
 
 const AccountMenu = () => (
     <Dropdown align="end">
-        <Dropdown.Toggle as={Nav.Link} id="user-dropdown" className="me-2" aria-label="Account menu">
+        <Dropdown.Toggle as={Nav.Link} id="user-dropdown" aria-label="Account menu">
             <Icon name="account" className="icon-large" />
         </Dropdown.Toggle>
         <Dropdown.Menu>
             <Dropdown.ItemText>
-                <Icon name="user" className="me-2" /> <bdi>{Cookies.get('username')}</bdi>
+                <Icon name="user" className="me-2" /><bdi>{Cookies.get('username')}</bdi>
             </Dropdown.ItemText>
             <Dropdown.ItemText>
-                <Icon name="email" className="me-2" /> {Cookies.get('email')}
+                <Icon name="email" className="me-2" />{Cookies.get('email')}
             </Dropdown.ItemText>
             <Dropdown.Divider />
             <Dropdown.Item as={Link} to={ROUTES.USER_PROFILE}>

@@ -16,7 +16,6 @@ const FirstLoginModal = ({ layout, showFirstLoginModal, setShowFirstLoginModal, 
       >
         <Modal.Body>
           <FirstLoginMessage
-            heading="h2"
             headingId="first-login-title"
             layout={layout}
             closeOverlay={() => setShowFirstLoginModal(false)}

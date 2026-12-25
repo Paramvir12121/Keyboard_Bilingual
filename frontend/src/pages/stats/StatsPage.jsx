@@ -5,6 +5,8 @@ import LoadError from '../../components/common/LoadError';
 import { getUserLesonData } from '../../hooks/getUserStats';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
+import { Link } from 'react-router-dom';
+import ROUTES from '../../Routes';
 
 const StatsPage = () => {
     const { fetchSettings } = useFetchSettings(false);
@@ -18,7 +20,10 @@ const StatsPage = () => {
         <div>
             <h1>Stats</h1>
             {userTypingData.length === 0 ? (
-                <p>Finish a lesson to see your progress here.</p>
+                <>
+                    <p>Finish a lesson to see your progress here.</p>
+                    <Link to={ROUTES.DASHBOARD} className="btn btn-primary">Choose a Lesson</Link>
+                </>
             ) : (
                 <>
                     <AccuracyGraph userTypingData={userTypingData} accuracyGoal={settings.accuracy_goal} />

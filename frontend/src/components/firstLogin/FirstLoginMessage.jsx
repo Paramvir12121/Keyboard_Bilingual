@@ -2,11 +2,11 @@
 import Button from 'react-bootstrap/Button';
 import { layoutName } from '../keyboard/keyboardLayouts';
 
-// Shown on the empty dashboard and in a dialog, which needs its own heading level and an id
-const FirstLoginMessage = ({ closeOverlay, startSetup, layout, heading: Heading = 'h1', headingId }) => {
+// The welcome dialog's content. `headingId` gives the dialog its name.
+const FirstLoginMessage = ({ closeOverlay, startSetup, layout, headingId }) => {
   return (
     <div className="first-login-message">
-      <Heading id={headingId} className="h1">Welcome to Keyboard Bilingual!</Heading>
+      <h2 id={headingId} className="h1">Welcome to Keyboard Bilingual!</h2>
       <p>
         Learn a new keyboard layout, a few keys at a time, and keep the one you already know.
       </p>
