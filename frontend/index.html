@@ -18,7 +18,6 @@
       @import url('https://fonts.googleapis.com/css2?family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
       </style>
       <!-- Added Fonts -->
-  <title>Learn Colemak</title>
   </head>
   <body>
     <noscript>
@@ -29,20 +28,8 @@
       </p>
     </noscript>
     <div id="root"></div>
-    <script>
-      // Dynamically load env-config.js if it exists
-      fetch('/env-config.js')
-        .then((response) => {
-          if (response.ok) {
-            const script = document.createElement('script');
-            script.src = '/env-config.js';
-            document.head.appendChild(script);
-          }
-        })
-        .catch((error) => {
-          console.error('Error loading env-config.js:', error);
-        });
-    </script>
+    <!-- Sets the API address. It has to run before main.jsx, so don't load it asynchronously. -->
+    <script src="/env-config.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

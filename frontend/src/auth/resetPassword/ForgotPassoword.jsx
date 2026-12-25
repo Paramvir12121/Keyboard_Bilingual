@@ -14,8 +14,10 @@ const ForgotPassword = () => {
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
-        Cookies.set('forgot_password_username', username);
         e.preventDefault();
+        // The next page needs one of the two, so an old value of the other must go
+        Cookies.set('forgot_password_username', username);
+        Cookies.remove('forgot_password_email');
         setError(null);
         setMessage(null);
         try {
@@ -23,10 +25,9 @@ const ForgotPassword = () => {
             const response = await api.post('/auth/reset_forgotten_password_request', { username: username }, { withCredentials: true });
             if (response.status === 201) {
                 setMessage(response.data.message);
-                setTimeout(() => navigate('/reset-password-confirm'), 500);
+                setTimeout(() => navigate('/reset-password-confirm'), 2000);
             }
         } catch (error) {
-            console.log("Error all: ", error.response);
             const errorMessage = error.response?.data?.message || 'An error occurred! Please try again after some time.';
             console.error("Error: ", errorMessage);
             setError(errorMessage);
@@ -48,6 +49,7 @@ const ForgotPassword = () => {
                         <Form.Control
                             placeholder="Enter your username"
                             type="text"
+                            required
                             value={username}
                             autoComplete="username"
                             onChange={(e) => setUsername(e.target.value)}

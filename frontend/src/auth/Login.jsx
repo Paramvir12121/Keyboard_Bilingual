@@ -8,19 +8,18 @@ import Card from "react-bootstrap/Card";
 import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
 import Spinner from 'react-bootstrap/Spinner'; // Import Spinner from Bootstrap
-import useFetchSettings from "../hooks/useFetchSettings";
+import { startLocalSession } from "./localSession";
 import Cookies from 'js-cookie';
 import { Link } from 'react-router-dom';
 import ROUTES from '../Routes';
 
 const Login = () => {
-    const [signedIn, setSignedIn] = useContext(Context);
+    const [, setSignedIn] = useContext(Context);
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState(null);
     const [message, setMessage] = useState(null);
     const [loading, setLoading] = useState(false);
-    const { fetchSettings } = useFetchSettings();
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
@@ -35,19 +34,18 @@ const Login = () => {
             const api = baseApi();
             const response = await api.post('/auth/login', { username, password }, { withCredentials: true });
             if (response.data) {
-                // response.set_cookie('session', session.sid, samesite='None')
-                // Cookies.set('session', response.data.session, { sameSite: 'None', secure: true });
-                Cookies.set('signedIn', 'true');
-                Cookies.set('username', response.data.username);
-                Cookies.set('email', response.data.email);
+                startLocalSession(response.data);
                 setSignedIn(true);
                 setMessage('Login successful');
-                // fetchSettings();
-                // setTimeout(() => {
-                    navigate(ROUTES.DASHBOARD);
-                // }, 5); // Slight delay to show success message
+                navigate(ROUTES.DASHBOARD);
             }
         } catch (error) {
+            if (error.response?.data?.code === 'UserNotConfirmedException') {
+                // Signed up but never entered the emailed code
+                Cookies.set('signup_username', username, { expires: 1 });
+                navigate(ROUTES.CONFIRM_EMAIL);
+                return;
+            }
             setError(error.response?.data?.message || "An unexpected error occurred");
         } finally {
             setLoading(false);

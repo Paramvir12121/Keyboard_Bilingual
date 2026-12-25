@@ -1,69 +1,47 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Form, Button, Card, Alert } from 'react-bootstrap';
-import Cookies from 'js-cookie';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import { useNavigate } from 'react-router-dom';
 import ROUTES from '../../Routes';
 
 
 const Settings = () => {
-    const { fetchSettings, updateSettings } = useFetchSettings();
+    const { fetchSettings, updateSettings } = useFetchSettings(false);
     const navigate = useNavigate();
-    const defaultSettings = {
-        keyboard_layout: 'COLEMAK',
-        
-        font_size: 'medium',
-        key_press_sound: true,
-        show_keyboard: true,
-        completion_sound: true,
-        error_sound: true,
-        background_music_enabled: true,
-        background_music_volume: 0.5,
-        background_music_track: '',
-        show_success_rate: true,
-        show_average_time: true,
-        enable_error_heatmap: true,
-        typing_speed_goal: 50,
-        accuracy_goal: 90,
-        custom_lessons: [],
-        email_notifications: true,
-        app_notifications: true,
-        reminders_enabled: true,
-        reminders_time: '18:00'
-    };
-
     const [saveStatus, setSaveStatus] = useState(null);
     const [settings, setSettings] = useState(null);
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [saving, setSaving] = useState(false);
 
     useEffect(() => {
-        const storedSettings = Cookies.get('settings');
-        if (storedSettings) {
-            setSettings(JSON.parse(storedSettings));
-        } else {
-            fetchSettings().then(fetchedSettings => {
-                setSettings(fetchedSettings);
-                Cookies.set('settings', JSON.stringify(fetchedSettings), { expires: 365 });
-            });
-        }
+        fetchSettings()
+            .then(setSettings)
+            .catch(() => setLoadFailed(true));
     }, []);
 
     const handleChange = (key, value) => {
-        setSettings(prevSettings => {
-            const updatedSettings = {
-                ...prevSettings,
-                [key]: value
-            };
-            Cookies.set('settings', JSON.stringify(updatedSettings), { expires: 365 });
-            return updatedSettings;
-        });
+        setSettings(prevSettings => ({ ...prevSettings, [key]: value }));
     };
 
-    const handleSubmit = () => {
-        updateSettings(settings)
-        //write code to navigate to ROUTES.dashboard
-        navigate(ROUTES.DASHBOARD)
+    const handleSubmit = async () => {
+        setSaving(true);
+        setSaveStatus(null);
+        try {
+            await updateSettings(settings);
+            navigate(ROUTES.DASHBOARD);
+        } catch (error) {
+            setSaveStatus({
+                type: 'danger',
+                message: error.response?.data?.message || "Your settings weren't saved. Please try again.",
+            });
+            setSaving(false);
+            window.scrollTo(0, 0);
+        }
     }
 
+    if (loadFailed) {
+        return <Alert variant="danger" className="m-4">We couldn't load your settings. Please refresh the page.</Alert>;
+    }
     if (!settings) return <div>Loading...</div>;
 
     return (
@@ -273,7 +251,7 @@ const Settings = () => {
                             <Col sm={9}>
                                 <Form.Control
                                     as="textarea"
-                                    value={settings.custom_lessons.join('\n')}
+                                    value={(settings.custom_lessons || []).join('\n')}
                                     onChange={e => handleChange('custom_lessons', e.target.value.split('\n'))}
                                 />
                             </Col>
@@ -324,8 +302,8 @@ const Settings = () => {
                            
                         </Form.Group>
                     </Card.Body>
-                    <Button variant="primary"  onClick={handleSubmit} className=" m-3 btn-sm">
-                                Save Settings
+                    <Button variant="primary"  onClick={handleSubmit} disabled={saving} className=" m-3 btn-sm">
+                                {saving ? 'Saving...' : 'Save Settings'}
                             </Button>
                 </Card>
             </Form>

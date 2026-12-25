@@ -17,20 +17,20 @@ const ForgotPasswordEmail = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        // The next page needs one of the two, so an old value of the other must go
         Cookies.set('forgot_password_email', email);
+        Cookies.remove('forgot_password_username');
+        setError(null);
+        setMessage(null);
         try {
             const api = baseApi();
             const response = await api.post('/auth/reset_forgotten_password_request', {email: email}, {withCredentials: true});
-            console.log("data: ",response);
             if (response.status === 201) {
-                console.log("data: ", response.data);
-                // document.cookie = `username=${response.data.username}`;
-                document.cookie = `email=${response.data.email}`;
-                setTimeout(() => navigate('/reset-password-confirm'), 500);
+                setMessage(response.data.message);
+                setTimeout(() => navigate('/reset-password-confirm'), 2000);
             }
         } catch (error) {
-            console.error("Error: ",error.response.data.message);
-            setError(error.response.data.message);
+            setError(error.response?.data?.message || 'An error occurred! Please try again after some time.');
     }
 }
   return (
@@ -43,13 +43,13 @@ const ForgotPasswordEmail = () => {
             <div className="col-4"></div>
             <Form className="col-4" onSubmit={handleSubmit}>
                 <Form.Group controlId="Email">
-                    <Form.Control placeholder="Enter your username" type="email" value={email} autoComplete="email" onChange={(e) => setEmail(e.target.value)} />
+                    <Form.Control placeholder="Enter your email" type="email" required value={email} autoComplete="email" onChange={(e) => setEmail(e.target.value)} />
                 </Form.Group>
                 <Card.Footer>
                     Don't have an account?<Link to="/signup">Signup</Link> here!
                 </Card.Footer>
                   <button type="submit">Request Code</button>
-                  {error ? <ErrorMessage message={error} /> : <SucessMessage message={message} />}
+                  {error ? <ErrorMessage message={error} /> : message && <SucessMessage message={message} />}
               </Form>
               <div className="col-4"></div>
               </div>

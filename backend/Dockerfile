@@ -1,5 +1,5 @@
 # Use the official Python image from the Docker Hub
-FROM python:3.10-slim
+FROM python:3.12-slim
 
 # Set environment variables to prevent Python from writing .pyc files and buffering stdout and stderr
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -12,13 +12,17 @@ WORKDIR /app
 COPY requirements.txt .
 
 # Install the dependencies
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the rest of the code into the container
+# Copy the rest of the code into the container (see .dockerignore for what is left out)
 COPY . .
+
+# Don't run the app as root
+RUN useradd --no-create-home --shell /usr/sbin/nologin app
+USER app
 
 # Expose the port that the app runs on
 EXPOSE 5000
 
 # Command to run the application
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "run:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--no-control-socket", "run:app"]

@@ -5,7 +5,6 @@ import useFetchSettings from '../../hooks/useFetchSettings';
 import { useNavigate } from 'react-router-dom';
 import baseApi from '../../hooks/baseApi';
 import ROUTES from '../../Routes';
-import Cookies from 'js-cookie';
 
 const keyboardLayouts = [
   { name: 'QWERTY', code: 'qwerty', description: 'Standard layout commonly used worldwide.' },
@@ -64,8 +63,6 @@ const SetupPage = ({ closeOverlay }) => {
 
     try {
       await updateSettings(newSettings);
-      Cookies.set('settings', JSON.stringify(newSettings), { expires: 365 });
-      console.log('Settings updated and cookie set successfully');
 
       // Close the overlay
       if (closeOverlay) {
@@ -92,6 +89,7 @@ const SetupPage = ({ closeOverlay }) => {
       }
     } catch (error) {
       console.error('Error updating settings or fetching lessons:', error);
+      alert("Your setup wasn't saved. Please try again.");
     }
   };
 

@@ -90,8 +90,8 @@ The deployment uses a two-step process to handle the circular dependency between
 ## 🛠️ Local Development
 
 ### Prerequisites
-- Node.js (v18+)
-- Python 3.10+
+- Node.js (v20+)
+- Python 3.12+
 - Docker and Docker Compose (optional)
 
 ### Backend Setup
@@ -113,6 +113,10 @@ cp .env.example .env
 # Run development server
 python run.py
 ```
+
+Run the backend tests with `pip install -r requirements-dev.txt` and `pytest`. They need no AWS, Stripe or Supabase access.
+
+After the tables exist, run `backend/supabase_rls.sql` once in the Supabase SQL Editor. It stops the tables from being readable through Supabase's public API.
 
 ### Frontend Setup
 ```bash

@@ -1,29 +1,25 @@
-import boto3
-from flask import Flask, jsonify
+import logging
+import os
+from urllib.parse import urlsplit
+
+import rollbar
+import rollbar.contrib.flask
+from flask import Flask, got_request_exception, jsonify, request
 from flask_cors import CORS
-from flask_restx import Api, Resource, Namespace
 from flask_jwt_extended import JWTManager
-from flask_session import Session
-
-
-from models import User, Lesson, UserLesson
-from exts import db
-
 from flask_migrate import Migrate
+from flask_restx import Api
+from flask_session import Session
+from werkzeug.middleware.proxy_fix import ProxyFix
 
-from flask_cognito import CognitoAuth, cognito_auth_required, current_cognito_jwt
+from exts import db, limiter
+from models import User, Lesson
 from namespaces.auth import auth_ns
 from namespaces.lessons import lessons_ns
 from namespaces.payment import payment_ns
 from namespaces.settings import settings_ns
 # admin support WIP
 # from admin import admin_bp
-
-
-import rollbar
-import rollbar.contrib.flask
-import os
-from flask import got_request_exception
 
 
 ###################### Settings ###########################
@@ -35,11 +31,43 @@ def init_rollbar(app,config_to_use):
         environment='production',
         # Your application version
         root=os.path.dirname(os.path.realpath(__file__)),
-        allow_logging_basic_config=False
+        allow_logging_basic_config=False,
+        # Crash reports must not contain logins. By default they include local variables
+        # (Cognito tokens) and the Cookie header (the session ID).
+        locals={'enabled': False},
+        scrub_fields=rollbar.SETTINGS['scrub_fields'] + ['Cookie', 'Stripe-Signature', 'verificationCode'],
     )
     
     # Attach Rollbar to Flask’s exception handling
     got_request_exception.connect(rollbar.contrib.flask.report_exception, app)
+
+
+def origin_of(url):
+    """'https://site.com/some/path' -> 'https://site.com', which is what browsers send as Origin."""
+    parts = urlsplit(url)
+    return f'{parts.scheme}://{parts.netloc}'
+
+
+def register_request_guards(app, allowed_origins):
+    @app.before_request
+    def block_cross_site_writes():
+        # The session cookie is SameSite=None (the site and the API are on different
+        # domains), so browsers attach it to requests made by any website. Browsers always
+        # send Origin on cross-site writes; Stripe's webhook calls and curl send none.
+        if request.method in ('GET', 'HEAD', 'OPTIONS'):
+            return None
+        origin = request.headers.get('Origin')
+        if origin and origin not in allowed_origins and origin != origin_of(request.host_url):
+            return jsonify({'message': 'Requests from this website are not allowed.'}), 403
+        return None
+
+    @app.after_request
+    def add_security_headers(response):
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('X-Frame-Options', 'DENY')
+        response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+        response.headers.setdefault('Cache-Control', 'no-store')
+        return response
 
 ###################### APP ############################
 def create_app(config_to_use):
@@ -47,27 +75,32 @@ def create_app(config_to_use):
     app = Flask(__name__)
     app.config.from_object(config_to_use)
 
-    # Critical: Update session config for cross-domain
+    # Use the visitor's address, not the proxy's, for rate limiting
+    proxies = config_to_use.TRUSTED_PROXY_COUNT
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxies, x_proto=1 if proxies else 0)
+
+    # No SESSION_COOKIE_DOMAIN: the cookie then belongs to whichever host serves the API.
+    # Browsers reject a cookie whose domain does not match that host.
     app.config.update(
         SESSION_COOKIE_NAME     = "session",
         SESSION_COOKIE_SECURE   = True,
         SESSION_COOKIE_HTTPONLY = True,
         SESSION_COOKIE_SAMESITE = "None",
-        SESSION_COOKIE_DOMAIN   = ".keyboard-learner.com",  # <-- key change
         SESSION_PERMANENT       = True,
         PERMANENT_SESSION_LIFETIME = 3600 * 24 * 30,
         SESSION_TYPE            = config_to_use.SESSION_TYPE  # redis, dynamodb, …
     )
 
-    
+    # Without this, app.logger drops everything below WARNING outside debug mode
+    app.logger.setLevel(logging.INFO)
 
-
-    allowed_origins = [
+    allowed_urls = [
         config_to_use.WEBSITE_URL,  # Website URL
-        config_to_use.ALLOWED_ORIGIN_PROD,  # Production domain    
-        # Add more allowed origins as needed
+        config_to_use.ALLOWED_ORIGIN_PROD,  # Production domain
     ]
-
+    if app.debug:
+        allowed_urls.append(config_to_use.ALLOWED_ORIGIN_LOCAL)
+    allowed_origins = [origin_of(url) for url in allowed_urls]
 
     CORS(app, 
          supports_credentials=True, 
@@ -78,19 +111,23 @@ def create_app(config_to_use):
          allow_headers=["Content-Type", "Authorization"],
          methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"]
          )
-    
+    register_request_guards(app, allowed_origins)
+
     db.init_app(app)
+    limiter.init_app(app)
     Session(app)
-    app.config['SESSION_TYPE'] = config_to_use.SESSION_TYPE
     init_rollbar(app,config_to_use)
 
-    api = Api(app, doc='/docs')
+    # The API docs are only served in debug mode
+    # (add_specs only works through init_app; the Api constructor ignores it)
+    api = Api(doc='/docs' if app.debug else False)
+    api.init_app(app, add_specs=app.debug)
     api.add_namespace(auth_ns)
     api.add_namespace(lessons_ns)
     api.add_namespace(payment_ns)
     api.add_namespace(settings_ns)
     # app.register_blueprint(admin_bp)
-    migrate = Migrate(app,db)
+    Migrate(app,db)
     JWTManager(app)
 
     # Rollbar test
@@ -102,8 +139,6 @@ def create_app(config_to_use):
     # with app.app_context():
     #     db.create_all()
 
-    cognito = CognitoAuth(app)
-    cognito_client = boto3.client('cognito-idp', region_name=config_to_use.COGNITO_REGION)
     @app.shell_context_processor
     def make_shell_context():
         
@@ -114,4 +149,3 @@ def create_app(config_to_use):
            
         }
     return app
-

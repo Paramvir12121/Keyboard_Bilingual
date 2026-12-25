@@ -1,0 +1,12 @@
+# Anything not listed here ends up inside the image, where everyone who can pull it can read it
+.env*
+*.db
+instance/
+venv*/
+__pycache__/
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yaml
+tests/

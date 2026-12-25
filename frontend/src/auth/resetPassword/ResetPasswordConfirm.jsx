@@ -7,6 +7,7 @@ import Card from 'react-bootstrap/Card';
 import { useNavigate } from "react-router-dom";
 import ErrorMessage from "../../components/common/ErrorMessage";
 import SuccessMessage from "../../components/common/SuccessMessage";
+import ROUTES from "../../Routes";
 
 const ResetPasswordConfirm = () => {
     const [code, setCode] = useState('');
@@ -20,19 +21,17 @@ const ResetPasswordConfirm = () => {
         const username = Cookies.get('forgot_password_username');
         const email = Cookies.get('forgot_password_email');
         e.preventDefault();
+        setError(null);
         try {
             const api = baseApi();
             const response = await api.post('/auth/reset_forgotten_password_confirmation', { "verificationCode":code, "username": username, "email": email,"password":password }, { withCredentials: true });
-            console.log("data: ", response);
             if (response.status === 201) {
-                console.log("data: ", response.data);
-                document.cookie = `username=${response.data.username}`;
-                document.cookie = `email=${response.data.email}`;
-                setMessage('Password reset confirmation successful. Please proceed to reset your password.');
-                setTimeout(() => navigate('/reset-password-confirm'), 500); // Adjust the route based on where you want to navigate
+                Cookies.remove('forgot_password_username');
+                Cookies.remove('forgot_password_email');
+                setMessage(response.data.message);
+                setTimeout(() => navigate(ROUTES.LOGIN), 1500);
             }
         } catch (error) {
-            console.error("Error: ", error.response?.data?.message || 'Something went wrong.');
             setError(error.response?.data?.message || 'Something went wrong.');
         }
     }

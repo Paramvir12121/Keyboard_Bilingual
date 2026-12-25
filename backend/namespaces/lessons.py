@@ -1,12 +1,12 @@
-from flask_restx import Api, Resource, Namespace, fields
-from flask import Flask, jsonify, render_template, request,session
-from flask_session import Session
-from flask_cognito import CognitoAuth, cognito_auth_required, current_cognito_jwt
-from models import User, Lesson, UserLesson, Setting
-from exts import db
+import math
 from functools import wraps
-from datetime import datetime
+
+from flask import current_app, request, session
+from flask_restx import Resource, Namespace, fields
 from werkzeug.exceptions import HTTPException, NotFound, Unauthorized, Forbidden, BadRequest, InternalServerError
+
+from exts import db
+from models import Lesson, UserLesson, Setting
 from namespaces.auth import login_required
 
 lessons_ns = Namespace('lessons', description='Lessons API namespace.')
@@ -62,27 +62,6 @@ def lesson_to_dict(lesson):
 
 ########################### Functions ################################
 
-def payment_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        user_id = current_cognito_jwt['sub']  # Assuming 'sub' is the user ID in JWT
-        user = User.query.filter_by(cognito_id=user_id).first()
-
-        if user and user.has_paid:
-            return f(*args, **kwargs)
-        return jsonify({"message": "Payment required to access this resource."}), 402
-
-    return decorated_function
-
-# def login_required(f):
-#     @wraps(f)
-#     def decorated_function(*args, **kwargs):
-#         user_id = session.get('user_id')
-#         if not user_id:
-#             return jsonify({"message": "Unauthorized"}), 401
-#         return f(*args, **kwargs)
-#     return decorated_function
-
 def handle_errors(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -107,15 +86,33 @@ def handle_errors(f):
             print(f"HTTP exception: {str(e)}")
             return {"message": e.description}, e.code
         except Exception as e:
-            print(f"Unexpected error: {str(e)}")
-            # THIS IS WHAT'S HAPPENING:
-            # It catches the (dict, int) tuple from the "if not user_id:" block
-            # if @login_required doesn't stop it first.
-            # Then it tries to return it, but Flask-RESTX expects a JSON serializable object
-            # or a Flask Response object from the main function body, not from an exception handler
-            # that's trying to re-return what the function already tried to return.
-            return {"message": "An unexpected error occurred: " + str(e)}, 500 # This is fine
+            # The details go to the log, not to the visitor
+            current_app.logger.exception('Unexpected error in %s', request.path)
+            return {"message": "Something went wrong on our side. Please try again."}, 500
     return decorated_function
+
+
+def bounded_number(data, name, high):
+    """A finite number from 0 to high. The browser sends some of these as strings."""
+    try:
+        value = float(data.get(name) or 0)
+    except (TypeError, ValueError):
+        value = math.nan
+    if not 0 <= value <= high:  # also false for NaN
+        lessons_ns.abort(400, f'{name} is out of range.')
+    return value
+
+def error_keys_to_text(error_keys):
+    """{'a': 2, 'b': 1} -> 'a:2,b:1', cut to whole entries that fit the 200 character column."""
+    if not isinstance(error_keys or {}, dict):
+        lessons_ns.abort(400, 'error_keys must be an object.')
+    text = ''
+    for key, count in (error_keys or {}).items():
+        entry = f"{',' if text else ''}{key}:{count}"
+        if len(text) + len(entry) > 200:
+            break
+        text += entry
+    return text
 
 
 ######################### APIs ###############################
@@ -145,7 +142,7 @@ class LessonList(Resource):
 
         # Get the user's learning layout
         user_settings = Setting.query.filter_by(user_id=user_id).first()
-        user_learning_layout = user_settings.user_learning_layout
+        user_learning_layout = user_settings.user_learning_layout if user_settings else 'qwerty'
 
         # Get all lessons for the user's learning layout or for 'all'
         lessons = Lesson.query.filter(
@@ -196,36 +193,24 @@ class UserLessonCreate(Resource):
     @login_required
     def post(self, lesson_id):
         """Create a new user lesson"""
-        session_token = request.cookies.get('session')
-       
-        if not session_token:
-            return {"message":"Unauthorized"}, 401
-        data = request.get_json()
-        username = session.get('username')
-        completed = data.get('completed', False)
-        score = data.get('score', 0)
-        completion_time = data.get('completion_time', 0.0)
-        accuracy = data.get('accuracy', 0.0)
-        attempts = data.get('attempts', 0)
-        errors = data.get('errors', 0)
-        error_keys = data.get('error_keys', '')
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return {"message": "No data provided"}, 400
+        if not db.session.get(Lesson, lesson_id):
+            return {"message": "Lesson not found."}, 404
 
-        user_id = session.get('user_id')
-
-        error_keys_str = ','.join([f"{key}:{value}" for key, value in error_keys.items()])
-       
-        
-
+        # Results are measured in the browser, so they can be faked. These limits only
+        # keep out impossible values.
         user_lesson = UserLesson(
-            user_id=user_id,
+            user_id=session['user_id'],
             lesson_id=lesson_id,
-            completed=completed,
-            score=score,
-            completion_time=completion_time,
-            accuracy=accuracy,
-            attempts=attempts,
-            errors=errors,
-            error_keys=error_keys_str
+            completed=data.get('completed') is True,
+            score=round(bounded_number(data, 'score', 400)),
+            completion_time=bounded_number(data, 'completion_time', 24 * 3600),
+            accuracy=bounded_number(data, 'accuracy', 100),
+            attempts=round(bounded_number(data, 'attempts', 1000)),
+            errors=round(bounded_number(data, 'errors', 100000)),
+            error_keys=error_keys_to_text(data.get('error_keys'))
         )
         db.session.add(user_lesson)
         db.session.commit()

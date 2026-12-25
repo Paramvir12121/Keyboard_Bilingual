@@ -1,7 +1,6 @@
 // Dashboard.jsx
 import React, { useEffect, useState } from 'react';
 import Graphs from './components/Graphs';
-import { useNavigate } from 'react-router-dom';
 import LessonLists from '../lessons/LessonLists';
 import Loading from '../../components/common/Loading';
 import { getUserLesonData } from '../../hooks/getUserStats';
@@ -12,12 +11,11 @@ import FirstLoginModal from './components/FirstLoginModal';
 
 const Dashboard = () => {
   const [userTypingData, setUserTypingData] = useState(null);
-  const { settings: userSettingsData, error, fetchSettings } = useFetchSettings();
+  const { settings: userSettingsData, error, fetchSettings } = useFetchSettings(false);
   const [showFirstLoginModal, setShowFirstLoginModal] = useState(false);
   const [showSetupModal, setShowSetupModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -26,16 +24,13 @@ const Dashboard = () => {
         await fetchSettings();
         setAuthChecked(true);
       } catch (error) {
-        console.error('Auth check failed:', error);
-        if (error.response && error.response.status === 401) {
-          // Redirect to login if unauthorized
-          navigate('/login');
-        }
+        // A 401 sends the user to the login page (see App.jsx); anything else is shown below
+        console.error('Could not load the dashboard:', error);
       }
     };
     
     checkAuth();
-  }, [navigate]);
+  }, []);
 
 
   useEffect(() => {
@@ -61,8 +56,7 @@ const Dashboard = () => {
   }, [authChecked]);
 
   if (error) {
-    console.error('Error fetching settings:', error);
-    // return <div>Error: {error.message}</div>;
+    return <div className="alert alert-danger m-4" role="alert">We couldn't load your dashboard. Please refresh the page.</div>;
   }
 
 
