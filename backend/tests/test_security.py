@@ -176,12 +176,14 @@ def test_malformed_logins_are_rejected(browser, body):
 
 
 def test_login_attempts_are_limited(browser):
-    # Vercel puts the visitor's address first, then Cloud Run adds Vercel's
+    # Cloud Run adds the visitor's address, after anything the visitor made up
     client = browser()
-    here = {'X-Forwarded-For': '203.0.113.1, 76.76.21.21'}
-    elsewhere = {'X-Forwarded-For': '203.0.113.9, 76.76.21.21'}
+    here = {'X-Forwarded-For': '203.0.113.1'}
+    elsewhere = {'X-Forwarded-For': '203.0.113.9'}
+    faked = {'X-Forwarded-For': '198.51.100.7, 203.0.113.1'}
     assert [login(client, 'alice', 'wrong', headers=here).status_code for _ in range(11)] == [401] * 10 + [429]
     assert 'Too many attempts' in login(client, headers=here).get_json()['message']
+    assert login(client, headers=faked).status_code == 429
     # Someone else, and the same person at another address, can still log in
     assert login(client, 'bob', headers=here).status_code == 200
     assert login(browser(), 'alice', headers=elsewhere).status_code == 200
@@ -234,7 +236,7 @@ def test_crash_reports_contain_no_secrets(browser, crash_reports, monkeypatch):
         assert secret not in report
 
 
-def test_other_websites_cannot_act_as_the_user(alice):
+def test_other_websites_cannot_act_as_the_user(alice, browser):
     evil = {'Origin': 'https://evil.com'}
     assert alice.post('/auth/logout', headers=evil).status_code == 403
     assert alice.put('/settings/all', json={'typing_speed_goal': 1}, headers=evil).status_code == 403
@@ -244,6 +246,10 @@ def test_other_websites_cannot_act_as_the_user(alice):
     response = alice.put('/settings/all', json={'typing_speed_goal': 70}, headers=site)
     assert response.status_code == 200
     assert response.headers['Access-Control-Allow-Origin'] == site['Origin']
+
+    # The copy of the site on Vercel may too, but not every site there
+    for origin, status in (('https://learn-colemak.vercel.app', 200), ('https://other.vercel.app', 403)):
+        assert login(browser(), headers={'Origin': origin}).status_code == status
 
 
 def test_docs_are_hidden_and_headers_are_set(browser):

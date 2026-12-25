@@ -39,12 +39,13 @@ class Config:
     ALLOWED_ORIGIN_LOCAL = config('ALLOWED_ORIGIN_LOCAL', default='http://localhost:5173')
     ALLOWED_ORIGIN_PROD = config('ALLOWED_ORIGIN_PROD', default='https://frontend-service-743073512588.us-east1.run.app')
     WEBSITE_URL = config('WEBSITE_URL',default= "https://keyboardbilingual.com",)
-    # How many proxies in front of the app add to X-Forwarded-For. The site calls the API
-    # through Vercel (frontend/vercel.json), which adds the visitor, and then Cloud Run adds
-    # Vercel. With 1, all visitors would share Vercel's address and its rate limits.
-    # Someone calling Cloud Run directly can fake the address, so Cognito's own limit on
-    # failed logins still matters.
-    TRUSTED_PROXY_COUNT = config('TRUSTED_PROXY_COUNT', cast=int, default=2)
+    # The copy of the site on Vercel. Logins from there are refused without this.
+    VERCEL_URL = config('VERCEL_URL', default='https://learn-colemak.vercel.app')
+    # How many proxies in front of the app add to X-Forwarded-For. keyboardbilingual.com calls
+    # Cloud Run directly, which adds the visitor. With 2, all its visitors would share one
+    # address and one rate limit, and anyone could fake theirs. Visitors of the copy on Vercel
+    # do share Vercel's addresses, because their requests pass through it.
+    TRUSTED_PROXY_COUNT = config('TRUSTED_PROXY_COUNT', cast=int, default=1)
     # In memory, each running instance counts separately. Use a redis:// URL to share.
     RATELIMIT_STORAGE_URI = config('RATELIMIT_STORAGE_URI', default='memory://')
     # Session rows hold login tokens, so expired ones are deleted (on average once per

@@ -96,8 +96,33 @@ The deployment uses a two-step process to handle the circular dependency between
 2. Deploy frontend service that references backend URL
 3. Update backend with a new revision that includes CORS settings with the frontend URL
 
-### Vercel
-keyboardbilingual.com is served by Vercel from the `frontend` folder. `frontend/vercel.json` passes `/api/*` on to the Cloud Run backend, so the login cookie belongs to the site's own domain; browsers such as Safari block it otherwise. If the backend's address changes, update it there.
+### Where the Site Runs
+| Address | Served by | Published when |
+|---|---|---|
+| keyboardbilingual.com | Cloud Run, `frontend-service` | you deploy the frontend image |
+| api.keyboardbilingual.com | Cloud Run, `backend-service` | you deploy the backend image |
+| learn-colemak.vercel.app | Vercel, from the `frontend` folder | `main` changes |
+
+Both websites use the same backend, so deploy the backend before merging a change to `main` that needs it. `frontend/vercel.json` passes `/api/*` on to the backend, so that the login cookie belongs to the site's own domain; browsers such as Safari block it otherwise. On Cloud Run, `VITE_API_URL` has to be `https://api.keyboardbilingual.com` for the same reason.
+
+### Deploying a New Version
+Build both images and push them with `./push_images_to_gcp.sh`. Pushing alone changes nothing: Cloud Run keeps running the old images until it is told to use the new ones.
+
+```bash
+gcloud run services update backend-service --project=apis-419919 --region=us-east1 \
+  --image=us-east1-docker.pkg.dev/apis-419919/keyboard-bilingul/backend_image:latest \
+  --update-env-vars=ENV_FILE=/secrets/my-secret/secret_key
+```
+
+`ENV_FILE` is where the settings from Secret Manager are mounted. Without it the backend stops at startup, and Cloud Run keeps the old version running.
+
+```bash
+gcloud run services update frontend-service --project=apis-419919 --region=us-east1 \
+  --image=us-east1-docker.pkg.dev/apis-419919/keyboard-bilingul/frontend_image:latest \
+  --update-env-vars=VITE_API_URL=https://api.keyboardbilingual.com
+```
+
+The new backend is running when https://api.keyboardbilingual.com/docs says "Not Found".
 
 ## 🛠️ Local Development
 
