@@ -1,5 +1,5 @@
 import React from 'react';
-import { LAYOUTS, keyFor, labelOf } from './keyboardLayouts';
+import { keyFor, labelOf, layoutName } from './keyboardLayouts';
 
 
 const fingerColorMap = {
@@ -45,10 +45,10 @@ const SingleKeyboard = ({ pressed, userKeyboardLayout, userLearningLayout, misse
         );
     };
 
-    const layoutName = LAYOUTS.find(({ code }) => code === userLearningLayout)?.name || 'QWERTY';
+    const name = layoutName(userLearningLayout);
     const description = missedKeys
-        ? `${layoutName} keyboard with the keys you missed coloured in. They are also listed above.`
-        : `${layoutName} keyboard. Each finger's keys have their own colour.`;
+        ? `${name} keyboard with the keys you missed coloured in. They are also listed above.`
+        : `${name} keyboard. Each finger's keys have their own colour.`;
 
     return (
         <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>

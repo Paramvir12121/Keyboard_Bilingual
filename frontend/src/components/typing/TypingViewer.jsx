@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
-import { Card } from 'react-bootstrap';
+import { Alert, Card } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
+import ROUTES from '../../Routes';
 import SingleKeyboard from '../keyboard/SingleKeyboard';
-import { translate } from '../keyboard/keyboardLayouts';
+import { layoutName, translate } from '../keyboard/keyboardLayouts';
 import TextDisplay from './display/TextDisplay';
 import Results from './results/Results';
 import ResultNavbar from './results/ResultNavbar';
@@ -19,6 +21,7 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
   );
   const [pressed, setPressed] = useState(null);
   const [seconds, setSeconds] = useState(0);
+  const [unknown, setUnknown] = useState(''); // the last character, if the keyboard layout doesn't have it
 
   const { startedAt, endedAt } = session;
   const started = startedAt !== null;
@@ -30,6 +33,7 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
   /** Returns whether it was a character we can use. */
   const type = useCallback((typed) => {
     const key = translate(typed, keyboardLayout, learningLayout);
+    setUnknown(key ? '' : typed);
     if (!key) return false;
     setPressed((previous) => ({ keyId: key.keyId, count: (previous?.count || 0) + 1 }));
     dispatch({ character: key.character, time: Date.now() });
@@ -96,6 +100,13 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
             isWrongKey={session.isWrong}
             onType={type}
           />
+          {unknown && (
+            <Alert variant="warning">
+              Your computer typed &ldquo;{unknown}&rdquo;, which isn&apos;t on a {layoutName(keyboardLayout)} keyboard.
+              Switch your computer to {layoutName(keyboardLayout)}, or change your keyboard layout
+              in <Link to={ROUTES.SETTINGS} className="alert-link">Settings</Link>.
+            </Alert>
+          )}
           {settings.show_keyboard && (
             <div className="container-fluid">
               <div className="keyboard-container">

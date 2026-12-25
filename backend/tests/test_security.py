@@ -136,6 +136,12 @@ def test_signup_explains_a_rejected_password(browser):
     assert (response.status_code, response.get_json()['message']) == (400, 'Password not long enough')
 
 
+def test_signup_refuses_names_that_do_not_fit_the_database(browser):
+    for body in ({'username': 'n' * 81, 'email': 'a@x.com'}, {'username': 'new', 'email': 'a' * 116 + '@x.com'}):
+        response = browser().post('/auth/signup', json={**body, 'password': PASSWORD})
+        assert (response.status_code, 'shorter' in response.get_json()['message']) == (400, True)
+
+
 def test_login_and_reset_do_not_reveal_who_has_an_account(browser):
     client = browser()
     wrong_password, no_account = login(client, 'alice', 'wrong'), login(client, 'nobody', 'wrong')

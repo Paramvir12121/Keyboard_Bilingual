@@ -2,11 +2,11 @@ import React, { useContext, useState } from "react";
 import baseApi from "../hooks/baseApi";
 import ErrorMessage from "../components/common/ErrorMessage";
 import SuccessMessage from "../components/common/SuccessMessage";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Context } from "../App";
 import Form from 'react-bootstrap/Form';
-import Button from 'react-bootstrap/Button';
-import Spinner from 'react-bootstrap/Spinner'; // Import Spinner from Bootstrap
+import { errorText } from '../hooks/errorText';
+import SubmitButton from '../components/common/SubmitButton';
 import { startLocalSession } from "./localSession";
 import Cookies from 'js-cookie';
 import { Link } from 'react-router-dom';
@@ -21,9 +21,11 @@ const Login = () => {
     const [message, setMessage] = useState(null);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const { state } = useLocation();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        const name = username.trim(); // phone keyboards add a space after a suggested word
         if (loading) return; // Prevent multiple submissions
 
         setError(null);
@@ -32,21 +34,22 @@ const Login = () => {
 
         try {
             const api = baseApi();
-            const response = await api.post('/auth/login', { username, password }, { withCredentials: true });
+            const response = await api.post('/auth/login', { username: name, password }, { withCredentials: true });
             if (response.data) {
                 startLocalSession(response.data);
                 setSignedIn(true);
                 setMessage('Login successful');
-                navigate(ROUTES.DASHBOARD);
+                // Back to the page that asked for the login (see ProtectedRoutes.jsx)
+                navigate(state?.returnTo || ROUTES.DASHBOARD, { replace: true });
             }
         } catch (error) {
             if (error.response?.data?.code === 'UserNotConfirmedException') {
                 // Signed up but never entered the emailed code
-                Cookies.set('signup_username', username, { expires: 1 });
+                Cookies.set('signup_username', name, { expires: 1 });
                 navigate(ROUTES.CONFIRM_EMAIL);
                 return;
             }
-            setError(error.response?.data?.message || "An unexpected error occurred");
+            setError(errorText(error));
         } finally {
             setLoading(false);
         }
@@ -84,22 +87,7 @@ const Login = () => {
                 {error && <ErrorMessage message={error} />}
                 {message && <SuccessMessage message={message} />}
                 <br />
-                <Button type="submit" variant="primary" className="w-100 mb-3" disabled={loading}>
-                    {loading ? (
-                        <>
-                            <Spinner
-                                as="span"
-                                animation="border"
-                                size="sm"
-                                role="status"
-                                aria-hidden="true"
-                            />{' '}
-                            Logging in...
-                        </>
-                    ) : (
-                        'Login'
-                    )}
-                </Button>
+                <SubmitButton loading={loading} loadingText="Logging in...">Login</SubmitButton>
                 <div className="text-center">
                     <Link to={ROUTES.FORGOT_PASSWORD}>Forgot Password?</Link><br />
                     Don't have an account? <Link to={ROUTES.SIGNUP}>Signup</Link> here!

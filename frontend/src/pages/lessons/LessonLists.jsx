@@ -2,52 +2,38 @@ import React, { useState, useEffect } from 'react';
 import LessonList from './LessonList';
 import baseApi from '../../hooks/baseApi';
 import { getUserLesonData } from '../../hooks/getUserStats';
-import { Alert, Container, Row, Col, Button } from 'react-bootstrap';
+import { Container, Row, Col, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import Cookies from 'js-cookie';
+import useLoad from '../../hooks/useLoad';
+import LoadError from '../../components/common/LoadError';
+import Loading from '../../components/common/Loading';
 import ROUTES from '../../Routes';
 
 // The dashboard already has the user's results and passes them in; the lesson list page doesn't
 const LessonLists = ({ userTypingData }) => {
-    const [groupedLessons, setGroupedLessons] = useState(null);
-    const [selectedTopic, setSelectedTopic] = useState('');
-    const [completedLessons, setCompletedLessons] = useState([]);
-    const [loadFailed, setLoadFailed] = useState(false);
+    // The server picks the lessons for the layout being learned
+    const { data, error, reload } = useLoad(() => baseApi().get('/lessons/all').then((response) => response.data));
+    const [chosenTopic, setChosenTopic] = useState('');
     const [fetchedTypingData, setFetchedTypingData] = useState([]);
 
     useEffect(() => {
-        const fetchLessons = async () => {
-            try {
-                // The server picks the lessons for the layout being learned
-                const { data } = await baseApi().get('/lessons/all');
-                Cookies.set('completePercentage', data.completion_percentage);
-                setCompletedLessons(data.completed_lessons);
-
-                const grouped = {};
-                data.lessons.forEach((lesson) => {
-                    const topic = lesson.topic || 'Uncategorized';
-                    grouped[topic] = [...(grouped[topic] || []), lesson];
-                });
-                setGroupedLessons(grouped);
-                setSelectedTopic(Object.keys(grouped)[0] || '');
-            } catch (error) {
-                console.error('Error fetching lessons:', error);
-                setLoadFailed(true);
-            }
-        };
-
-        fetchLessons();
-        if (!userTypingData) {
-            getUserLesonData()
-                .then(setFetchedTypingData)
-                .catch((error) => console.error('Error fetching typing data:', error)); // only the scores are missing
-        }
+        if (userTypingData) return;
+        getUserLesonData()
+            .then(setFetchedTypingData)
+            .catch((error) => console.error('Error fetching typing data:', error)); // only the scores are missing
     }, []);
 
-    if (loadFailed) {
-        return <Alert variant="danger" className="m-4">We couldn&apos;t load your lessons. Please refresh the page.</Alert>;
-    }
-    if (!groupedLessons) return null;
+    if (error) return <LoadError title="We couldn't load your lessons" error={error} onRetry={reload} heading="h2" />;
+    if (!data) return <Loading />;
+
+    const completedLessons = data.completed_lessons;
+    const groupedLessons = {};
+    data.lessons.forEach((lesson) => {
+        const topic = lesson.topic || 'Uncategorized';
+        groupedLessons[topic] = [...(groupedLessons[topic] || []), lesson];
+    });
+    const selectedTopic = chosenTopic || Object.keys(groupedLessons)[0];
+
     if (!selectedTopic) {
         return (
             <p className="m-4">
@@ -66,7 +52,7 @@ const LessonLists = ({ userTypingData }) => {
                             <Button
                                 active={topic === selectedTopic}
                                 aria-pressed={topic === selectedTopic}
-                                onClick={() => setSelectedTopic(topic)}
+                                onClick={() => setChosenTopic(topic)}
                                 className='topic-button'
                                 key={topic}
                             >

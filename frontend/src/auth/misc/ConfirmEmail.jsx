@@ -7,6 +7,8 @@ import Cookies from 'js-cookie';
 import ROUTES from '../../Routes'; // Importing ROUTES for navigation
 import AuthCard from '../AuthCard';
 import Button from 'react-bootstrap/Button';
+import { errorText } from '../../hooks/errorText';
+import { cleanCode } from '../cleanCode';
 import Form from 'react-bootstrap/Form';
 
 const ConfirmEmail = () => {
@@ -15,6 +17,7 @@ const ConfirmEmail = () => {
     // Empty if the cookie from signup is gone, e.g. on another device
     const [username, setUsername] = useState(Cookies.get('signup_username') || '');
     const [verificationCode, setVerificationCode] = useState('');
+    const [sending, setSending] = useState(false);
     const navigate = useNavigate();
 
     const handleVerificationCodeChange = (e) => {
@@ -24,23 +27,29 @@ const ConfirmEmail = () => {
     const send = async (path, body) => {
         setError(''); // Clear previous messages
         setMessage('');
+        setSending(true);
         try {
             const response = await baseApi().post(path, body);
             return response.data;
         } catch (error) {
-            setError(error.response?.data?.message || 'Something went wrong. Please try again.');
+            setError(errorText(error));
             return null;
+        } finally {
+            setSending(false);
         }
     };
 
     const handleResendCode = async () => {
-        const data = await send('/auth/signup_resend_code', { username });
+        const data = await send('/auth/signup_resend_code', { username: username.trim() });
         if (data) setMessage(data.message);
     };
 
     const handleConfirmEmail = async (e) => {
         e.preventDefault();
-        const data = await send('/auth/signup_confirmation', { username, verificationCode });
+        const data = await send('/auth/signup_confirmation', {
+            username: username.trim(),
+            verificationCode: cleanCode(verificationCode),
+        });
         if (data) {
             Cookies.remove('signup_username');
             navigate(ROUTES.LOGIN); // Navigate using ROUTES
@@ -68,14 +77,15 @@ const ConfirmEmail = () => {
                         placeholder="Enter verification code"
                         value={verificationCode}
                         autoComplete="one-time-code"
+                        inputMode="numeric"
                         required
                         onChange={handleVerificationCodeChange}
                     />
                 </Form.Group>
 
                 <div className="d-flex justify-content-center gap-2 mt-3">
-                    <Button type="submit" size="sm" className="w-auto">Confirm</Button>
-                    <Button onClick={handleResendCode} size="sm" variant="secondary" className="w-auto">Resend Code</Button>
+                    <Button type="submit" size="sm" className="w-auto" disabled={sending}>Confirm</Button>
+                    <Button onClick={handleResendCode} size="sm" variant="secondary" className="w-auto" disabled={sending || !username.trim()}>Resend Code</Button>
                 </div>
                 
                 {error && <ErrorMessage message={error} />}

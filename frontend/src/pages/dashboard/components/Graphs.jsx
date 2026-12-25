@@ -6,10 +6,6 @@ import StatsBar from './StatsBar';
 import FirstLoginMessage from '../../../components/firstLogin/FirstLoginMessage';
 
 const Graphs = ({ userTypingData, userSettingsData, onStartSetup, onStartTyping }) => {
-  if (!userTypingData || !userSettingsData) {
-    return null;
-  }
-
   if (!userTypingData.length) {
     return <FirstLoginMessage startSetup={onStartSetup} closeOverlay={onStartTyping} />;
   }

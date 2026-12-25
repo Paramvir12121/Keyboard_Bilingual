@@ -1,60 +1,70 @@
-import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Form, Button, Card, Alert } from 'react-bootstrap';
+import React, { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { Container, Row, Col, Form, Card } from 'react-bootstrap';
 import Loading from '../../components/common/Loading';
+import LoadError from '../../components/common/LoadError';
+import ErrorMessage from '../../components/common/ErrorMessage';
+import SubmitButton from '../../components/common/SubmitButton';
+import { errorText } from '../../hooks/errorText';
+import useLoad from '../../hooks/useLoad';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import { useNavigate } from 'react-router-dom';
 import ROUTES from '../../Routes';
 import { LAYOUTS } from '../../components/keyboard/keyboardLayouts';
 
+// The server has the same limits
+const GOALS = [
+    { name: 'typing_speed_goal', id: 'speed-goal', label: 'Typing Speed Goal (WPM)', min: 1, max: 400 },
+    { name: 'accuracy_goal', id: 'accuracy-goal', label: 'Accuracy Goal (%)', min: 0, max: 100 },
+];
 
 const Settings = () => {
     const { fetchSettings, updateSettings } = useFetchSettings(false);
-    const navigate = useNavigate();
-    const [saveStatus, setSaveStatus] = useState(null);
-    const [settings, setSettings] = useState(null);
-    const [loadFailed, setLoadFailed] = useState(false);
+    const { data: saved, error, reload } = useLoad(fetchSettings);
+    const [changes, setChanges] = useState({});
+    const [formErrors, setFormErrors] = useState({});
+    const [saveError, setSaveError] = useState('');
     const [saving, setSaving] = useState(false);
+    const navigate = useNavigate();
 
-    useEffect(() => {
-        fetchSettings()
-            .then(setSettings)
-            .catch(() => setLoadFailed(true));
-    }, []);
+    if (error) return <LoadError title="We couldn't load your settings" error={error} onRetry={reload} />;
+    if (!saved) return <Loading />;
 
-    const handleChange = (key, value) => {
-        setSettings(prevSettings => ({ ...prevSettings, [key]: value }));
-    };
+    const settings = { ...saved, ...changes };
+    const handleChange = (key, value) => setChanges((previous) => ({ ...previous, [key]: value }));
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        setSaveError('');
+        const errors = {};
+        GOALS.forEach(({ name, min, max }) => {
+            const goal = Number(settings[name]);
+            if (settings[name] === '' || !Number.isInteger(goal) || goal < min || goal > max) {
+                errors[name] = `Enter a whole number from ${min} to ${max}.`;
+            }
+        });
+        const form = event.currentTarget;
+        flushSync(() => setFormErrors(errors)); // the message has to be there when the field gets the focus
+        const [firstWrongField] = Object.keys(errors);
+        if (firstWrongField) {
+            form.elements[firstWrongField].focus();
+            return;
+        }
+
         setSaving(true);
-        setSaveStatus(null);
         try {
             await updateSettings(settings);
             navigate(ROUTES.DASHBOARD);
         } catch (error) {
-            setSaveStatus({
-                type: 'danger',
-                message: error.response?.data?.message || "Your settings weren't saved. Please try again.",
-            });
+            setSaveError(`Your settings weren't saved. ${errorText(error)}`);
             setSaving(false);
-            window.scrollTo(0, 0);
         }
-    }
-
-    if (loadFailed) {
-        return <Alert variant="danger" className="m-4">We couldn't load your settings. Please refresh the page.</Alert>;
-    }
-    if (!settings) return <Loading />;
+    };
 
     return (
         <Container className='my-4'>
             <h1 className="my-4">Settings</h1>
-            {saveStatus && (
-                <Alert variant={saveStatus.type} onClose={() => setSaveStatus(null)} dismissible>
-                    {saveStatus.message}
-                </Alert>
-            )}
-            <Form>
+            <Form noValidate onSubmit={handleSubmit}>
                 {/* General Settings */}
                 <Card className="mb-4">
                     <Card.Header as="h2" className="h6">General Settings</Card.Header>
@@ -218,38 +228,32 @@ const Settings = () => {
                 <Card className="mb-4">
                     <Card.Header as="h2" className="h6">Advanced Learning Options</Card.Header>
                     <Card.Body>
-                        <Form.Group as={Row} className="mb-3" controlId="speed-goal">
-                            <Form.Label column sm={3}>Typing Speed Goal (WPM)</Form.Label>
-                            <Col sm={9}>
-                                <Form.Control
-                                    type="number"
-                                    min={1}
-                                    max={400}
-                                    value={settings.typing_speed_goal}
-                                    onChange={e => handleChange('typing_speed_goal', e.target.value)}
-                                />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3" controlId="accuracy-goal">
-                            <Form.Label column sm={3}>Accuracy Goal (%)</Form.Label>
-                            <Col sm={9}>
-                                <Form.Control
-                                    type="number"
-                                    min={0}
-                                    max={100}
-                                    value={settings.accuracy_goal}
-                                    onChange={e => handleChange('accuracy_goal', e.target.value)}
-                                />
-                            </Col>
-                        </Form.Group>
+                        {GOALS.map(({ name, id, label, min, max }) => (
+                            <Form.Group as={Row} className="mb-3" controlId={id} key={name}>
+                                <Form.Label column sm={3}>{label}</Form.Label>
+                                <Col sm={9}>
+                                    <Form.Control
+                                        type="number"
+                                        name={name}
+                                        min={min}
+                                        max={max}
+                                        value={settings[name]}
+                                        onChange={e => handleChange(name, e.target.value)}
+                                        isInvalid={!!formErrors[name]}
+                                        aria-invalid={!!formErrors[name]}
+                                        aria-describedby={formErrors[name] ? `${id}-error` : undefined}
+                                    />
+                                    <Form.Control.Feedback type="invalid" id={`${id}-error`}>{formErrors[name]}</Form.Control.Feedback>
+                                </Col>
+                            </Form.Group>
+                        ))}
                     </Card.Body>
                 </Card>
 
                 {/* Custom lessons, notifications and reminders are stored by the backend, but
                     nothing uses them yet, so there are no controls for them here. */}
-                <Button variant="primary" onClick={handleSubmit} disabled={saving} className="mb-4">
-                    {saving ? 'Saving...' : 'Save Settings'}
-                </Button>
+                <ErrorMessage message={saveError} />
+                <SubmitButton loading={saving} loadingText="Saving..." className="mb-4">Save Settings</SubmitButton>
             </Form>
         </Container>
     );

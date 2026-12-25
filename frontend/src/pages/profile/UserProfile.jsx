@@ -1,9 +1,13 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import baseApi from '../../hooks/baseApi';
 import { useNavigate } from 'react-router-dom';
 import { Card, Button, Modal } from 'react-bootstrap';
 import useFetchSettings from '../../hooks/useFetchSettings';
-import Cookies from 'js-cookie';
+import useLoad from '../../hooks/useLoad';
+import { errorText } from '../../hooks/errorText';
+import Loading from '../../components/common/Loading';
+import LoadError from '../../components/common/LoadError';
+import { layoutName } from '../../components/keyboard/keyboardLayouts';
 import { Context } from '../../App';
 import ROUTES from '../../Routes';
 import { clearLocalSession } from '../../auth/localSession';
@@ -11,36 +15,18 @@ import { clearLocalSession } from '../../auth/localSession';
 const UserProfile = () => {
     const api = baseApi();
 
-    const [userData, setUserData] = useState(null);
-    const [error, setError] = useState(null);
-    const { settings: settingData } = useFetchSettings();
+    const { fetchSettings } = useFetchSettings(false);
+    const { data, error, reload } = useLoad(async () => {
+        const [user, settings, lessons] = await Promise.all([
+            api.get('/auth/getuserprofile'), fetchSettings(), api.get('/lessons/all'),
+        ]);
+        return { user: user.data, settings, progress: lessons.data.completion_percentage };
+    });
     const [, setSignedIn] = useContext(Context);
     const navigate = useNavigate();
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState('');
-    const [completePercentage, setCompletePercentage] = useState(null);
-    useEffect(() => {
-        setCompletePercentage(Cookies.get('completePercentage')) ; 
-    }, []);
-
-    useEffect(() => {
-        const fetchUserData = async () => {
-            try {
-                const response = await api.get('/auth/getuserprofile', { withCredentials: true });
-                if (response.data) {
-                    setUserData(response.data);
-                }
-            } catch (error) {
-                setError(error.response?.data?.message || "An unexpected error occurred");
-            }
-        };
-
-
-        fetchUserData();
-    }, []);
-
-    
 
     const handleDeleteProfile = async () => {
         setDeleting(true);
@@ -48,38 +34,36 @@ const UserProfile = () => {
         try {
             await api.delete('/auth/deleteprofile');
             clearLocalSession();
+            // Finish this first, or ProtectedRoute would lead the next login back to this page
+            await navigate(ROUTES.LOGIN, { flushSync: true });
             setSignedIn(false);
-            navigate(ROUTES.LOGIN);
         } catch (error) {
-            setDeleteError(error.response?.data?.message || "We couldn't delete your profile. Please try again.");
+            setDeleteError(errorText(error, "We couldn't delete your profile. Please try again."));
             setDeleting(false);
         }
     };
 
+    if (error) return <LoadError title="We couldn't load your profile" error={error} onRetry={reload} />;
+    if (!data) return <Loading />;
+
+    const { user, settings, progress } = data;
     return (
         <div className="user-profile-container">
             <h1 className="profile-title">User Profile</h1>
-            {error ? (
-                <p className="error-message" role="alert">{error}</p>
-            ) : (
-                userData ? (
-                    <Card className="profile-card">
-                        <Card.Body>
-                            <Card.Title as="h2" className="profile-header">Welcome, {userData.username}!</Card.Title>
-                            <Card.Text className="profile-details"><strong>Email:</strong> {userData.email}</Card.Text>
-                            <Card.Text className="profile-details"><strong>Keyboard Layout You Are Learning:</strong> {settingData?.user_learning_layout}</Card.Text>
-                            <Card.Text className="profile-details"><strong>Keyboard Layout:</strong> {settingData?.keyboard_layout}</Card.Text>
-                            <Card.Text className="profile-details"><strong>Keyboard Progress:</strong> {completePercentage ?? 0}%</Card.Text>
-                            <Card.Text className="profile-details"><strong>Speed Goal:</strong> {settingData?.typing_speed_goal} WPM</Card.Text>
-                            <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-                                Delete Profile
-                            </Button>
-                        </Card.Body>
-                    </Card>
-                ) : (
-                    <p className="loading-message">Loading...</p>
-                )
-            )}
+            <Card className="profile-card">
+                <Card.Body>
+                    {/* bdi: a name in Arabic or Hebrew must not reorder the text around it */}
+                    <Card.Title as="h2" className="profile-header">Welcome, <bdi>{user.username}</bdi>!</Card.Title>
+                    <Card.Text className="profile-details"><strong>Email:</strong> {user.email}</Card.Text>
+                    <Card.Text className="profile-details"><strong>Learning Layout:</strong> {layoutName(settings.user_learning_layout)}</Card.Text>
+                    <Card.Text className="profile-details"><strong>Keyboard Layout:</strong> {layoutName(settings.keyboard_layout)}</Card.Text>
+                    <Card.Text className="profile-details"><strong>Lessons Completed:</strong> {progress}%</Card.Text>
+                    <Card.Text className="profile-details"><strong>Speed Goal:</strong> {settings.typing_speed_goal} WPM</Card.Text>
+                    <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+                        Delete Profile
+                    </Button>
+                </Card.Body>
+            </Card>
 
             <Modal show={confirmDelete} onHide={() => setConfirmDelete(false)} centered aria-labelledby="delete-profile-title">
                 <Modal.Header closeButton>

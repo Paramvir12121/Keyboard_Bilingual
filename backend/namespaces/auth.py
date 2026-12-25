@@ -248,6 +248,9 @@ class SignUp(Resource):
     @rate_limited(per_account='5 per hour', per_visitor='20 per hour')
     def post(self):
         username, email, password = required_text(json_body(), 'username', 'email', 'password')
+        # Cognito allows more than our columns hold; such an account could sign up but never log in
+        if len(username) > User.username.type.length or len(email) > User.email.type.length:
+            return {'message': 'Please use a shorter username or email address.'}, 400
 
         if User.query.filter(func.lower(User.email) == email.lower()).first():
             return {'message': 'Email already exists.'}, 409

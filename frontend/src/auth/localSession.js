@@ -5,6 +5,7 @@ import Cookies from 'js-cookie';
 
 // As long as the server keeps a session (PERMANENT_SESSION_LIFETIME in backend/main.py)
 const SESSION_DAYS = 30;
+// The last two come from older versions of the app
 const USER_COOKIES = ['signedIn', 'username', 'email', 'settings', 'completePercentage'];
 
 /** Sent by hooks/baseApi.jsx when the server has ended the session; App.jsx listens. */

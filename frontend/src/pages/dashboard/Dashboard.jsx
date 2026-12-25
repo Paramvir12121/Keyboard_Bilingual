@@ -3,70 +3,27 @@ import React, { useEffect, useRef, useState } from 'react';
 import Graphs from './components/Graphs';
 import LessonLists from '../lessons/LessonLists';
 import Loading from '../../components/common/Loading';
+import LoadError from '../../components/common/LoadError';
 import { getUserLesonData } from '../../hooks/getUserStats';
 import useFetchSettings from '../../hooks/useFetchSettings';
+import useLoad from '../../hooks/useLoad';
 import FirstLoginModal from './components/FirstLoginModal';
 import { prefersReducedMotion } from '../../utils/motion';
 
-
-
 const Dashboard = () => {
-  const [userTypingData, setUserTypingData] = useState(null);
-  const { settings: userSettingsData, error, fetchSettings } = useFetchSettings(false);
+  const { fetchSettings } = useFetchSettings(false);
+  const { data, error, reload } = useLoad(() => Promise.all([fetchSettings(), getUserLesonData()]));
   const [showFirstLoginModal, setShowFirstLoginModal] = useState(false);
   const [showSetupModal, setShowSetupModal] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [authChecked, setAuthChecked] = useState(false);
   const lessonListRef = useRef(null);
+  const [userSettingsData, userTypingData] = data || [];
 
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        // Try to fetch settings as an auth check
-        await fetchSettings();
-        setAuthChecked(true);
-      } catch (error) {
-        // A 401 sends the user to the login page (see App.jsx); anything else is shown below
-        console.error('Could not load the dashboard:', error);
-      }
-    };
-    
-    checkAuth();
-  }, []);
+    if (userTypingData?.length === 0) setShowFirstLoginModal(true);
+  }, [userTypingData]);
 
-
-  useEffect(() => {
-    if (!authChecked) return;
-    
-    const fetchTypingData = async () => {
-      setLoading(true);
-      try {
-        const data = await getUserLesonData();
-        setUserTypingData(data);
-        
-        if (!data || data.length === 0) {
-          setShowFirstLoginModal(true);
-        }
-      } catch (error) {
-        console.error('Error fetching typing data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    fetchTypingData();
-  }, [authChecked]);
-
-  if (error) {
-    return <div className="alert alert-danger m-4" role="alert">We couldn't load your dashboard. Please refresh the page.</div>;
-  }
-
-
-
-  if (loading || !authChecked || !userSettingsData) {
-    return <Loading />;
-  }
-
+  if (error) return <LoadError title="We couldn't load your dashboard" error={error} onRetry={reload} />;
+  if (!data) return <Loading />;
 
   return (
     <div>

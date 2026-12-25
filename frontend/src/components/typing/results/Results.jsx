@@ -1,15 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Container, Card } from 'react-bootstrap';
 import baseApi from '../../../hooks/baseApi';
+import { errorText } from '../../../hooks/errorText';
 import SingleKeyboard from '../../keyboard/SingleKeyboard';
 
 const Results = ({ lessonId, stats, showHeatmap, keyboardLayout, learningLayout }) => {
     const [saveError, setSaveError] = useState('');
     const [saving, setSaving] = useState(false);
-    const saveStarted = useRef(false);
+    const saveState = useRef(''); // 'sending' or 'saved': one result per lesson, whoever calls save()
     const headingRef = useRef(null);
 
     const save = async () => {
+        if (saveState.current) return;
+        saveState.current = 'sending';
         setSaving(true);
         try {
             await baseApi().post(`/lessons/user_lesson/${lessonId}`, {
@@ -21,21 +24,20 @@ const Results = ({ lessonId, stats, showHeatmap, keyboardLayout, learningLayout 
                 errors: stats.errors,
                 error_keys: stats.errorKeys,
             });
+            saveState.current = 'saved';
             setSaveError('');
         } catch (error) {
             console.error('Could not save the result:', error);
-            // Without a response, the request never reached the server
-            setSaveError(error.response?.data?.message || 'Check your connection and try again.');
+            saveState.current = '';
+            setSaveError(errorText(error));
+            // Also after the user has left this page, so that the result isn't lost
+            if (!navigator.onLine) window.addEventListener('online', save, { once: true });
         } finally {
             setSaving(false);
         }
     };
 
-    useEffect(() => {
-        if (saveStarted.current) return; // one result per lesson, even if React runs this twice
-        saveStarted.current = true;
-        save();
-    }, []);
+    useEffect(() => { save(); }, []);
 
     // The text field that had the focus is gone. Not on a button: the user may still be typing.
     useEffect(() => headingRef.current?.focus(), []);

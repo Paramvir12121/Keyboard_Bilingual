@@ -14,7 +14,7 @@ const AccountMenu = () => (
         </Dropdown.Toggle>
         <Dropdown.Menu>
             <Dropdown.ItemText>
-                <FontAwesomeIcon icon={faUser} className="me-2" /> {Cookies.get('username')}
+                <FontAwesomeIcon icon={faUser} className="me-2" /> <bdi>{Cookies.get('username')}</bdi>
             </Dropdown.ItemText>
             <Dropdown.ItemText>
                 <FontAwesomeIcon icon={faEnvelope} className="me-2" /> {Cookies.get('email')}

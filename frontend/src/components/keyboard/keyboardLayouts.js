@@ -10,6 +10,8 @@ export const LAYOUTS = [
   { code: 'workman', name: 'Workman', description: 'Designed to minimize finger travel distance.' },
 ];
 
+export const layoutName = (code) => LAYOUTS.find((layout) => layout.code === code)?.name || 'QWERTY';
+
 // Keys are named after what they type on QWERTY, row by row
 const KEY_IDS = [
   'keyGrave', 'key1', 'key2', 'key3', 'key4', 'key5', 'key6', 'key7', 'key8', 'key9', 'key0', 'keyMinus', 'keyEqual',

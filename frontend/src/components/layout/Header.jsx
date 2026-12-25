@@ -8,8 +8,10 @@ import { Context } from "../../App";
 import ROUTES from '../../Routes';
 import logo from '/logo-small.webp';
 
+const MenuUnavailable = () => <Button onClick={() => window.location.reload()}>Reload Page</Button>;
+
 // Visitors who aren't signed in don't have to download it
-const AccountMenu = lazy(() => import('./AccountMenu'));
+const AccountMenu = lazy(() => import('./AccountMenu').catch(() => ({ default: MenuUnavailable })));
 
 const Header = () => {
     const [signedIn] = useContext(Context);

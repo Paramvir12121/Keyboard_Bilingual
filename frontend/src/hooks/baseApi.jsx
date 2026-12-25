@@ -15,6 +15,7 @@ const getBaseURL = () => {
 const api = axios.create({
     baseURL: getBaseURL(),
     withCredentials: true,
+    timeout: 30000, // the server can take a while to start after a quiet period
     headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',

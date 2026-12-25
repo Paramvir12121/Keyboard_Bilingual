@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import baseApi from '../../hooks/baseApi';
 import useFetchSettings from '../../hooks/useFetchSettings';
+import useLoad from '../../hooks/useLoad';
 import TypingViewer from '../../components/typing/TypingViewer';
 import Loading from '../../components/common/Loading';
+import LoadError from '../../components/common/LoadError';
 import ROUTES from '../../Routes';
 import { pageTitle } from '../../utils/pageTitle';
 
@@ -11,36 +13,27 @@ import { pageTitle } from '../../utils/pageTitle';
 const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
   const { id } = useParams();
   const { fetchSettings } = useFetchSettings(false);
-  const [loaded, setLoaded] = useState(null);
-  const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(1);
-
-  useEffect(() => {
-    let isCurrent = true; // false once the user has moved on to another lesson
-    setLoaded(null);
-    setError(null);
-
-    Promise.all([baseApi().get(`/lessons/${id}`), fetchSettings()])
-      .then(([{ data: lesson }, settings]) => {
-        if (isCurrent) setLoaded({ lesson, settings });
-      })
-      .catch((loadError) => {
-        console.error('Could not load the lesson:', loadError);
-        if (!isCurrent) return;
-        setError(loadError.response?.status === 404
-          ? "This lesson doesn't exist. Please choose another one."
-          : "We couldn't load this lesson. Please refresh the page.");
-      });
-
-    return () => { isCurrent = false; };
-  }, [id]); // Re-run the effect when the id parameter changes
+  const { data: loaded, error, reload } = useLoad(async () => {
+    const [{ data: lesson }, settings] = await Promise.all([baseApi().get(`/lessons/${id}`), fetchSettings()]);
+    return { lesson, settings };
+  }, [id]);
 
   useEffect(() => {
     if (loaded) document.title = pageTitle(loaded.lesson.title);
   }, [loaded]);
 
-  if (error) return <div className="alert alert-danger m-4" role="alert">{error}</div>;
-  if (!loaded) return <div><Loading /></div>;
+  if (error?.response?.status === 404) {
+    return (
+      <div className="message-page">
+        <h1>Lesson Not Found</h1>
+        <p>This lesson doesn&apos;t exist. It may have been replaced by a newer one.</p>
+        <Link to={ROUTES.LESSON_LIST} className="btn btn-primary">Choose Another Lesson</Link>
+      </div>
+    );
+  }
+  if (error) return <LoadError title="We couldn't load this lesson" error={error} onRetry={reload} />;
+  if (!loaded) return <Loading />;
 
   const { lesson, settings } = loaded;
   return (

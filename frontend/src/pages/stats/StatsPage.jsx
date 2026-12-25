@@ -1,30 +1,18 @@
-import { useEffect, useState } from 'react';
-import { Alert } from 'react-bootstrap';
 import { AccuracyGraph, TypingSpeedGraph } from '../../components/graphs/LazyGraphs';
 import Loading from '../../components/common/Loading';
+import LoadError from '../../components/common/LoadError';
 import { getUserLesonData } from '../../hooks/getUserStats';
 import useFetchSettings from '../../hooks/useFetchSettings';
+import useLoad from '../../hooks/useLoad';
 
 const StatsPage = () => {
     const { fetchSettings } = useFetchSettings(false);
-    const [loaded, setLoaded] = useState(null);
-    const [loadFailed, setLoadFailed] = useState(false);
+    const { data, error, reload } = useLoad(() => Promise.all([getUserLesonData(), fetchSettings()]));
 
-    useEffect(() => {
-        Promise.all([getUserLesonData(), fetchSettings()])
-            .then(([userTypingData, settings]) => setLoaded({ userTypingData, settings }))
-            .catch((error) => {
-                console.error('Error fetching typing data:', error);
-                setLoadFailed(true);
-            });
-    }, []);
+    if (error) return <LoadError title="We couldn't load your stats" error={error} onRetry={reload} />;
+    if (!data) return <Loading />;
 
-    if (loadFailed) {
-        return <Alert variant="danger" className="m-4">We couldn&apos;t load your stats. Please refresh the page.</Alert>;
-    }
-    if (!loaded) return <Loading />;
-
-    const { userTypingData, settings } = loaded;
+    const [userTypingData, settings] = data;
     return (
         <div>
             <h1>Stats</h1>

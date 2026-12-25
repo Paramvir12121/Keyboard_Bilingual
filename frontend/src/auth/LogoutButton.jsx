@@ -24,8 +24,9 @@ const LogoutButton = () => {
             return;
         }
         clearLocalSession();
+        // Finish this first, or ProtectedRoute would lead the next login back to this page
+        await navigate(ROUTES.LOGIN, { flushSync: true });
         setSignedIn(false);
-        navigate(ROUTES.LOGIN);
     };
 
     return (

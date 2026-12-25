@@ -81,6 +81,12 @@ html, body {
 body {
   font-family: var(--primary-font);
   color: var(--primary-color);
+  overflow-wrap: anywhere; /* long names and addresses wrap instead of widening the page */
+}
+
+/* Buttons and other short labels keep their words whole */
+.btn, .nav-link {
+  overflow-wrap: normal;
 }
 
 #root {
@@ -148,7 +154,7 @@ footer p {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  min-height: 50vh;
 }
 
 .loader {
@@ -344,7 +350,7 @@ input[type="range"], input[type="radio"] {
   --bs-dropdown-font-size: 0.9rem;
   --bs-dropdown-border-radius: var(--std-border-radius);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  white-space: nowrap;
+  max-width: min(20rem, 90vw);
 }
 
 .small-logout-btn {
@@ -792,6 +798,18 @@ input[type="range"], input[type="radio"] {
 .key-subtext {
   font-size: 0.8rem;
   fill: var(--text-dim-color); /* Light Grey */
+}
+
+/* Windows high contrast replaces every background, and with it these three signs */
+@media (forced-colors: active) {
+  .current-character.wrong, .cursor {
+    forced-color-adjust: none;
+  }
+
+  .topic-button.active, .layout-choice.selected {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 
 /* <<<<<<<<<<< RESULTS >>>>>>>>>>>>> */

@@ -4,6 +4,7 @@ import Button from 'react-bootstrap/Button';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import { useNavigate } from 'react-router-dom';
 import baseApi from '../../hooks/baseApi';
+import { errorText } from '../../hooks/errorText';
 import ROUTES from '../../Routes';
 import { LAYOUTS } from '../../components/keyboard/keyboardLayouts';
 import ErrorMessage from '../../components/common/ErrorMessage';
@@ -52,7 +53,7 @@ const SetupPage = ({ closeOverlay }) => {
       await updateSettings(newSettings);
     } catch (error) {
       console.error('Error updating settings:', error);
-      setError("Your setup wasn't saved. Please try again.");
+      setError(`Your setup wasn't saved. ${errorText(error)}`);
       return;
     }
 
@@ -67,7 +68,7 @@ const SetupPage = ({ closeOverlay }) => {
       navigate(ROUTES.LESSON_PAGE(firstLesson.id));
     } catch (error) {
       console.error('Error fetching lessons:', error);
-      setError("Your setup is saved, but we couldn't open the first lesson. Please refresh the page.");
+      setError(`Your setup is saved, but the first lesson didn't open. ${errorText(error)}`);
     }
   };
 
