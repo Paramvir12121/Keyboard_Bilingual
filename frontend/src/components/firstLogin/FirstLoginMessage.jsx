@@ -1,26 +1,20 @@
 // FirstLoginMessage.jsx
-import React from 'react';
+import Button from 'react-bootstrap/Button';
+import { layoutName } from '../keyboard/keyboardLayouts';
 
-const FirstLoginMessage = ({ closeOverlay, startSetup }) => {
+// The welcome dialog's content. `headingId` gives the dialog its name.
+const FirstLoginMessage = ({ closeOverlay, startSetup, layout, headingId }) => {
   return (
-    <div style={{ padding: '20px', textAlign: 'center' }}>
-      <h1>Welcome to Keyboard Bilingual!</h1>
+    <div className="first-login-message">
+      <h2 id={headingId} className="h1">Welcome to Keyboard Bilingual!</h2>
       <p>
-        Enhance your typing skills by learning a new keyboard layout without losing proficiency in your current one.
+        Learn a new keyboard layout, a few keys at a time, and keep the one you already know.
       </p>
-      <p>Let's get started by selecting your current keyboard layout and the one you'd like to learn.</p>
-      <button
-        onClick={startSetup}
-        style={{ padding: '10px 20px', fontSize: '16px', marginRight: '10px' }}
-      >
-        Start Setup
-      </button>
-      <button
-        onClick={closeOverlay}
-        style={{ padding: '10px 20px', fontSize: '16px' }}
-      >
-        Start Typing
-      </button>
+      <p>Three short questions set up your lessons. Without them, you start with {layoutName(layout)}.</p>
+      <div className="d-flex flex-wrap justify-content-center gap-2">
+        <Button onClick={startSetup}>Set Up My Lessons</Button>
+        <Button variant="secondary" onClick={closeOverlay}>Start with {layoutName(layout)}</Button>
+      </div>
     </div>
   );
 };

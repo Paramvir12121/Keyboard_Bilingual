@@ -1,48 +1,52 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import baseApi from '../../hooks/baseApi';
+import useFetchSettings from '../../hooks/useFetchSettings';
+import useLoad from '../../hooks/useLoad';
 import TypingViewer from '../../components/typing/TypingViewer';
 import Loading from '../../components/common/Loading';
+import LoadError from '../../components/common/LoadError';
+import ROUTES from '../../Routes';
+import { pageTitle } from '../../utils/pageTitle';
 
-
-const LessonPage = () => {
+// Also used for speed tests, which are lessons at another address
+const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
   const { id } = useParams();
-  const api = baseApi();
-  const [lesson, setLesson] = useState(null);
-  const [words, setWords] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { fetchSettings } = useFetchSettings(false);
+  const [attempt, setAttempt] = useState(1);
+  const { data: loaded, error, reload } = useLoad(async () => {
+    const [{ data: lesson }, settings] = await Promise.all([baseApi().get(`/lessons/${id}`), fetchSettings()]);
+    return { lesson, settings };
+  }, [id]);
 
   useEffect(() => {
-    const fetchLesson = async () => {
-      setLoading(true); // Set loading to true each time the lesson ID changes
-      setError(null); // Reset error state
-      try {
-        const response = await api.get(`/lessons/${id}`, { withCredentials: true });
-        setLesson(response.data);
-        setWords(response.data.words.split(","));
-        console.log(response.data, "data");
-        setLoading(false);
-      } catch (error) {
-        console.error(error);
-        setError('Failed to load lesson');
-        setLoading(false);
-      }
-    };
+    if (loaded) document.title = pageTitle(loaded.lesson.title);
+  }, [loaded]);
 
-    fetchLesson();
-  }, [id]); // Re-run the effect when the id parameter changes
+  if (error?.response?.status === 404) {
+    return (
+      <div className="message-page">
+        <h1>Lesson Not Found</h1>
+        <p>This lesson doesn&apos;t exist. It may have been replaced by a newer one.</p>
+        <Link to={ROUTES.LESSON_LIST} className="btn btn-primary">Choose Another Lesson</Link>
+      </div>
+    );
+  }
+  if (error) return <LoadError title="We couldn't load this lesson" error={error} onRetry={reload} />;
+  if (!loaded) return <Loading />;
 
-  if (loading) return <div><Loading /></div>;
-  if (error) return <div>{error}</div>;
-  if (!lesson) return <div>No lesson found</div>;
-
+  const { lesson, settings } = loaded;
   return (
-    <div>
+    <div className="lesson-page">
       <h1>{lesson.title}</h1>
       <p>{lesson.description}</p>
-      {/* Add more lesson content here */}
-      <TypingViewer words={words} lessonId={id} lessonTitle={lesson.title} lessonTopic />
+      <TypingViewer
+        key={`${lesson.id}-${attempt}`}
+        lesson={lesson}
+        settings={settings}
+        pathFor={pathFor}
+        onRetake={() => setAttempt(attempt + 1)}
+      />
     </div>
   );
 };

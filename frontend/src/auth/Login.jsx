@@ -2,117 +2,91 @@ import React, { useContext, useState } from "react";
 import baseApi from "../hooks/baseApi";
 import ErrorMessage from "../components/common/ErrorMessage";
 import SuccessMessage from "../components/common/SuccessMessage";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Context } from "../App";
-import Card from "react-bootstrap/Card";
 import Form from 'react-bootstrap/Form';
-import Button from 'react-bootstrap/Button';
-import Spinner from 'react-bootstrap/Spinner'; // Import Spinner from Bootstrap
-import useFetchSettings from "../hooks/useFetchSettings";
+import { errorText } from '../hooks/errorText';
+import FormField from '../components/common/FormField';
+import SubmitButton from '../components/common/SubmitButton';
+import { startLocalSession } from "./localSession";
 import Cookies from 'js-cookie';
 import { Link } from 'react-router-dom';
 import ROUTES from '../Routes';
+import AuthCard from './AuthCard';
 
 const Login = () => {
-    const [signedIn, setSignedIn] = useContext(Context);
+    const [, setSignedIn] = useContext(Context);
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState(null);
-    const [message, setMessage] = useState(null);
     const [loading, setLoading] = useState(false);
-    const { fetchSettings } = useFetchSettings();
     const navigate = useNavigate();
+    const { state } = useLocation();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        const name = username.trim(); // phone keyboards add a space after a suggested word
         if (loading) return; // Prevent multiple submissions
 
         setError(null);
-        setMessage(null);
         setLoading(true);
 
         try {
             const api = baseApi();
-            const response = await api.post('/auth/login', { username, password }, { withCredentials: true });
+            const response = await api.post('/auth/login', { username: name, password }, { withCredentials: true });
             if (response.data) {
-                // response.set_cookie('session', session.sid, samesite='None')
-                // Cookies.set('session', response.data.session, { sameSite: 'None', secure: true });
-                Cookies.set('signedIn', 'true');
-                Cookies.set('username', response.data.username);
-                Cookies.set('email', response.data.email);
+                startLocalSession(response.data);
                 setSignedIn(true);
-                setMessage('Login successful');
-                // fetchSettings();
-                // setTimeout(() => {
-                    navigate(ROUTES.DASHBOARD);
-                // }, 5); // Slight delay to show success message
+                // Back to the page that asked for the login (see ProtectedRoutes.jsx)
+                navigate(state?.returnTo || ROUTES.DASHBOARD, { replace: true });
             }
         } catch (error) {
-            setError(error.response?.data?.message || "An unexpected error occurred");
+            if (error.response?.data?.code === 'UserNotConfirmedException') {
+                // Signed up but never entered the emailed code
+                Cookies.set('signup_username', name, { expires: 1 });
+                navigate(ROUTES.CONFIRM_EMAIL);
+                return;
+            }
+            setError(errorText(error));
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "60vh" }}>
-            <Card className="shadow p-4" style={{ maxWidth: '400px', width: '100%' }}>
-                <Card.Body>
-                    <h2 className="text-center mb-4">Login</h2>
-                    <Form onSubmit={handleSubmit}>
-                        <Form.Group controlId="username" className="mb-3">
-                            <Form.Label>Username</Form.Label>
-                            <Form.Control
-                                placeholder="Enter your username"
-                                type="text"
-                                value={username}
-                                autoComplete="username"
-                                onChange={(e) => setUsername(e.target.value)}
-                                required
-                                disabled={loading} // Disable input when loading
-                            />
-                        </Form.Group>
+        <AuthCard title="Log In">
+            {!error && <SuccessMessage message={state?.notice} />}
+            {!error && state?.returnTo && <p className="text-center">Please log in to continue.</p>}
+            <Form onSubmit={handleSubmit}>
+                <FormField
+                    id="username"
+                    label="Username"
+                    required
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    disabled={loading}
+                />
+                <FormField
+                    id="password"
+                    label="Password"
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={loading}
+                />
 
-                        <Form.Group controlId="password" className="mb-3">
-                            <Form.Label>Password</Form.Label>
-                            <Form.Control
-                                placeholder="Enter your password"
-                                type="password"
-                                value={password}
-                                autoComplete="current-password"
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                                disabled={loading} // Disable input when loading
-                            />
-                        </Form.Group>
-
-                        {error && <ErrorMessage message={error} />}
-                        {message && <SuccessMessage message={message} />}
-                        <br />
-                        <Button type="submit" variant="primary" className="w-100 mb-3" disabled={loading}>
-                            {loading ? (
-                                <>
-                                    <Spinner
-                                        as="span"
-                                        animation="border"
-                                        size="sm"
-                                        role="status"
-                                        aria-hidden="true"
-                                    />{' '}
-                                    Logging in...
-                                </>
-                            ) : (
-                                'Login'
-                            )}
-                        </Button>
-                        <div className="text-center">
-                            <Link to={ROUTES.FORGOT_PASSWORD}>Forgot Password?</Link><br />
-                            Don't have an account? <Link to={ROUTES.SIGNUP}>Signup</Link> here!
-                        </div>
-                    </Form>
-                </Card.Body>
-            </Card>
-        </div>
+                <ErrorMessage message={error} />
+                <SubmitButton loading={loading} loadingText="Logging in...">Log In</SubmitButton>
+                <div className="text-center">
+                    <Link to={ROUTES.FORGOT_PASSWORD} className="d-block">Forgot your password?</Link>
+                    Don&apos;t have an account? <Link to={ROUTES.SIGNUP}>Sign Up</Link>
+                </div>
+            </Form>
+        </AuthCard>
     );
 };
 

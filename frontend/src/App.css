@@ -1,135 +1,140 @@
+/*
+  Loaded after Bootstrap, which runs in its dark theme (data-bs-theme in index.html).
+  Order: tokens, Bootstrap's own colours, page, controls, then one section per part of the app.
+  Before adding a rule, check whether a section for it exists. Two sections for the same thing
+  quietly override each other.
+*/
+
 :root {
-  /* Color Palette */
-  --primary-color: #00ADB5; /* Teal */
-  --primary-shade-color: #008A90; /* Darker Teal for hover/active states */
-  --secondary-color: #FF6F61; /* Coral */
-  --secondary-shade-color: #E65D54; /* Darker Coral for hover/active states */
-  --tertiary-color: #2E2E2E; /* Dark Slate Grey */
-  --tertiary-alt-color: #272727; /* Darker Slate Grey */
-  --background-color: #1C1C1C; /* Charcoal Black */
-  --background-gradient: linear-gradient(to bottom, #1C1C1C, #2E2E2E); /* Gradient background */
+  /* Every colour has one job, so that seeing it already says something */
+  --primary-color: #00ADB5; /* Teal: what to press, what is selected, and progress */
+  --primary-hover-color: #33C4CB;
+  --primary-tint-color: #19484B; /* Teal as a background, for finished lessons */
+  --secondary-color: #FF6F61; /* Coral: the user's goal, and the landing page */
+  --secondary-light-color: #FF8D82; /* the same as text on teal or grey */
+
+  /* Surfaces, from back to front */
+  --background-color: #1C1C1C;
+  --background-gradient: linear-gradient(to bottom, #1C1C1C, #2E2E2E);
+  --tertiary-color: #2E2E2E; /* cards */
+  --raised-color: #404040; /* on cards: secondary buttons and topics */
+  --raised-hover-color: #505050;
+  --line-color: #4A4A4A; /* separates, but isn't something to press */
 
   /* Text Colors */
   --text-color: #FFFFFF; /* White */
   --text-dim-color: #cccccc; /* Light Grey */
-  --text-background-color: #f8f9fa;
+  --text-done-color: #9E9E9E; /* the part of a lesson that is already typed */
+  --on-accent-color: #1C1C1C; /* On teal, coral and light red, where white is too faint (2.7:1) */
 
-  /* Accent Colors */
-  --accent-color: #000000; /* Black */
-  --error-color: #dc3545; /* Crimson Red */
-  --success-color: #0a661fb6; /* Green */
+  /* Status Colors */
+  --error-color: #dc3545; /* Crimson Red, behind white text */
+  --error-hover-color: #c82333;
+  --error-light-color: #FF8A80; /* Error text on dark, or behind dark text */
+  --success-color: #7BD88F; /* A goal is reached. Always with an icon and words. */
 
-  /* Gradient */
-  --primary-gradient: linear-gradient(45deg, #00ADB5, #FF6F61); /* Teal to Coral */
+  /* Outlines */
+  --focus-color: #FFFFFF;
+  --input-border-color: #8A8F93;
+  --key-border-color: #333333;
 
-  /* Button and Border */
-  --button-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  /* One colour per finger, the same on both hands except for the index fingers, which are next
+     to each other. Neighbours stay apart for colour-blind people too, and none of them is red,
+     which means a mistake. White text is readable on all of them. */
+  --finger-pinky: #7C630D; /* gold */
+  --finger-ring: #425AC6; /* blue */
+  --finger-middle: #8B3F03; /* orange */
+  --finger-left-index: #005559; /* teal */
+  --finger-right-index: #993793; /* magenta */
+  --finger-thumb: #4A4A4A; /* also Shift, Tab and the other keys that no lesson asks for */
+
+  /* Teal and coral, dark enough for text at both ends */
+  --hero-gradient: linear-gradient(135deg, #005559, #1C1C1C 50%, #8A342B);
+
+  /* Shadows */
   --button-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  --button-hover-lift: -2px;
-  --button-radius: 8px;
 
   /* Fonts */
-  --primary-font: "Ubuntu Mono", monospace;
+  --primary-font: "Ubuntu Mono", "Ubuntu Mono Fallback", monospace;
   --header-font: "Ubuntu", sans-serif;
-  --secondary-font: "Arial", sans-serif;
 
-  /* Spacing */
-  --padding-button: 0.5rem 1.5rem;
-  --padding-card: 1.5rem;
-  --padding-container: 2rem;
+  /* The same edges for the header and the page. Wider lines are hard to read. */
+  --content-width: min(90%, 1320px);
+  --typing-width: 60rem;
 
-  /* Transition */
-  --transition-ease: all 0.3s ease;
+  /* Spacing: 4, 8, 16, 24, 32, 48 and 64 px */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
 
-  --large-border-radius: 12px;
+  /* Text sizes. Headings on the landing page grow with the screen. */
+  --text-s: 0.9rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.75rem;
+
+  /* Motion answers an action or shows where something went; it never plays by itself in the app.
+     Not "all": the focus outline has to appear at once. */
+  --transition-ease: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.1s ease;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
   --std-border-radius: 8px;
   --minor-border-radius: 4px;
-  --std-percent-border-radius: 50%; 
+
+  /* Bootstrap's own colours */
+  --bs-body-bg: var(--background-color);
+  --bs-body-color: var(--text-color);
+  --bs-primary-rgb: 0, 173, 181; /* --primary-color, for .text-primary */
+  --bs-link-color-rgb: 0, 173, 181;
+  --bs-link-hover-color-rgb: 51, 196, 203; /* --primary-hover-color */
+  --bs-danger-rgb: 255, 138, 128; /* --error-light-color, for .text-danger */
+}
+
+
+/* <<<<<<<<<<< PAGE >>>>>>>>>>>>> */
+
+html, body {
+  margin: 0;
+  background-color: var(--background-color);
+}
+
+/* Bootstrap glides there, so a new page would start in the middle and move up */
+:root {
+  scroll-behavior: auto;
+}
+
+body {
+  font-family: var(--primary-font);
+  color: var(--text-color);
+  overflow-wrap: anywhere; /* long names and addresses wrap instead of widening the page */
+}
+
+::selection {
+  background-color: var(--primary-color);
+  color: var(--on-accent-color);
+}
+
+h1, h2, h3 {
+  text-wrap: balance; /* no number of a lesson alone on a line */
+}
+
+/* Buttons and other short labels keep their words whole */
+.btn, .nav-link {
+  overflow-wrap: normal;
 }
 
 #root {
   min-height: 100vh; /* Full viewport height */
-  max-width: 100vw;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   background: var(--background-gradient);
-}
-
-
-
-html, body {
-  font-family: var(--primary-font);
-  height: 100%;
-  margin: 0;
-  color: var(--primary-color);
-  overflow-x: hidden;
-  background-color: var(--background-color);
-  min-width: 400px; /* Minimum width you want the window to be */
-  min-height: 300px;
-  overflow-x: auto;  /* Allow horizontal scrolling if content exceeds the min-width */
-  overflow-y: auto;  /* Allow vertical scrolling if content exceeds the min-height */
-}
-
-a {
-  text-decoration: none;
-}
-
-/* General Button Styling */
-button, .btn {
-  background-color: var(--primary-color);
-  color: var(--text-color);
-  padding: var(--padding-button);
-  border: none;
-  border-radius: var(--std-border-radius);
-  cursor: pointer;
-  transition: var(--transition-ease);
-  box-shadow: var(--button-shadow);
-}
-
-button:hover, .btn:hover {
-  background-color: var(--primary-shade-color); /* Darker Teal */
-  transform: translateY(var(--button-hover-lift));
-  box-shadow: var(--button-hover-shadow);
-}
-
-/* Secondary Button Styling */
-.btn-secondary {
-  background-color: var(--secondary-color);
-  color: var(--text-color);
-}
-
-.btn-secondary:hover {
-  background-color: var(--secondary-shade-color); /* Darker Coral */
-}
-
-/* Header Styling */
-header {
-  background-color: var(--tertiary-color); /* Dark Slate Grey */
-  padding: var(--padding-card);
-  color: var(--text-color); /* White */
-  font-family: var(--header-font);
-  font-weight: bold;
-  text-transform: uppercase;
-  border-radius: var(--large-border-radius);
-  box-shadow: var(--button-shadow);
-}
-
-/* Footer Styling */
-footer {
-  background-color: var(--tertiary-color); /* Dark Slate Grey */
-  color: var(--text-color); /* White */
-  padding: 1rem;
-  text-align: center;
-  font-size: 0.9rem;
-  width: 100%;
-  margin-top: auto; /* Pushes the footer to the bottom */
-  position: relative; /* Keeps it in the normal flow of the document */
-  padding-bottom: 2rem; /* Optional padding for extra empty space */
-}
-
-footer p {
-  margin: 0;
 }
 
 .content-wrap {
@@ -138,112 +143,917 @@ footer p {
   min-height: 100vh;
 }
 
-
-
-.app-outlet{
-  margin-left: 5%; /* 5% of the viewport width */
-  margin-right: 5%; /* 5% of the viewport width */
+.app-outlet {
+  width: var(--content-width);
+  margin-inline: auto;
   flex-grow: 1; /* Takes up all available space */
-  /* padding-bottom: 2rem;  */
-}
-/* Navbar Styling */
-.navbar {
-  background-color: var(--tertiary-color); /* Semi-transparent */
-  padding: 0.25rem 1rem;
-  box-shadow: none;
-  border-bottom: none;
+  min-width: 0;
 }
 
-.navbar-brand {
-  font-size: 1.2rem;
-  padding: 0;
+/* Its sections go from edge to edge, right below the header */
+.app-outlet:has(> .landing-container) {
+  width: 100%;
+  margin-top: calc(-1 * var(--space-s));
 }
 
-.nav-link, .navbar-text {
-  font-size: 1rem;
-  padding: 0.25rem 0.5rem;
+/* One column for reading and typing, so that all its parts share their edges */
+.lesson-page {
+  max-width: var(--typing-width);
+  margin-inline: auto;
 }
 
-.navbar-toggler {
-  padding: 0.25rem 0.75rem;
+.narrow-page {
+  max-width: 44rem;
+  margin-inline: auto;
 }
 
-.btn, button {
-  padding: 0.25rem 0.75rem;
-  font-size: 0.9rem;
-  border-radius: var(--minor-border-radius);
+.skip-link {
+  background-color: var(--primary-color);
+  color: var(--on-accent-color);
+  padding: var(--space-xs) var(--space-s);
 }
 
-.btn:hover, button:hover {
-  transform: none;
-  box-shadow: none;
+/* Over the header, instead of pushing the page down when it gets the focus */
+.skip-link:focus {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1080;
 }
 
-
-/* Navbar */
-.navbar {
-  background-color: var(--tertiary-color); /* Dark Slate Grey */
-}
-
-.navbar a {
+footer {
   color: var(--text-color); /* White */
+  padding: var(--space-s);
+  text-align: center;
+  font-size: var(--text-s);
+  margin-top: auto; /* Pushes the footer to the bottom */
 }
 
-.navbar text {
-  color: var(--text-color); /* White */
+footer p {
+  margin: 0;
 }
 
-.navbar a:hover {
-  color: var(--primary-color); /* Teal */
+/* The 404 page and the page for errors */
+.message-page {
+  max-width: 40rem;
+  margin: 15vh auto;
+  padding: 0 var(--space-s);
+  text-align: center;
 }
 
-.custom-dropdown-menu {
-  background-color: var(--tertiary-color); /* Dark Slate Grey with 80% opacity */
-  border-radius: var(--std-border-radius); /* Apply rounded corners */
-  border: none; /* Remove border */
-  box-shadow: 0 4px 12px var(--button-hover-shadow); /* Add subtle shadow */
-  color: var(--text-color); /* White text color */
-  text-wrap: nowrap;
-  /* text size to .7rem */
-  font-size: 0.9rem;
+.message-page p {
+  color: var(--text-dim-color);
+  margin-bottom: var(--space-m);
+  text-wrap: balance;
 }
 
-.custom-dropdown-menu .dropdown-item, 
-.custom-dropdown-menu .dropdown-item-text {
-  color: var(--text-color) !important; /* Ensure text color is white */
+.loader-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90vh; /* the footer stays below the screen, so it has no way to jump */
+  animation: loader-appear 0.2s 0.2s backwards; /* most pages are there before it is needed */
 }
 
-.custom-dropdown-menu .dropdown-item:hover {
-  background-color: rgba(255, 255, 255, 0.1); /* Slightly lighter hover effect */
+@keyframes loader-appear {
+  from { opacity: 0; }
 }
 
-
-
-button.small-logout-btn {
-  padding: 0.25rem 0.5rem; 
-  font-size: 0.9rem; 
-  border-radius: var(--minor-border-radius); 
+.loader {
+  display: flex;
+  gap: 12px;
 }
 
-/* Main Content Area */
-.main-content {
-  flex-grow: 1; /* Ensure content grows to fill available space */
-  padding-bottom: 2rem; /* Add empty space below the content */
+.loader span {
+  width: 8px;
+  height: 48px;
+  border-radius: 4px;
+  background: currentColor;
+  animation: loader-bar 0.3s linear infinite alternate;
 }
 
-a {
-  color: var(--primary-color); /* Teal */
-  text-decoration: none;
+.loader span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.loader span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes loader-bar {
+  to { transform: scaleY(0.1); }
+}
+
+/* For content that takes the place of something else, such as the next step or another topic */
+.appear {
+  animation: appear 0.25s var(--ease-out);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appear {
+    animation-name: fade;
+  }
+
+  .loader {
+    animation: fade 1s ease-in-out infinite alternate;
+  }
+
+  .loader span {
+    animation: none;
+  }
+}
+
+@keyframes fade {
+  from { opacity: 0.3; }
+}
+
+.icon {
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.icon-large {
+  height: 1.25em;
+}
+
+/* <<<<<<<<<<< FOCUS >>>>>>>>>>>>> */
+
+/* One outline for everything. It has to beat Bootstrap's .btn:focus-visible and the like. */
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+/* Focused by a script to continue from there; nobody can tab to these */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* <<<<<<<<<<< BUTTONS >>>>>>>>>>>>> */
+
+/* A button variant only sets these three colours */
+.btn {
+  --fill: var(--primary-color);
+  --fill-hover: var(--primary-hover-color);
+  --fill-text: var(--on-accent-color);
+
+  --bs-btn-bg: var(--fill);
+  --bs-btn-border-color: var(--fill);
+  --bs-btn-color: var(--fill-text);
+  --bs-btn-hover-bg: var(--fill-hover);
+  --bs-btn-hover-border-color: var(--fill-hover);
+  --bs-btn-hover-color: var(--fill-text);
+  --bs-btn-active-bg: var(--fill);
+  --bs-btn-active-border-color: var(--fill);
+  --bs-btn-active-color: var(--fill-text);
+  --bs-btn-disabled-bg: var(--fill);
+  --bs-btn-disabled-border-color: var(--fill);
+  --bs-btn-disabled-color: var(--fill-text);
+  --bs-btn-focus-box-shadow: var(--button-shadow); /* the outline above shows the focus */
+
+  --bs-btn-padding-y: var(--space-xs);
+  --bs-btn-padding-x: var(--space-m);
+  --bs-btn-border-radius: var(--std-border-radius);
+
+  box-shadow: var(--button-shadow);
   transition: var(--transition-ease);
 }
 
-a:hover {
-  color: var(--primary-shade-color); /* Darker Teal */
+/* On touch screens, a button would look hovered until something else is tapped */
+@media (hover: none) {
+  .btn {
+    --bs-btn-hover-bg: var(--fill);
+    --bs-btn-hover-border-color: var(--fill);
+    --bs-btn-active-bg: var(--fill-hover);
+    --bs-btn-active-border-color: var(--fill-hover);
+  }
 }
 
-/* Text Display */
-.typing-text {
-  color: var(--primary-color); /* Teal */
+/* Pressed in. Buttons stay where they are when hovered, so that the pointer can't slip off. */
+.btn:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active {
+    transform: none;
+  }
+}
+
+/* Next to a main button, or for something less important */
+.btn-secondary {
+  --fill: var(--raised-color);
+  --fill-hover: var(--raised-hover-color);
+  --fill-text: var(--text-color);
+}
+
+/* One of several, of which one is chosen */
+.toggle-button {
+  --fill: var(--raised-color);
+  --fill-hover: var(--raised-hover-color);
+  --fill-text: var(--text-color);
+}
+
+.toggle-button.active {
+  --fill: var(--primary-color);
+  --fill-hover: var(--primary-hover-color);
+  --fill-text: var(--on-accent-color);
+}
+
+.btn-danger {
+  --fill: var(--error-color);
+  --fill-hover: var(--error-hover-color);
+  --fill-text: var(--text-color);
+}
+
+/* <<<<<<<<<<< FORMS >>>>>>>>>>>>> */
+
+.form-control, .form-select, .form-check-input {
+  border-color: var(--input-border-color);
+  caret-color: var(--primary-color);
+}
+
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--primary-color);
+  box-shadow: none; /* the outline above shows the focus */
+}
+
+.form-check-input:checked {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+/* The knob of a switch: light when off, dark on teal when on */
+.form-switch .form-check-input:focus {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23cccccc'/%3e%3c/svg%3e");
+}
+
+.form-switch .form-check-input:checked {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%231C1C1C'/%3e%3c/svg%3e");
+}
+
+input[type="range"], input[type="radio"] {
+  accent-color: var(--primary-color);
+}
+
+/* Comfortable to hit with a finger */
+@media (pointer: coarse) {
+  .btn, .form-control, .form-select, .dropdown-item, .navbar .nav-link {
+    min-height: 44px;
+  }
+
+  .dropdown-item, .navbar .nav-link {
+    display: flex;
+    align-items: center;
+  }
+
+  .form-switch .form-check-input {
+    width: 3.5rem;
+    height: 1.75rem;
+  }
+
+  .setting-switch {
+    padding-top: 0;
+  }
+}
+
+/* In line with its label */
+.setting-switch {
+  margin: 0;
+  padding-top: calc(0.375rem + 1px);
+}
+
+@media (max-width: 575.98px) {
+  .setting-switch {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+/* <<<<<<<<<<< HEADER >>>>>>>>>>>>> */
+
+/* The red strip above the header while the website is a test */
+.test-notice {
+  padding: var(--space-2xs) var(--space-s);
+  background-color: var(--error-color);
+  color: #fff;
+  font-size: var(--text-s);
+  text-align: center;
+}
+
+.test-notice p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.navbar {
+  --bs-navbar-padding-y: var(--space-2xs);
+  --bs-navbar-padding-x: 0; /* the content has the same edges as the page */
+  --bs-navbar-color: var(--text-color);
+  --bs-navbar-hover-color: var(--primary-color);
+  --bs-navbar-active-color: var(--text-color);
+  --bs-navbar-brand-padding-y: 0;
+  background-color: var(--tertiary-color); /* Dark Slate Grey */
+}
+
+.navbar > .container-fluid {
+  width: var(--content-width);
+  padding-inline: 0;
+}
+
+.navbar .nav-link {
+  padding: var(--space-2xs) var(--space-xs);
+  margin-right: calc(-1 * var(--space-xs)); /* what can be seen of it ends where the page does */
+}
+
+.navbar-brand {
+  margin-left: -5px; /* the picture has an empty border */
+}
+
+/* Keeps the logo and both buttons on one line */
+@media (max-width: 575.98px) {
+  .navbar .btn {
+    --bs-btn-padding-x: var(--space-s);
+  }
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--tertiary-color);
+  --bs-dropdown-color: var(--text-color);
+  --bs-dropdown-link-color: var(--text-color);
+  --bs-dropdown-link-hover-color: var(--text-color);
+  --bs-dropdown-link-hover-bg: rgba(255, 255, 255, 0.1); /* Slightly lighter hover effect */
+  --bs-dropdown-font-size: var(--text-s);
+  --bs-dropdown-border-radius: var(--std-border-radius);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  max-width: min(20rem, 90vw);
+  animation: fade 0.12s ease-out;
+}
+
+/* Over the page. On a phone, Bootstrap makes the header taller instead. */
+.navbar-nav .dropdown-menu {
+  position: absolute;
+}
+
+.small-logout-btn {
+  --bs-btn-padding-y: var(--space-2xs);
+  --bs-btn-font-size: var(--text-s);
+  --bs-btn-border-radius: var(--minor-border-radius);
+}
+
+/* <<<<<<<<<<< CARDS AND DIALOGS >>>>>>>>>>>>> */
+
+.card {
+  --bs-card-bg: var(--tertiary-color); /* Dark Slate Grey */
+  --bs-card-border-color: transparent;
+  --bs-card-border-radius: var(--std-border-radius);
+  --bs-card-cap-color: var(--text-color); /* White for headings */
+  --bs-card-title-color: var(--text-color);
+  color: var(--text-color);
+  box-shadow: var(--button-shadow);
+}
+
+.card-body {
+  color: var(--text-dim-color); /* Light Grey for body text */
+}
+
+.card-body > :last-child {
+  margin-bottom: 0 !important; /* the card has its own space below; Bootstrap's mb-3 is !important */
+}
+
+.modal {
+  --bs-modal-bg: var(--tertiary-color);
+  --bs-modal-color: var(--text-dim-color);
+  --bs-modal-border-radius: var(--std-border-radius);
+}
+
+.modal-title {
+  color: var(--text-color);
+}
+
+.modal-backdrop {
+  --bs-backdrop-opacity: 0.75; /* the dialog is as dark as the page behind it */
+}
+
+/* <<<<<<<<<<< LOGIN, SIGNUP AND PASSWORDS >>>>>>>>>>>>> */
+
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-m);
+}
+
+@media (max-width: 575.98px) {
+  .auth-card {
+    padding: var(--space-xs);
+  }
+}
+
+/* <<<<<<<<<<< SETUP >>>>>>>>>>>>> */
+
+.first-login-message, .setup {
+  padding: var(--space-s);
+  text-align: center;
+}
+
+.first-login-message p {
+  text-wrap: balance;
+}
+
+.layout-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-s);
+  margin-bottom: var(--space-l);
+}
+
+.layout-choices legend, .setup-question {
+  color: var(--text-color);
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-s);
+}
+
+.layout-choice {
+  flex: 0 1 200px;
+  padding: var(--space-s);
+  border: 2px solid var(--input-border-color);
+  border-radius: var(--std-border-radius);
+  background-color: var(--background-color);
+  color: var(--text-dim-color);
+  cursor: pointer;
+  transition: var(--transition-ease);
+}
+
+.layout-choice:hover, .layout-choice.selected {
+  border-color: var(--primary-color);
+}
+
+.layout-choice.selected {
+  box-shadow: inset 0 0 0 1px var(--primary-color);
+}
+
+.layout-choice-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  color: var(--text-color);
+  font-size: var(--text-l);
+}
+
+.layout-choice input {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.setup-help {
+  width: 100%;
+  margin: -0.75rem 0 0;
+  text-wrap: balance;
+}
+
+.speed-goal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-s);
+}
+
+.speed-goal input {
+  flex: 0 1 350px;
+  min-width: 0;
+  height: 2rem;
+}
+
+@media (max-width: 575.98px) {
+  .first-login-message, .setup {
+    padding: 0;
+  }
+
+  .layout-choice {
+    flex-basis: 100%;
+  }
+
+  .names-only {
+    gap: var(--space-xs);
+  }
+
+  .names-only .layout-choice {
+    flex: 1 1 calc(50% - 0.25rem);
+    padding: 0.75rem var(--space-xs);
+  }
+
+  .names-only .layout-choice-name {
+    font-size: var(--text-m);
+  }
+}
+
+/* <<<<<<<<<<< NAMES AND VALUES >>>>>>>>>>>>> */
+
+.stat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  margin: 0;
+  text-align: center;
+}
+
+.stat-list > div {
+  flex: 1 1 8.5rem; /* a last one alone in its row uses all of it */
+}
+
+/* When something follows, such as more values */
+.stat-list:not(:last-child) {
+  margin-bottom: var(--space-m);
+}
+
+.stat-list dt {
+  font-weight: normal;
+  color: var(--text-dim-color);
+}
+
+.stat-list dd {
+  margin: 0;
+  color: var(--text-color);
+}
+
+/* Name on the left, value on the right */
+.stat-list.rows {
+  display: block;
+  text-align: left;
+}
+
+.stat-list.rows > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-s);
+  padding-block: var(--space-xs);
+  border-top: 1px solid var(--line-color);
+}
+
+/* <<<<<<<<<<< DASHBOARD >>>>>>>>>>>>> */
+
+.next-lesson {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-l);
+  margin-block: var(--space-m) var(--space-l);
+}
+
+.next-lesson-text {
+  flex: 1 1 20rem;
+}
+
+.next-lesson-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.next-lesson h2 {
+  margin-bottom: var(--space-2xs);
+}
+
+.next-lesson p {
+  margin: 0;
+  color: var(--text-dim-color);
+}
+
+.next-lesson .btn {
+  --bs-btn-padding-y: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+  .next-lesson {
+    margin-block: var(--space-s);
+  }
+
+  .next-lesson-buttons, .next-lesson .btn {
+    flex-grow: 1;
+  }
+}
+
+.stats-bar {
+  background-color: var(--tertiary-color);
+  padding: var(--space-s);
+  border-radius: var(--std-border-radius);
+  box-shadow: var(--button-shadow);
+}
+
+.graphs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: var(--space-s);
+  margin-top: var(--space-s);
+}
+
+.graph-card {
+  padding: var(--space-m);
+}
+
+.graph-card + .graph-card {
+  margin-top: var(--space-s);
+}
+
+.graphs .graph-card {
+  margin: 0;
+}
+
+.graph-plot {
+  height: 240px;
+}
+
+/* The graphs must not push the lessons off a phone's screen, upright or on its side */
+@media (max-width: 767.98px), (max-height: 499.98px) {
+  .graph-plot {
+    height: 150px;
+  }
+
+  .graph-card {
+    padding: var(--space-s);
+  }
+}
+
+/* Reached: the words and the icon say it too */
+.goal {
+  color: var(--text-dim-color);
+  font-size: var(--text-s);
+  white-space: nowrap;
+}
+
+.goal.reached {
+  color: var(--success-color);
+}
+
+.goal.reached svg {
+  animation: goal-reached 0.4s 0.2s var(--ease-out) backwards;
+}
+
+@keyframes goal-reached {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal.reached svg {
+    animation-name: fade;
+  }
+}
+
+.graph-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-s);
+  margin-bottom: var(--space-xs);
+}
+
+.graph-header h2 {
+  margin: 0;
+  font-size: var(--text-m);
+}
+
+.graph-goal::before {
+  content: "";
+  display: inline-block;
+  width: 1.5rem;
+  margin-right: var(--space-xs);
+  border-top: 2px dashed var(--secondary-color);
+  vertical-align: middle;
+}
+
+.graph-plot {
+  position: relative;
+  touch-action: pan-y; /* moving a finger sideways reads the results */
+}
+
+.graph-plot svg {
+  display: block;
+  overflow: visible;
+}
+
+.graph-plot text {
+  fill: var(--text-dim-color);
+  font-size: var(--text-s);
+}
+
+.graph-plot .graph-latest {
+  fill: var(--text-color);
+}
+
+.graph-grid {
+  stroke: var(--line-color);
+}
+
+.graph-goal-line {
+  stroke: var(--secondary-color);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.graph-line {
+  fill: none;
+  stroke: var(--primary-color);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.graph-marker {
+  fill: var(--primary-color);
+  stroke: var(--tertiary-color); /* keeps close results apart */
+  stroke-width: 2;
+}
+
+.graph-crosshair {
+  stroke: var(--text-dim-color);
+}
+
+.graph-tooltip {
+  position: absolute;
+  top: 0;
+  max-width: 50%;
+  background-color: var(--background-color);
+  color: var(--text-dim-color);
+  font-size: var(--text-s);
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--minor-border-radius);
+  pointer-events: none;
+}
+
+.graph-tooltip strong {
+  display: block;
+  color: var(--text-color);
+}
+
+/* <<<<<<<<<<< LESSON LIST >>>>>>>>>>>>> */
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-block: var(--space-xl) var(--space-m);
+}
+
+h1 + .topics {
+  margin-top: var(--space-m);
+}
+
+.topic-button {
+  --bs-btn-border-radius: var(--minor-border-radius);
+}
+
+@media (max-width: 575.98px) {
+  .topics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: var(--space-l);
+  }
+}
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  gap: var(--space-s);
+}
+
+.lesson-card {
+  position: relative; /* the link in it covers the card */
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--std-border-radius);
+  background-color: var(--tertiary-color); /* Dark Slate Grey */
+  color: var(--text-color); /* White */
+  transition: var(--transition-ease);
+  overflow: hidden; /* Ensure the card's content doesn't overflow */
+}
+
+@media (hover: hover) {
+  .lesson-card:hover {
+    background-color: var(--raised-color);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .lesson-grid {
+    gap: var(--space-xs);
+  }
+}
+
+.lesson-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lesson-link:hover {
+  color: var(--primary-hover-color);
+}
+
+.lesson-link:focus-visible {
+  outline: none;
+}
+
+.lesson-link:focus-visible::after {
+  border-radius: var(--std-border-radius);
+  outline: 2px solid var(--focus-color);
+  outline-offset: -2px;
+}
+
+.lesson-info {
+  padding: var(--space-s);
+}
+
+.lesson-info :is(h2, h3) {
+  margin-bottom: var(--space-2xs);
+}
+
+.lesson-info p {
+  margin: 0;
+  color: var(--text-dim-color);
+}
+
+/* The best results of a completed lesson */
+.lesson-best {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-s);
+  margin-top: auto;
+  padding: var(--space-xs) var(--space-s);
+  background-color: var(--primary-tint-color); /* quieter than the lessons that are still to do */
+  font-size: var(--text-s);
+}
+
+/* <<<<<<<<<<< TYPING >>>>>>>>>>>>> */
+
+.text-display-card {
+  font-size: var(--text-2xl);
+  margin-block: var(--space-s);
+}
+
+.text-display-card:focus-within {
+  outline: 2px solid var(--primary-color);
+}
+
+/* Lies over the lesson text, so that tapping the text opens a phone's keyboard */
+.typing-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: text;
+  font-size: 16px; /* iPhones zoom in on anything smaller */
+}
+
+.typing-hint {
+  display: grid;
+  margin-top: var(--space-xs);
+  font-size: var(--text-m);
+}
+
+.typing-hint p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+/* Only where there is no mouse, so most likely no real keyboard either */
+.touch-only {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .touch-only {
+    display: inline;
+  }
+}
+
+.keyboard-legend {
+  margin: 0.75rem 0 0;
+  color: var(--text-dim-color);
+  text-align: center;
 }
 
 .word {
@@ -251,976 +1061,349 @@ a:hover {
   white-space: nowrap;
 }
 
-.user-header{
-  font-size: 1rem;
-  font-weight: bold;
-  
-}
-
-
-.text-display-card {
-  background-color: var(--tertiary-color); /* Dark Slate Grey */
-  color: var(--text-color); /* White */
-  border-radius: var(--std-border-radius);
-  font-size: 1.5rem;
-  box-shadow: var(--button-shadow);
-  /* padding: var(--padding-card); */
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-}
-
-.timer-card {
-  background-color: var(--tertiary-color); /* Dark Slate Grey */
-  color: var(--text-color); /* White */
-  border-radius: var(--std-border-radius);
-  font-size: 1rem;
-  text-wrap: nowrap;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  margin-bottom: 1rem;
-  display: inline-block; /* Makes the card size fit its content */
-  margin-left: 0; /* Aligns the card to the left */
-}
-
-
 .character {
   display: inline-block;
   padding: 0 .5px;
   border-radius: 2px;
-  transition: color 0.2s ease;
   color: var(--text-color)
 }
 
-
-.current-character {
-  color: rgba(119, 205, 255, 1); /* Light blue for current character */
+/* What is done steps back, so the eye finds where to go on */
+.character.typed {
+  color: var(--text-done-color);
 }
 
+.current-character {
+  color: var(--primary-hover-color);
+}
+
+/* Filled in, so that a wrong key doesn't depend on seeing the difference between two colours */
 .current-character.wrong {
-  color: rgba(198, 46, 46, 1); /* Red for wrong key */
+  background-color: var(--error-light-color);
+  color: var(--on-accent-color);
 }
 
 .cursor {
   position: absolute;
   height: 2px; /* Thickness of the underscore */
-  background-color: rgba(119, 205, 255, 1); /* Default cursor color */
+  background-color: var(--primary-hover-color);
   pointer-events: none;
-  transition: left 0.1s ease, top 0.1s ease, background-color 0.2s ease;
+  left: 0;
+  top: 0;
+  transition: transform 0.1s ease-out;
 }
 
 .cursor.wrong {
-  background-color: rgba(198, 46, 46, 1); /* Cursor color for wrong key */
+  background-color: var(--error-light-color);
 }
 
-
-/* Card Components */
-.card {
-  background-color: var(--tertiary-color); /* Dark Slate Grey */
-  color: var(--text-color); /* White */
-  border-radius: var(--std-border-radius);
-  box-shadow: var(--button-shadow);
-  transition: var(--transition-ease);
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    transition: none;
+  }
 }
 
-.card:hover {
-  transform: translateY(var(--button-hover-lift));
-  box-shadow: var(--button-hover-shadow);
+.keyboard-container {
+  margin-top: var(--space-m);
 }
 
-/* Card Heading and Text */
-.card-header {
-  color: var(--text-color); /* White for headings */
-}
-
-.card-body {
-  color: var(--text-dim-color); /* Light Grey for body text */
-}
-
-.card-footer {
-  font-size: 0.8rem; /* Adjust the size as needed */
-}
-
-/* Graph Card Styling */
-.graph-card {
-  background-color: var(--tertiary-color); /* Dark Slate Grey */
-  border-radius: var(--std-border-radius);
-  padding: var(--padding-card);
-  box-shadow: var(--button-shadow);
-  border: 2px solid var(--primary-color); /* Teal border */
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-}
-
-.graph-axis-labels {
-  color: var(--text-dim-color); /* Light Grey for axis labels */
-}
-
-.graph-elements {
-  stroke: var(--primary-color); /* Teal for main graph elements */
-}
-
-.graph-secondary-elements {
-  stroke: var(--secondary-color); /* Coral for secondary graph elements */
-}
-
-
-
-
-
-
-/* Lesson Components */
-.lesson-list-div {
-  margin-top: var(--margin-top-large);
-  margin-bottom: var(--margin-bottom-large);
-}
-
-/* General card styling */
-.lesson-card {
-  display: flex;
-  justify-content: space-between;
-  border-radius: var(--std-border-radius);
-  background-color: var(--tertiary-color); /* Dark Slate Grey */
-  color: var(--text-color); /* White */
-  margin-bottom: 20px;
-  cursor: pointer;
-  transition: var(--transition-ease);
-  overflow: hidden; /* Ensure the card's content doesn't overflow */
-}
-
-.lesson-card:hover {
-  transform: translateY(var(--button-hover-lift));
-  box-shadow: var(--button-hover-shadow);
-}
-
-/* Lesson content styling */
-.lesson-content {
-  display: flex;
+.keyboard {
+  display: block;
   width: 100%;
+  max-height: 60vh; /* the lesson text and the keyboard fit on one screen */
 }
 
-/* Left side of the card for lesson info (3/4 width) */
-.lesson-info {
-  width: 75%; /* 3/4th width */
-  padding: 15px;
-}
-
-/* Right side of the card for completed lesson info (1/4 width) */
-.completed-lesson-right {
-  width: 25%; /* 1/4th width */
-  background-color: var(--primary-color); /* Green background */
-  color: var(--text-color); /* White text on green background */
-  padding: 15px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center; /* Center the content vertically */
-  align-items: flex-start; /* Align text to the left */
-  text-align: left;
-  border-left: 2px solid var(--text-color); /* Add vertical line */
-}
-
-
-
-
-/* Keyboard Styling */
 .key {
   fill: none;
-  stroke: #333333;
+  stroke: var(--key-border-color);
   stroke-width: 2;
   rx: 10;
   ry: 10;
 }
 
+/* Shows which key was pressed, without moving anything, so it stays with reduced motion */
 .key-pressed {
-  fill: var(--success-color) !important; 
+  animation: key-pressed 0.25s step-end;
 }
+
+@keyframes key-pressed {
+  from {
+    stroke: var(--text-color);
+    stroke-width: 6;
+  }
+}
+
+.key-pressed.wrong {
+  animation-name: key-pressed-wrong;
+}
+
+@keyframes key-pressed-wrong {
+  from {
+    stroke: var(--error-light-color);
+    stroke-width: 6;
+  }
+}
+
+/* SVG text takes its colour from fill, not color. The sizes are in keys of 50, not in pixels. */
+.key-text, .key-subtext {
+  text-anchor: middle;
+}
+
+.key-text {
+  font-size: 18px;
+  fill: var(--text-color);
+}
+
 .key-subtext {
-  font-size: 0.8rem;
-  color: var(--text-dim-color); /* Light Grey */
+  font-size: 14px;
+  fill: #E6E6E6; /* readable on every finger's colour */
 }
 
-
-
-/*<<<<<<<<<<<<<< Loading Spinner >>>>>>>>>>>>>>>>>>>>*/
-.loader {
-  width: 8px;
-  height: 40px;
-  border-radius: 4px;
-  display: block;
-  margin: 20px auto;
-  position: relative;
-  background: currentColor;
-  color: #FFF;
-  box-sizing: border-box;
-  animation: animloader 0.3s 0.3s linear infinite alternate;
+.keyboard.compact .key-text {
+  font-size: 24px;
 }
 
-.loader::after, .loader::before {
-  content: '';
-  width: 8px;
-  height: 40px;
-  border-radius: 4px;
-  background: currentColor;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  left: 20px;
-  box-sizing: border-box;
-  animation: animloader 0.3s  0.45s  linear infinite alternate;
-}
-.loader::before {
-  left: -20px;
-  animation-delay: 0s;
+.keyboard.compact .key-subtext {
+  font-size: 19px;
 }
 
-@keyframes animloader {
-  0%   { height: 48px} 
-  100% { height: 4px}
-}
+/* Windows high contrast replaces every background, and with it these three signs */
+@media (forced-colors: active) {
+  .current-character.wrong, .cursor {
+    forced-color-adjust: none;
+  }
 
-
-
-/*<<<<<<<<<<<<<< Loading Spinner >>>>>>>>>>>>>>>>>>>>*/
-    
-
-
-/* StatsBar Component */
-.stats-bar {
-  background-color: var(--tertiary-color); /* Dark Slate Grey */
-  padding: 1rem;
-  border: 2px solid var(--primary-color); /* Teal border */
-  border-radius: var(--std-border-radius);
-  box-shadow: var(--button-shadow);
-}
-
-.stats-bar h6 {
-  font-size: 1rem;
-  margin-bottom: 0;
-  color: var(--text-color); /* White */
-}
-
-.stats-bar p {
-  margin-bottom: 0;
-  color: var(--text-dim-color); /* Light Grey */
-  font-size: 0.9rem;
-}
-
-.stats-bar .col {
-  padding: 0.5rem;
-  text-align: center;
-}
-
-@media (max-width: 768px) {
-  .stats-bar .col {
-    margin-bottom: 1rem;
+  .toggle-button.active, .layout-choice.selected {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
   }
 }
 
-/* Fullscreen Container */
-.fullscreen-container {
-  width: 100%;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background-color: rgba(0, 0, 0, 0.7);
-  color: var(--text-color); /* White */
-  padding: var(--padding-container);
-  text-align: center;
-  border-radius: var(--large-border-radius);
-  transition: var(--transition-ease);
-}
-
-.fullscreen-container h1 {
-  font-size: 3.5rem;
-  margin-bottom: 30px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  transition: transform 0.3s ease, color 0.3s ease;
-}
-
-.fullscreen-container button {
-  padding: 12px 30px;
-  font-size: 1.25rem;
-  color: #ffffff;
-  background-color: #4786c9;
-  border: none;
-  border-radius: 50px;
-  cursor: pointer;
-  transition: var(--transition-ease);
-}
-
-.fullscreen-container button:hover {
-  background-color: #0056b3;
-  transform: scale(1.05);
-}
-
-.fullscreen-container:hover {
-  background-color: rgba(0, 0, 0, 0.8);
-}
-
-@keyframes fadeIn {
-  to {
-    opacity: 1;
-  }
-}
-
-/* Centralized Button Styling */
-.btn {
-  border-radius: var(--button-radius); /* Rounded corners for a modern look */
-  padding: var(--padding-button); /* Comfortable padding for all buttons */
-  transition: var(--transition-ease); /* Smooth hover effect */
-  box-shadow: var(--button-shadow); /* Subtle shadow for depth */
-  font-size: 1rem; /* Uniform font size for all buttons */
-}
-
-.btn:hover {
-  transform: translateY(var(--button-hover-lift)); /* Slight lift effect on hover */
-  box-shadow: var(--button-hover-shadow); /* Increase shadow on hover */
-}
-
-.btn:active {
-  transform: translateY(0); /* Remove lift effect when active (clicked) */
-  box-shadow: none; /* Remove shadow when active for a pressed look */
-}
-
-.btn-primary {
-  background-color: var(--primary-color); /* Teal */
-  border-color: var(--primary-color);
-  color: var(--text-color);
-}
-
-.btn-primary:hover {
-  background-color: var(--primary-shade-color); /* Darker Teal */
-  border-color: var(--primary-shade-color);
-}
-
-.btn-danger {
-  background-color: var(--error-color); /* Use error-color for danger button */
-  border-color: var(--error-color);
-  color: white;
-}
-
-.btn-danger:hover {
-  background-color: #c82333; /* Darken danger button on hover */
-  border-color: #bd2130;
-}
-
-.btn-outline-primary {
-  background-color: var(--primary-color); /* Teal */
-  border-color: var(--primary-color);
-  color: var(--text-color);
-}
-
-.btn-outline-primary:hover {
-  background-color: var(--primary-shade-color);; /* Fill with teal on hover */
-  color: white;
-}
-
-.btn-outline-danger {
-  color: var(--error-color); /* Red */
-  border-color: var(--error-color);
-}
-
-.btn-outline-danger:hover {
-  background-color: var(--error-color); /* Fill with red on hover */
-  color: white;
-}
-
-/* Loading Container */
-.loader-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  /* background-color: #f0f0f0;  */
-}
-
-/* The loader animation */
-
-
-/* <<<<<<<<<<<<<<RESULT NAVBAR>>>>>>>>>>> */
-.result-navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: transparent; /* Make navbar background transparent */
-  padding: 0; /* Remove padding */
-  border: none; /* Remove border */
-  box-shadow: none; /* Remove shadow */
-}
-
-.result-navbar .nav-link, 
-.result-navbar .btn {
-  background-color: var(--primary-color); /* Teal button background */
-  color: var(--text-color); /* White text */
-  padding: 0.5rem 1rem; /* Adjust padding for buttons */
-  margin-top: 1rem;
-  margin-left: 3rem;
-  margin-right: 3rem;
-  text-decoration: none; /* Remove underline */
-  border: none; /* Remove borders */
-  border-radius: var(--std-border-radius); /* Rounded corners */
-  cursor: pointer;
-  transition: var(--transition-ease); /* Smooth transitions */
-  box-shadow: var(--button-shadow); /* Subtle shadow for depth */
-}
-
-.result-navbar .nav-link:hover, 
-.result-navbar .btn:hover {
-  background-color: var(--primary-shade-color); /* Darker Teal on hover */
-  box-shadow: var(--button-hover-shadow); /* Increase shadow on hover */
-}
-
-.result-navbar .btn-outline-secondary {
-  background-color: var(--secondary-color); /* Coral background for secondary button */
-  color: var(--text-color); /* White text */
-}
-
-.result-navbar .btn-outline-secondary:hover {
-  background-color: var(--secondary-shade-color); /* Darker Coral on hover */
-}
-
-
-.result-navbar .nav-link:disabled, 
-.result-navbar .btn:disabled {
-  background-color: var(--text-dim-color); /* Light Grey background for disabled */
-  color: var(--background-color); /* Dim text color */
-  cursor: not-allowed; /* Change cursor for disabled buttons */
-}
-
-/* <<<<<<<<<<<<<<RESULT NAVBAR>>>>>>>>>>> */
+/* <<<<<<<<<<< RESULTS >>>>>>>>>>>>> */
 
 .results-card {
-  align-items: center;
   text-align: center;
 }
 
-/* Sidebar (topic column) styling */
-.nav-column {
-  margin-top: 3rem;
-  background-color: rgba(44, 44, 44, 0.8); 
-  padding: 1rem;
-  padding-bottom: 10rem;
-  /* border: 1px solid var(--primary-color);  */
-  border-radius: var(--std-border-radius); /* Slightly rounded corners */
-  /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);  */
-  /* height: calc(100vh - 3rem);  */
-  overflow-y: auto; /* Enable scrolling for long lists */
-  position: sticky;
-  top: 3rem;
+.main-results {
+  max-width: 32rem;
+  margin-inline: auto;
 }
 
-/* Individual topic button styling */
-.topic-button {
+.main-results dd {
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.main-results .goal {
   display: block;
-  width: 100%;
-  margin-top: 0.5rem;
-  padding: 0.75rem 1rem;
-  font-size: 1rem;
-  background-color: var(--secondary-color); 
-  color: var(--text-color); /* Text color should contrast the background */
-  border: none;
-  border-radius: var(--minor-border-radius); /* Slightly rounded corners */
-  transition: var(--transition-ease); /* Smooth transition */
-  text-align: left; /* Align text to the left for a more button-like appearance */
-  cursor: pointer;
+  line-height: 1.5;
 }
 
-.topic-button:hover {
-  background-color: var(--secondary-shade-color); /* Slightly darker shade on hover */
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); /* Add a subtle shadow on hover */
-  transform: translateY(-2px); /* Slight lift effect */
+.result-navbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-m);
 }
 
-.topic-button:active {
-  transform: translateY(0); /* Button pressed effect */
-  box-shadow: none;
+@media (max-width: 575.98px) {
+  .result-navbar .btn {
+    flex: 1 1 40%;
+    --bs-btn-padding-x: var(--space-xs);
+  }
+
+  .result-navbar .btn-primary {
+    flex-basis: 100%;
+  }
 }
 
-.topic-button.active {
-  background-color: var(--primary-color); 
-  color: #fff; /* Ensure active topic text is white */
-}
+/* <<<<<<<<<<< LANDING PAGE >>>>>>>>>>>>> */
 
-/* Lesson list column styling */
-.lesson-list-column {
-  margin-top: 3rem;
-  background-color: rgba(30, 30, 30, 0); /* A darker, semi-transparent background */
-  padding: 1.5rem;
-  border-radius: var(--std-border-radius);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Slight shadow */
-  transition: var(--transition-ease);
-  /* border: 1px solid var(--primary-color);  */
-}
-
-/* Lesson cards inside the column */
-.lesson-list-column h2 {
-  color: var(--primary-color); /* Primary color for the section title */
-  text-transform: uppercase;
-  /* margin-bottom: 1rem; */
-  font-size: 1.5rem;
-  border-bottom: 2px solid var(--primary-color); 
-  /* padding-bottom: 0.5rem; */
-}
-
-/* .lesson-list-column .lesson-card {
-  padding: 1rem;
-  margin-bottom: 0.5rem;
-  background-color: var(--tertiary-color); 
-  border: 1px solid var(--primary-color); 
-  border-radius: var(--minor-border-radius);
-  transition: var(--transition-ease);
-} */
-
-
-/* Scrollbar styling for nav-column */
-.nav-column::-webkit-scrollbar {
-  width: 8px;
-}
-
-.nav-column::-webkit-scrollbar-thumb {
-  background-color: var(--primary-color); 
-  border-radius: var(--minor-border-radius);
-}
-
-
-
-
-
-
-/* Landing Page */
-/* Landing Page Styles */
-/* General Styles */
 .landing-container {
   font-family: var(--header-font);
   background-color: var(--background-color);
   color: var(--text-color);
-  overflow-x: hidden;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+.landing-container .container {
+  width: var(--content-width);
+  max-width: none;
+  padding-inline: 0;
 }
 
-/* Navigation Bar */
-.navbar-custom {
-  background-color: var(--background-color);
-  padding: 1rem 2rem;
-  box-shadow: var(--button-shadow);
-}
-
-.navbar-logo {
-  font-size: 1.8rem;
-  font-weight: bold;
-  color: var(--primary-color);
-}
-
-.navbar-links .nav-link {
-  color: var(--text-color) !important;
-  margin-right: 1rem;
-  transition: color 0.3s;
-}
-
-.navbar-links .nav-link:hover {
-  color: var(--primary-color) !important;
-}
-
-.navbar-toggle-custom {
-  border-color: var(--primary-color);
-}
-
-.navbar-toggle-custom .navbar-toggler-icon {
-  background-image: none;
-}
-
-.navbar-toggle-custom .navbar-toggler-icon:after {
-  content: '\2630'; /* Unicode character for hamburger icon */
-  color: var(--primary-color);
-  font-size: 1.5rem;
-}
-
-/* Hero Section */
 .hero-section {
-  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-  color: var(--text-color);
-  padding-top: 100px; /* Adjust for fixed navbar */
-  padding-bottom: 100px;
-  display: flex;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-section::after {
-  content: '';
-  background: var(--background-gradient);
-  opacity: 0.7;
-  position: absolute;
-  top: 0;
-  right: -50%;
-  bottom: 0;
-  left: -50%;
-  transform: rotate(45deg);
+  padding: clamp(3rem, 12vw, 100px) 0;
+  background: var(--hero-gradient);
 }
 
 .hero-content {
-  z-index: 1;
   text-align: center;
 }
 
 .hero-heading {
-  font-size: 3.5rem;
-  margin-bottom: 1rem;
+  font-size: clamp(2rem, 9vw, 3.5rem);
+  margin-bottom: var(--space-s);
   line-height: 1.2;
+  text-wrap: balance;
 }
 
 .hero-subheading {
-  font-size: 1.5rem;
-  margin-bottom: 2rem;
-  color: var(--text-dim-color);
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
+  margin-bottom: var(--space-l);
+  color: #E6E6E6; /* readable on both ends of the gradient */
 }
 
 .cta-button {
-  font-size: 1.2rem;
-  padding: 0.75rem 2rem;
+  --bs-btn-font-size: var(--text-l);
+  --bs-btn-padding-y: 0.75rem;
+  --bs-btn-padding-x: var(--space-l);
 }
 
-/* Features Section */
 .features-section {
-  background: var(--background-color);
-  color: var(--text-color);
-  padding: 4rem 0;
+  padding: var(--space-2xl) 0;
+}
+
+.layout-explained {
+  padding: var(--space-2xl) 0 0;
+  text-align: center;
+}
+
+.layout-explained .section-title {
+  margin-bottom: var(--space-s);
+}
+
+.layout-explained p, .layout-demo {
+  max-width: 40rem;
+  margin: 0 auto;
+  font-size: var(--text-l);
+  color: var(--text-dim-color);
 }
 
 .section-title {
-  font-size: 2.5rem;
-  margin-bottom: 3rem;
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  margin-bottom: var(--space-xl);
   text-align: center;
 }
 
-.feature-card {
-  background: var(--tertiary-color);
-  padding: var(--padding-card);
-  border-radius: var(--std-border-radius);
-  text-align: center;
-  transition: transform 0.3s;
-  position: relative;
-  overflow: hidden;
-  height: 100%;
+/* The heading beside what it is about, or above it on a small screen */
+.features-section .container {
+  display: grid;
+  gap: var(--space-l) var(--space-xl);
 }
 
-.feature-card:hover {
-  transform: translateY(-10px);
+.features-section .section-title {
+  margin: 0;
 }
 
-.feature-icon {
-  width: 60px;
-  height: 60px;
-  margin: 0 auto 1rem;
-  border-radius: 50%;
-  background: var(--primary-gradient);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  color: var(--text-color);
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: var(--space-l) var(--space-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.feature-title {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
+.features h3 {
+  font-size: var(--text-l);
 }
 
-.feature-description {
-  font-size: 1rem;
+.features p {
+  margin: 0;
+  max-width: 24rem;
   color: var(--text-dim-color);
 }
 
-/* Testimonials Section */
+@media (min-width: 992px) {
+  .features-section .container {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  .features-section .section-title {
+    text-align: left;
+  }
+}
+
 .testimonials-section {
   background: var(--tertiary-color);
-  color: var(--text-color);
-  padding: 4rem 0;
+  padding: var(--space-2xl) 0;
 }
 
-.testimonial-carousel .carousel-indicators li {
-  background-color: var(--primary-color);
-}
-
-.testimonial-card {
-  background: var(--background-color);
-  padding: var(--padding-card);
-  border-radius: var(--std-border-radius);
-  text-align: center;
-  transition: transform 0.3s;
-}
-
-.testimonial-avatar {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  margin: 0 auto 1rem;
-  background: var(--primary-gradient);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  color: var(--text-color);
-}
-
-.testimonial-text {
-  font-size: 1.2rem;
-  margin-bottom: 1rem;
-  color: var(--text-dim-color);
-}
-
-.testimonial-author {
-  font-size: 1rem;
-  color: var(--text-color);
-}
-
-/* Footer */
-footer {
-  background-color: #b0b0b000;
-  color: var(--text-color);
-  /* padding: 1rem; */
-  text-align: center;
-  font-size: 0.9rem;
-  width: 100%;
-  margin-top: auto; /* Pushes the footer to the bottom */
-  position: relative; /* Keeps it at the bottom */
-  padding-bottom: 1rem; /* Optional padding for extra space */
-}
-
-.footer p {
-  margin: 0;
-  margin-bottom: 1rem;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .hero-heading {
-    font-size: 2.5rem;
-  }
-
-  .hero-subheading {
-    font-size: 1.2rem;
-  }
-
-  .navbar-links {
-    text-align: center;
-  }
-
-  .navbar-links .nav-link {
-    margin-right: 0;
-    margin-bottom: 1rem;
-  }
-
-  .nav-btn {
-    display: block;
-    margin: 0 auto 1rem;
-  }
-}
-
-/* / Landing Page */
-
-
-
-/* <<<<<<<<<<<<<<<<<<Keyboard Container>>>>>>>>>>>>>>>>>>>> */
-/* KeyboardSelection.css */
-
-.keyboard-container {
-  max-width: 840px;
-  width: 100%;
+.testimonial {
+  max-width: 40rem;
   margin: 0 auto;
+  text-align: center;
 }
 
-@media (min-width: 1440px) {
-  .keyboard-container {
-      max-width: 60%;
+.testimonial blockquote {
+  font-size: var(--text-l);
+  color: var(--text-dim-color);
+}
+
+.landing-cta {
+  padding: var(--space-xl) var(--space-s);
+  text-align: center;
+}
+
+.layout-demo {
+  margin: var(--space-l) auto 0;
+}
+
+.layout-demo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-s);
+}
+
+.layout-demo-buttons .btn {
+  --bs-btn-padding-x: var(--space-s);
+}
+
+.layout-demo figcaption {
+  margin-top: var(--space-s);
+  color: var(--text-dim-color);
+  text-wrap: balance;
+}
+
+.demo-key {
+  fill: var(--tertiary-color);
+  rx: 10px;
+}
+
+.demo-key.home-row {
+  fill: var(--primary-tint-color);
+}
+
+.demo-letter {
+  fill: var(--text-color);
+  font-family: var(--primary-font);
+  font-size: 26px;
+  text-anchor: middle;
+  transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), fill 0.6s, opacity 0.3s;
+}
+
+/* On another key than with QWERTY */
+.demo-letter.moved {
+  fill: var(--secondary-light-color);
+}
+
+.demo-letter.elsewhere {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-letter {
+    transition: fill 0.3s;
   }
 }
 
-/* <<<<<<<<<<<<<<<<<<Keyboard Container>>>>>>>>>>>>>>>>>>>> */
+/* <<<<<<<<<<< USER PROFILE >>>>>>>>>>>>> */
 
-
-/* Custom modal styling */
-.custom-modal .modal-dialog {
-  max-width: 80%; /* Adjust the percentage to control modal width */
-  margin: auto;
-}
-
-.custom-modal .modal-content {
-  border-radius: 10px;
-}
-
-.modal-backdrop {
-  background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent backdrop */
-}
-
-/* Define the slider track and thumb with consistent shape and size */
-.primary-slider {
-  -webkit-appearance: none;
-  width: 100%;
-  height: 8px; /* Adjust the height of the slider track */
-  background: #ddd; /* Background color for the track */
-  border-radius: 5px;
-  outline: none;
-}
-
-/* WebKit Browsers (e.g., Chrome, Safari) */
-.primary-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 16px; /* Adjust width of thumb */
-  height: 16px; /* Adjust height of thumb */
-  background: var(--primary-color); /* Use primary color */
-  border-radius: 50%; /* Make the thumb circular */
-  cursor: pointer;
-  box-shadow: 0 0 2px rgba(0, 0, 0, 0.2); /* Optional shadow for a 3D effect */
-  margin-top: -4px; /* Align thumb vertically to the center of the track */
-}
-
-.primary-slider::-webkit-slider-runnable-track {
-  width: 100%;
-  height: 8px;
-  background: var(--primary-color); /* Track color */
-  border-radius: 5px;
-}
-
-/* Mozilla Browsers (e.g., Firefox) */
-.primary-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  background: var(--primary-color);
-  border-radius: 50%;
-  cursor: pointer;
-  border: none; /* Remove default border in Firefox */
-  box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
-  margin-top: -4px; /* Align thumb vertically to the center of the track */
-}
-
-.primary-slider::-moz-range-track {
-  width: 100%;
-  height: 8px;
-  background: #ddd; /* Background color for the track */
-  border-radius: 5px;
-}
-
-/* Microsoft Edge and IE */
-.primary-slider::-ms-thumb {
-  width: 16px;
-  height: 16px;
-  background: var(--primary-color);
-  border-radius: 50%;
-  cursor: pointer;
-  margin-top: 0px; /* Adjust as needed for vertical alignment */
-}
-
-.primary-slider::-ms-track {
-  width: 100%;
-  height: 8px;
-  background: #ddd;
-  border-color: transparent;
-  color: transparent;
-}
-
-.primary-slider::-ms-fill-lower {
-  background: var(--primary-color);
-  border-radius: 5px;
-}
-
-.primary-slider::-ms-fill-upper {
-  background: #ddd;
-  border-radius: 5px;
-}
-
-
-/* <<<<<<<<<<< USER PROFILE STYLING >>>>>>>>>>>>> */
-
-/* User Profile Component Styling */
-
-.user-profile-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 80vh;
-  padding: var(--padding-container);
- 
-}
-
-.profile-title {
-  font-size: 2.5rem;
-  color: var(--primary-color);
-  margin-bottom: 20px;
-  font-family: var(--header-font);
-  text-align: center;
-}
-
-.profile-card {
-  max-width: 500px;
-  width: 100%;
-  padding: var(--padding-card);
-  background-color: var(--tertiary-color);
-  color: var(--text-color);
-  border-radius: var(--std-border-radius);
-  box-shadow: var(--button-shadow);
-  text-align: center;
-}
-
-.profile-header {
-  font-size: 1.75rem;
-  color: var(--primary-color);
-  margin-bottom: 15px;
-}
-
-.profile-details {
-  font-size: 1rem;
-  color: var(--text-dim-color);
-  margin: 10px 0;
-}
-
-.error-message {
-  color: var(--error-color);
-  text-align: center;
-}
-
-.loading-message {
-  color: var(--text-dim-color);
-  text-align: center;
-}
-
-/* Delete Profile Button */
-.delete-profile-btn {
-  background-color: var(--error-color);
-  color: var(--text-color);
-  padding: var(--padding-button);
-  border: none;
-  border-radius: var(--button-radius);
-  transition: var(--transition-ease);
-  box-shadow: var(--button-shadow);
-}
-
-.delete-profile-btn:hover {
-  background-color: #c82333; /* Slightly darker shade for hover effect */
-  box-shadow: var(--button-hover-shadow);
-  transform: translateY(var(--button-hover-lift));
-}
-
-
-/* <<<<<<<<<<< USER PROFILE STYLING >>>>>>>>>>>>> */
-
-/* Stripe Payment Modal */
-.profile-card {
-  background-color: var(--tertiary-color);
-  color: var(--text-color);
-  border-radius: var(--std-border-radius);
-  padding: var(--padding-card);
-  text-align: center;
-}
-
+/* The Stripe page, which is switched off */
 .product .description h3 {
   color: var(--primary-color);
 }
@@ -1228,4 +1411,3 @@ footer {
 .product .description p {
   color: var(--text-dim-color);
 }
-

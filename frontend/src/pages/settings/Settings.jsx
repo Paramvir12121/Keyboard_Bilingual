@@ -1,115 +1,87 @@
-import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Form, Button, Card, Alert } from 'react-bootstrap';
-import Cookies from 'js-cookie';
+import React, { useState } from 'react';
+import { Form, Card } from 'react-bootstrap';
+import Loading from '../../components/common/Loading';
+import LoadError from '../../components/common/LoadError';
+import ErrorMessage from '../../components/common/ErrorMessage';
+import SubmitButton from '../../components/common/SubmitButton';
+import { errorText } from '../../hooks/errorText';
+import useFormErrors from '../../hooks/useFormErrors';
+import useLoad from '../../hooks/useLoad';
+import { SettingRow, SwitchRow } from './SettingRow';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import { useNavigate } from 'react-router-dom';
 import ROUTES from '../../Routes';
+import { LAYOUTS } from '../../components/keyboard/keyboardLayouts';
 
+// The server has the same limits
+const GOALS = [
+    { name: 'typing_speed_goal', id: 'speed-goal', label: 'Typing Speed Goal (WPM)', min: 1, max: 400 },
+    { name: 'accuracy_goal', id: 'accuracy-goal', label: 'Accuracy Goal (%)', min: 0, max: 100 },
+];
 
 const Settings = () => {
-    const { fetchSettings, updateSettings } = useFetchSettings();
+    const { fetchSettings, updateSettings } = useFetchSettings(false);
+    const { data: saved, error, reload } = useLoad(fetchSettings);
+    const [changes, setChanges] = useState({});
+    const [formErrors, showErrors] = useFormErrors();
+    const [saveError, setSaveError] = useState('');
+    const [saving, setSaving] = useState(false);
     const navigate = useNavigate();
-    const defaultSettings = {
-        keyboard_layout: 'COLEMAK',
-        
-        font_size: 'medium',
-        key_press_sound: true,
-        show_keyboard: true,
-        completion_sound: true,
-        error_sound: true,
-        background_music_enabled: true,
-        background_music_volume: 0.5,
-        background_music_track: '',
-        show_success_rate: true,
-        show_average_time: true,
-        enable_error_heatmap: true,
-        typing_speed_goal: 50,
-        accuracy_goal: 90,
-        custom_lessons: [],
-        email_notifications: true,
-        app_notifications: true,
-        reminders_enabled: true,
-        reminders_time: '18:00'
-    };
 
-    const [saveStatus, setSaveStatus] = useState(null);
-    const [settings, setSettings] = useState(null);
+    if (error) return <LoadError title="We couldn't load your settings" error={error} onRetry={reload} />;
+    if (!saved) return <Loading />;
 
-    useEffect(() => {
-        const storedSettings = Cookies.get('settings');
-        if (storedSettings) {
-            setSettings(JSON.parse(storedSettings));
-        } else {
-            fetchSettings().then(fetchedSettings => {
-                setSettings(fetchedSettings);
-                Cookies.set('settings', JSON.stringify(fetchedSettings), { expires: 365 });
-            });
-        }
-    }, []);
+    const settings = { ...saved, ...changes };
+    const handleChange = (key, value) => setChanges((previous) => ({ ...previous, [key]: value }));
 
-    const handleChange = (key, value) => {
-        setSettings(prevSettings => {
-            const updatedSettings = {
-                ...prevSettings,
-                [key]: value
-            };
-            Cookies.set('settings', JSON.stringify(updatedSettings), { expires: 365 });
-            return updatedSettings;
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        setSaveError('');
+        const errors = {};
+        GOALS.forEach(({ name, min, max }) => {
+            const goal = Number(settings[name]);
+            if (settings[name] === '' || !Number.isInteger(goal) || goal < min || goal > max) {
+                errors[name] = `Enter a whole number from ${min} to ${max}.`;
+            }
         });
+        if (showErrors(event.currentTarget, errors)) return;
+
+        setSaving(true);
+        try {
+            await updateSettings(settings);
+            navigate(ROUTES.DASHBOARD);
+        } catch (error) {
+            setSaveError(`Your settings weren't saved. ${errorText(error)}`);
+            setSaving(false);
+        }
     };
-
-    const handleSubmit = () => {
-        updateSettings(settings)
-        //write code to navigate to ROUTES.dashboard
-        navigate(ROUTES.DASHBOARD)
-    }
-
-    if (!settings) return <div>Loading...</div>;
 
     return (
-        <Container className='my-4'>
-            <h1 className="my-4">Settings</h1>
-            {saveStatus && (
-                <Alert variant={saveStatus.type} onClose={() => setSaveStatus(null)} dismissible>
-                    {saveStatus.message}
-                </Alert>
-            )}
-            <Form>
+        <div className="narrow-page">
+            <h1>Settings</h1>
+            <Form noValidate onSubmit={handleSubmit}>
                 {/* General Settings */}
                 <Card className="mb-4">
-                    <Card.Header>General Settings</Card.Header>
+                    <Card.Header as="h2" className="h6">Layouts</Card.Header>
                     <Card.Body>
-                    <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Learning Layout</Form.Label>
-                            <Col sm={9}>
-                                <Form.Control
-                                    as="select"
-                                    value={settings.user_learning_layout}
-                                    onChange={e => handleChange('user_learning_layout', e.target.value)}>
-                                    <option value="colemak">Colemak</option>
-                                    <option value="colemakdh">Colemak DH</option>
-                                    <option value="qwerty">QWERTY</option>
-                                    <option value="dvorak">Dvorak</option>
-                                    <option value="workman">Workman</option>
-                                </Form.Control>
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Keyboard Layout</Form.Label>
-                            <Col sm={9}>
-                                <Form.Control
-                                    as="select"
-                                    value={settings.keyboard_layout}
-                                    onChange={e => handleChange('keyboard_layout', e.target.value)}>
-                                    <option value="colemak">Colemak</option>
-                                    <option value="colemakdh">Colemak DH</option>
-                                    <option value="qwerty">QWERTY</option>
-                                    <option value="dvorak">Dvorak</option>
-                                    <option value="workman">Workman</option>
-                                </Form.Control>
-                            </Col>
-                        </Form.Group>
-                        
+                        <SettingRow id="learning-layout" label="Learning Layout" help="The lessons are made for this layout.">
+                            <Form.Select
+                                value={settings.user_learning_layout}
+                                aria-describedby="learning-layout-message"
+                                onChange={(event) => handleChange('user_learning_layout', event.target.value)}
+                            >
+                                {LAYOUTS.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+                            </Form.Select>
+                        </SettingRow>
+                        <SettingRow id="keyboard-layout" label="Keyboard Layout" help="What your keyboard types now. Lessons work without changing it.">
+                            <Form.Select
+                                value={settings.keyboard_layout}
+                                aria-describedby="keyboard-layout-message"
+                                onChange={(event) => handleChange('keyboard_layout', event.target.value)}
+                            >
+                                {LAYOUTS.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+                            </Form.Select>
+                        </SettingRow>
                         {/* <Form.Group as={Row} className="mb-3">
                             <Form.Label column sm={3}>Font Size</Form.Label>
                             <Col sm={9}>
@@ -124,16 +96,12 @@ const Settings = () => {
                                 </Form.Control>
                             </Col>
                         </Form.Group> */}
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Show Keyboard</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.show_keyboard}
-                                    onChange={e => handleChange('show_keyboard', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
+                        <SwitchRow
+                            id="show-keyboard"
+                            label="Show Keyboard"
+                            checked={settings.show_keyboard}
+                            onChange={(value) => handleChange('show_keyboard', value)}
+                        />
                     </Card.Body>
                 </Card>
 
@@ -209,127 +177,57 @@ const Settings = () => {
 
                 {/* Feedback Settings */}
                 <Card className="mb-4">
-                    <Card.Header>Feedback Settings</Card.Header>
+                    <Card.Header as="h2" className="h6">Results</Card.Header>
                     <Card.Body>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Show Success Rate</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.show_success_rate}
-                                    onChange={e => handleChange('show_success_rate', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Show Average Time</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.show_average_time}
-                                    onChange={e => handleChange('show_average_time', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Enable Error Heatmap</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.enable_error_heatmap}
-                                    onChange={e => handleChange('enable_error_heatmap', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
+                        <SwitchRow
+                            id="show-success-rate"
+                            label="Show Average Accuracy"
+                            checked={settings.show_success_rate}
+                            onChange={(value) => handleChange('show_success_rate', value)}
+                        />
+                        <SwitchRow
+                            id="show-average-time"
+                            label="Show Average Time"
+                            checked={settings.show_average_time}
+                            onChange={(value) => handleChange('show_average_time', value)}
+                        />
+                        <SwitchRow
+                            id="error-heatmap"
+                            label="Mark Missed Keys on a Keyboard"
+                            checked={settings.enable_error_heatmap}
+                            onChange={(value) => handleChange('enable_error_heatmap', value)}
+                        />
                     </Card.Body>
                 </Card>
 
                 {/* Advanced Learning Options */}
                 <Card className="mb-4">
-                    <Card.Header>Advanced Learning Options</Card.Header>
+                    <Card.Header as="h2" className="h6">Goals</Card.Header>
                     <Card.Body>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Typing Speed Goal (WPM)</Form.Label>
-                            <Col sm={9}>
+                        {GOALS.map(({ name, id, label, min, max }) => (
+                            <SettingRow key={name} id={id} label={label} error={formErrors[name]}>
                                 <Form.Control
                                     type="number"
-                                    value={settings.typing_speed_goal}
-                                    onChange={e => handleChange('typing_speed_goal', e.target.value)}
+                                    name={name}
+                                    min={min}
+                                    max={max}
+                                    value={settings[name]}
+                                    onChange={(event) => handleChange(name, event.target.value)}
+                                    isInvalid={!!formErrors[name]}
+                                    aria-invalid={!!formErrors[name]}
+                                    aria-describedby={formErrors[name] ? `${id}-message` : undefined}
                                 />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Accuracy Goal (%)</Form.Label>
-                            <Col sm={9}>
-                                <Form.Control
-                                    type="number"
-                                    value={settings.accuracy_goal}
-                                    onChange={e => handleChange('accuracy_goal', e.target.value)}
-                                />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Custom Lessons</Form.Label>
-                            <Col sm={9}>
-                                <Form.Control
-                                    as="textarea"
-                                    value={settings.custom_lessons.join('\n')}
-                                    onChange={e => handleChange('custom_lessons', e.target.value.split('\n'))}
-                                />
-                            </Col>
-                        </Form.Group>
+                            </SettingRow>
+                        ))}
                     </Card.Body>
                 </Card>
 
-                {/* Notifications */}
-                <Card className="mb-4">
-                    <Card.Header>Notifications</Card.Header>
-                    <Card.Body>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Email Notifications</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.email_notifications}
-                                    onChange={e => handleChange('email_notifications', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>App Notifications</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.app_notifications}
-                                    onChange={e => handleChange('app_notifications', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3">
-                            <Form.Label column sm={3}>Reminders Enabled</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.reminders_enabled}
-                                    onChange={e => handleChange('reminders_enabled', e.target.checked)}
-                                />
-                                <Form.Label>Reminders Time</Form.Label>
-                                <Form.Control
-                                    type="time"
-                                    value={settings.reminders_time}
-                                    onChange={e => handleChange('reminders_time', e.target.value)}
-                                />
-                            </Col>
-                            {/* below button is too large, limit its size */}
-                           
-                        </Form.Group>
-                    </Card.Body>
-                    <Button variant="primary"  onClick={handleSubmit} className=" m-3 btn-sm">
-                                Save Settings
-                            </Button>
-                </Card>
+                {/* Custom lessons, notifications and reminders are stored by the backend, but
+                    nothing uses them yet, so there are no controls for them here. */}
+                <ErrorMessage message={saveError} />
+                <SubmitButton loading={saving} loadingText="Saving..." className="mb-4">Save Settings</SubmitButton>
             </Form>
-        </Container>
+        </div>
     );
 };
 

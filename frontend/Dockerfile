@@ -1,14 +1,14 @@
 # Dockerfile
 
 # Stage 1: Build the React app
-FROM node:latest AS build
+FROM node:24-alpine AS build
 
 # Set working directory
 WORKDIR /app
 
 # Install dependencies
 COPY package.json package-lock.json ./
-RUN npm install
+RUN npm ci
 
 # Copy the rest of the app's code
 COPY . .

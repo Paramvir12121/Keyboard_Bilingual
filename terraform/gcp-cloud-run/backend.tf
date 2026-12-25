@@ -39,11 +39,11 @@ resource "google_cloud_run_service" "backend_service" {
           value = var.api_domain_name
         }
 
+        # The app's settings (same lines as backend/.env.example), mounted from Secret Manager below
         env {
-          name  = "ALLOWED_ORIGIN_LOCAL"
-          value = "http://localhost:5173"
+          name  = "ENV_FILE"
+          value = "/secrets/my-secret/secret_key"
         }
-
 
         # Add environment variable to force HTTPS
         env {
@@ -133,8 +133,9 @@ resource "null_resource" "update_backend_cors" {
     frontend_url = google_cloud_run_service.frontend_service.status[0].url
   }
 
+  # --update-env-vars keeps the other variables; --set-env-vars would delete them all
   provisioner "local-exec" {
-    command = "gcloud run services update backend-service --project=apis-419919 --region=us-east1 --set-env-vars=ALLOWED_ORIGIN_PROD=https://keyboardbilingual.com,SESSION_COOKIE_DOMAIN=.a.run.app"
+    command = "gcloud run services update backend-service --project=apis-419919 --region=us-east1 --update-env-vars=ALLOWED_ORIGIN_PROD=https://keyboardbilingual.com"
   }
 }
 

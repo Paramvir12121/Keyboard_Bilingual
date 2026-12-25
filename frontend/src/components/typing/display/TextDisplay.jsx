@@ -1,7 +1,9 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { Card } from 'react-bootstrap';
+import TypingInput from './TypingInput';
+import { keepInView } from './keepInView';
 
-const TextDisplay = ({ displayText, cursorIndex, isWrongKey }) => {
+const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType, seconds }) => {
   const textRef = useRef(null);
   const [cursorPosition, setCursorPosition] = useState({ left: 0, top: 0 });
   const [cursorWidth, setCursorWidth] = useState(0);
@@ -23,80 +25,68 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey }) => {
     }
   }, [cursorIndex, displayText]);
 
-  const cursorStyle = {
-    position: 'absolute',
-    left: cursorPosition.left,
-    top: cursorPosition.top,
-    width: cursorWidth,
-    height: '2px', // Thickness of the underscore
-    transition: 'left 0.1s ease, top 0.1s ease',
-    backgroundColor: isWrongKey ? 'rgba(198, 46, 46, 1)' : 'rgba(119, 205, 255, 1)',
-    pointerEvents: 'none',
-  };
+  // On every new line, and when a phone opens its keyboard. Not before the first letter:
+  // the title and the description come first.
+  const started = cursorIndex > 0;
+  const { top: line } = cursorPosition;
+  useEffect(() => {
+    const showCursor = () => {
+      const isTyping = started || textRef.current?.parentElement.contains(document.activeElement);
+      const letter = textRef.current?.querySelector('.current-character');
+      if (isTyping && letter) keepInView(letter);
+    };
+    showCursor();
+    window.visualViewport?.addEventListener('resize', showCursor);
+    return () => window.visualViewport?.removeEventListener('resize', showCursor);
+  }, [started, line]);
 
   let charIndex = 0; // Keeps track of the global character index
 
-  // Split the text into words and spaces
-  const textArray = displayText.split(/(\s+)/);
-
-  const renderedText = textArray.map((textItem, idx) => {
-    if (/\s+/.test(textItem)) {
-      // It's spaces
-      return (
-        <span key={`space-${idx}`} className="space">
-          {textItem.split('').map((char) => {
-            const index = charIndex++;
-            return (
-              <span
-                key={`char-${index}`}
-                className={`character ${
-                  index === cursorIndex
-                    ? isWrongKey
-                      ? 'current-character wrong'
-                      : 'current-character'
-                    : ''
-                }`}
-              >
-                {char === ' ' ? '\u00A0' : char}
-              </span>
-            );
-          })}
-        </span>
-      );
-    } else {
-      // It's a word
-      return (
-        <span key={`word-${idx}`} className="word">
-          {textItem.split('').map((char) => {
-            const index = charIndex++;
-            return (
-              <span
-                key={`char-${index}`}
-                className={`character ${
-                  index === cursorIndex
-                    ? isWrongKey
-                      ? 'current-character wrong'
-                      : 'current-character'
-                    : ''
-                }`}
-              >
-                {char}
-              </span>
-            );
-          })}
-        </span>
-      );
-    }
-  });
+  // Each word keeps the space after it, so that a new line never starts with a space
+  const renderedText = (displayText.match(/\S+\s*/g) || []).map((word, idx) => (
+    <span key={`word-${idx}`} className="word">
+      {word.split('').map((char) => {
+        const index = charIndex++;
+        return (
+          <span
+            key={`char-${index}`}
+            className={`character ${
+              index === cursorIndex
+                ? isWrongKey
+                  ? 'current-character wrong'
+                  : 'current-character'
+                : index < cursorIndex ? 'typed' : ''
+            }`}
+          >
+            {char === ' ' ? '\u00A0' : char}
+          </span>
+        );
+      })}
+    </span>
+  ));
 
   return (
     <Card className="text-display-card">
       <Card.Body>
-        <div style={{ position: 'relative', fontFamily: 'monospace' }}>
-          <div ref={textRef} style={{ display: 'flex', flexWrap: 'wrap' }}>
+        <div style={{ position: 'relative' }}>
+          {/* Screen readers get whole words instead of one piece per letter */}
+          <p className="visually-hidden">{displayText}</p>
+          <div ref={textRef} style={{ display: 'flex', flexWrap: 'wrap' }} aria-hidden="true">
             {renderedText}
           </div>
-          <div className="cursor" style={cursorStyle}></div>
+          <div
+            className={`cursor ${isWrongKey ? 'wrong' : ''}`}
+            style={{ transform: `translate(${cursorPosition.left}px, ${cursorPosition.top}px)`, width: cursorWidth }}
+          ></div>
+          <TypingInput onType={onType} />
+        </div>
+        {/* The time takes the place of the hint, which stays, unseen, so that nothing moves */}
+        <div className="typing-hint">
+          <p style={{ visibility: started ? 'hidden' : 'visible' }}>
+            <span className="touch-only">Tap the text to open your keyboard. </span>
+            The clock starts with your first letter.
+          </p>
+          {started && <p>Time: {seconds} sec</p>}
         </div>
       </Card.Body>
     </Card>

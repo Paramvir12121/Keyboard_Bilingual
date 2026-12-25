@@ -2,14 +2,39 @@ import React, { useState } from 'react';
 import baseApi from "../hooks/baseApi";
 import { useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
-import Card from 'react-bootstrap/Card';
 import Form from 'react-bootstrap/Form';
-import Button from 'react-bootstrap/Button';
+import useFormErrors from '../hooks/useFormErrors';
+import { errorText } from '../hooks/errorText';
+import FormField from '../components/common/FormField';
+import SubmitButton from '../components/common/SubmitButton';
 import { Link } from 'react-router-dom';
 import ROUTES from '../Routes';
+import AuthCard from './AuthCard';
+import { PASSWORD_ERROR, PASSWORD_RULES, isValidPassword } from './passwordRules';
 import ErrorMessage from '../components/common/ErrorMessage';
-import SuccessMessage from '../components/common/SuccessMessage';
-import Spinner from 'react-bootstrap/Spinner';
+
+const FIELDS = [
+    { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', maxLength: 120 },
+    { name: 'username', label: 'Username', type: 'text', autoComplete: 'username', autoCapitalize: 'none', maxLength: 80 },
+    { name: 'password', label: 'Password', type: 'password', autoComplete: 'new-password', help: PASSWORD_RULES },
+];
+
+/** The messages for the wrong fields, in the order of the form. */
+const validate = ({ email, username, password }) => {
+    const errors = {};
+    if (!/\S+@\S+\.\S+/.test(email)) {
+        errors.email = 'Please enter a valid email address.';
+    }
+    if (username.length < 3) {
+        errors.username = 'Username must be at least 3 characters long.';
+    } else if (/\s/.test(username)) {
+        errors.username = "Username can't contain spaces.";
+    }
+    if (!isValidPassword(password)) {
+        errors.password = PASSWORD_ERROR;
+    }
+    return errors;
+};
 
 const Signup = () => {
     const [formData, setFormData] = useState({
@@ -18,37 +43,11 @@ const Signup = () => {
         password: ''
     });
 
-    const [formErrors, setFormErrors] = useState({});
+    const [formErrors, showErrors] = useFormErrors();
     const [errorMessage, setErrorMessage] = useState('');
-    const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
-
-    const validateEmail = (email) => {
-        const re = /\S+@\S+\.\S+/;
-        return re.test(email);
-    };
-
-    const validatePassword = (password) => {
-        const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-        return re.test(password);
-    };
-
-    const validateForm = () => {
-        const errors = {};
-        if (!validateEmail(formData.email)) {
-            errors.email = 'Please enter a valid email address.';
-        }
-        if (formData.username.length < 3) {
-            errors.username = 'Username must be at least 3 characters long.';
-        }
-        if (!validatePassword(formData.password)) {
-            errors.password = 'Password must be at least 8 characters, including one uppercase letter, one lowercase letter, and one number.';
-        }
-        setFormErrors(errors);
-        return Object.keys(errors).length === 0;
-    };
 
     const handleChange = (e) => {
         setFormData({
@@ -60,124 +59,52 @@ const Signup = () => {
     const handleSignup = async (e) => {
         e.preventDefault();
         setErrorMessage('');
-        setMessage('');
-        setFormErrors({});
 
-        if (!validateForm()) {
-            return;
-        }
+        const form = e.target;
+        // Phone keyboards add a space after a suggested word
+        const signup = { ...formData, email: formData.email.trim(), username: formData.username.trim() };
+        if (showErrors(form, validate(signup))) return;
 
         setLoading(true);
 
         try {
             const api = baseApi();
-            const response = await api.post('/auth/signup', formData, { withCredentials: true });
+            const response = await api.post('/auth/signup', signup, { withCredentials: true });
             if (response.data) {
-                Cookies.set('signup_email', formData.email, { expires: 1 });
-                Cookies.set('signup_username', formData.username, { expires: 1 });
-                setMessage('Signup successful, please confirm your email!');
-                setTimeout(() => {
-                    navigate(ROUTES.CONFIRM_EMAIL);
-                }, 2000);
+                Cookies.set('signup_username', signup.username, { expires: 1 });
+                navigate(ROUTES.CONFIRM_EMAIL, { state: { notice: response.data.message } });
             }
         } catch (error) {
-            console.error('Error during signup:', error);
-            
-            // Determine error message based on HTTP status code
-            let errorResponseMessage = 'An error occurred during signup.';
-            switch (error.response?.status) {
-                case 400:
-                    errorResponseMessage = error.response?.data?.message || 'Invalid signup data provided.';
-                    break;
-                case 409:
-                    errorResponseMessage = 'User already exists. Please confirm your email or use a different account.';
-                    break;
-                case 429:
-                    errorResponseMessage = 'Too many requests. Please try again later.';
-                    break;
-                case 500:
-                    errorResponseMessage = 'Internal server error. Please try again later.';
-                    break;
-                default:
-                    errorResponseMessage = error.response?.data?.message || errorResponseMessage;
-                    break;
-            }
-            setErrorMessage(errorResponseMessage);
-        } finally {
             setLoading(false);
+            const field = error.response?.data?.field; // which one is taken
+            if (field) showErrors(form, { [field]: errorText(error) });
+            else setErrorMessage(errorText(error));
         }
     };
 
     return (
-        <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "60vh" }}>
-            <Card className="shadow p-4" style={{ maxWidth: '400px', width: '100%' }}>
-                <Card.Body>
-                    <h2 className="text-center mb-4">Signup</h2>
-                    <Form noValidate onSubmit={handleSignup}>
-                        <Form.Group controlId="email" className="mb-3">
-                            <Form.Label>Email</Form.Label>
-                            <Form.Control
-                                type="email"
-                                name="email"
-                                placeholder="Enter your email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                isInvalid={!!formErrors.email}
-                            />
-                            <Form.Control.Feedback type="invalid">
-                                {formErrors.email}
-                            </Form.Control.Feedback>
-                        </Form.Group>
+        <AuthCard title="Sign Up">
+            <Form noValidate onSubmit={handleSignup}>
+                {FIELDS.map(({ name, ...field }) => (
+                    <FormField
+                        key={name}
+                        id={name}
+                        name={name}
+                        value={formData[name]}
+                        onChange={handleChange}
+                        error={formErrors[name]}
+                        {...field}
+                    />
+                ))}
 
-                        <Form.Group controlId="username" className="mb-3">
-                            <Form.Label>Username</Form.Label>
-                            <Form.Control
-                                type="text"
-                                name="username"
-                                placeholder="Enter your username"
-                                value={formData.username}
-                                onChange={handleChange}
-                                isInvalid={!!formErrors.username}
-                            />
-                            <Form.Control.Feedback type="invalid">
-                                {formErrors.username}
-                            </Form.Control.Feedback>
-                        </Form.Group>
+                <ErrorMessage message={errorMessage} />
+                <SubmitButton loading={loading} loadingText="Signing up...">Sign Up</SubmitButton>
 
-                        <Form.Group controlId="password" className="mb-3">
-                            <Form.Label>Password</Form.Label>
-                            <Form.Control
-                                type="password"
-                                name="password"
-                                placeholder="Enter your password"
-                                value={formData.password}
-                                onChange={handleChange}
-                                isInvalid={!!formErrors.password}
-                            />
-                            <Form.Control.Feedback type="invalid">
-                                {formErrors.password}
-                            </Form.Control.Feedback>
-                        </Form.Group>
-
-                        {errorMessage && <ErrorMessage message={errorMessage} />}
-                        {message && <SuccessMessage message={message} />}
-                        <br />
-                        <Button type="submit" variant="primary" className="w-100 mb-3" disabled={loading}>
-                            {loading ? (
-                                <>
-                                    <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
-                                    {' '}Loading...
-                                </>
-                            ) : 'Signup'}
-                        </Button>
-
-                        <p className="text-center">
-                            Already have an account? <Link to={ROUTES.LOGIN}>Login Here!</Link>
-                        </p>
-                    </Form>
-                </Card.Body>
-            </Card>
-        </div>
+                <p className="text-center">
+                    Already have an account? <Link to={ROUTES.LOGIN}>Log In</Link>
+                </p>
+            </Form>
+        </AuthCard>
     );
 };
 

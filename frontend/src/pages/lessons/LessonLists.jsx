@@ -1,108 +1,72 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import LessonList from './LessonList';
-import baseApi from '../../hooks/baseApi';
-import { Container, Row, Col, Button } from 'react-bootstrap';
-import Cookies from 'js-cookie';
+import Button from 'react-bootstrap/Button';
+import { Link } from 'react-router-dom';
+import ROUTES from '../../Routes';
 
-const LessonLists = ({ userTypingData }) => {
-    const api = baseApi();
-    const [groupedLessons, setGroupedLessons] = useState({});
-    const [keyboardLayout, setKeyboardLayout] = useState('qwerty');
-    const [selectedTopic, setSelectedTopic] = useState('');
-    const [completedLessons, setCompletedLessons] = useState([]);
+const TOPIC_HELP = {
+    'Home Row': 'The middle row, where your fingers rest. Start here.',
+    'Top Row': 'The row above the home row.',
+    'Bottom Row': 'The row below the home row.',
+    'Speed Test': 'Common English words, to see how fast you are on the layout you are learning.',
+};
 
-    useEffect(() => {
-        const fetchLessons = async () => {
-            try {
-                const response = await api.get('/lessons/all', { withCredentials: true });
-                const lessons = response.data.lessons;
-                const completedLessons = response.data.completed_lessons;
-                const completePercetnage = response.data.completion_percentage;
-                console.log("completePercetnage", completePercetnage);
-                Cookies.set('completePercentage', completePercetnage);
-                setCompletedLessons(response.data.completed_lessons);
+// `lessonData` comes from getLessons, `userTypingData` from getUserLesonData
+const LessonLists = ({ lessonData, userTypingData }) => {
+    const [chosenTopic, setChosenTopic] = useState('');
 
-                const grouped = lessons.reduce((acc, lesson) => {
-                    const topic = lesson.topic || 'Uncategorized';
-                    if (!acc[topic]) {
-                        acc[topic] = [];
-                    }
-                    acc[topic].push(lesson);
-                    return acc;
-                }, {});
+    const completedLessons = lessonData.completed_lessons;
+    const groupedLessons = {};
+    lessonData.lessons.forEach((lesson) => {
+        const topic = lesson.topic || 'Uncategorized';
+        groupedLessons[topic] = [...(groupedLessons[topic] || []), lesson];
+    });
+    const selectedTopic = chosenTopic || Object.keys(groupedLessons)[0];
 
-                setGroupedLessons(grouped);
-                if (Object.keys(grouped).length > 0) {
-                    setSelectedTopic(Object.keys(grouped)[0]);
-                }
-            } catch (error) {
-                console.error('Error fetching lessons:', error);
-            }
-        };
-
-        const fetchSettings = async () => {
-            const settings = Cookies.get('settings');
-            if (settings) {
-                try {
-                    const parseSettings = JSON.parse(settings);
-                    setKeyboardLayout(parseSettings.keyboard_layout || 'qwerty');
-                } catch (error) {
-                    console.error('Error parsing settings from cookies:', error);
-                }
-            }
-        };
-
-        fetchSettings();
-        fetchLessons();
-    }, []);
-    console.log("user lessons on list", userTypingData);
+    if (!selectedTopic) {
+        return (
+            <p className="m-4">
+                There are no lessons for this layout yet. You can choose another one in <Link to={ROUTES.SETTINGS}>Settings</Link>.
+            </p>
+        );
+    }
 
     return (
-        <Container fluid>
-            <Row className="align-items-start">
-                {/* Vertical Navbar for topics */}
-                <Col xs={12} md={3} xl={2}>
-                    <div className="nav-column">
-                        {Object.keys(groupedLessons).map(topic => (
-                            <Button
-                                active={topic === selectedTopic}
-                                onClick={() => setSelectedTopic(topic)}
-                                className='topic-button'
-                                key={topic}
-                            >
-                                {topic}
-                            </Button>
-                        ))}
-                    </div>
-                </Col>
+        <>
+            <div className="topics" role="group" aria-label="Topics">
+                {Object.keys(groupedLessons).map((topic) => (
+                    <Button
+                        active={topic === selectedTopic}
+                        aria-pressed={topic === selectedTopic}
+                        onClick={() => setChosenTopic(topic)}
+                        className="toggle-button topic-button"
+                        key={topic}
+                    >
+                        {topic}
+                    </Button>
+                ))}
+            </div>
 
-                {/* Lessons list on the right */}
-                <Col xs={12} md={9} xl={10} className='lesson-list-column'>
-                    {selectedTopic && groupedLessons[selectedTopic] && (
-                        <>
-                            <h2>{selectedTopic}</h2>
-                            <Row>
-                                {/* Separate completed and not completed lessons */}
-                                {groupedLessons[selectedTopic]
-                                    .filter(lesson => lesson.keyboard_type === keyboardLayout || lesson.keyboard_type === 'all')
-                                    .sort((a, b) => completedLessons.includes(a.id) - completedLessons.includes(b.id))
-                                    .map((lesson) => (
-                                        <Col key={lesson.id} xs={12}>
-                                            <LessonList
-                                                id={lesson.id}
-                                                title={lesson.title}
-                                                description={lesson.description}
-                                                completed={completedLessons.includes(lesson.id)}
-                                                userTypingData={userTypingData}
-                                            />
-                                        </Col>
-                                    ))}
-                            </Row>
-                        </>
-                    )}
-                </Col>
-            </Row>
-        </Container>
+            <section className="appear" key={selectedTopic} aria-labelledby="topic-title">
+                <h2 id="topic-title">{selectedTopic}</h2>
+                {TOPIC_HELP[selectedTopic] && <p>{TOPIC_HELP[selectedTopic]}</p>}
+                <div className="lesson-grid">
+                    {/* Completed lessons go to the end */}
+                    {[...groupedLessons[selectedTopic]]
+                        .sort((a, b) => completedLessons.includes(a.id) - completedLessons.includes(b.id))
+                        .map((lesson) => (
+                            <LessonList
+                                key={lesson.id}
+                                id={lesson.id}
+                                title={lesson.title}
+                                description={lesson.description}
+                                completed={completedLessons.includes(lesson.id)}
+                                userTypingData={userTypingData}
+                            />
+                        ))}
+                </div>
+            </section>
+        </>
     );
 };
 

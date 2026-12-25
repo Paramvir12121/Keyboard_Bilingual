@@ -27,7 +27,7 @@ The application offers structured lessons, real-time feedback, and progress trac
 - AWS Cognito for secure user authentication
 - PostgreSQL database (hosted on Supabase)
 - Session management via Flask-Session
-- Stripe integration for payment processing
+- Stripe integration for payments, switched off because everything is free (`PREMIUM_FOR_SALE`)
 
 ### Database Schema
 The application uses a relational database with the following key models:
@@ -46,7 +46,6 @@ The application uses a relational database with the following key models:
 - **User Accounts** - Save your progress and continue your learning journey across devices
 - **Multiple Layout Options** - Choose from several alternative keyboard layouts to learn
 - **Customizable Settings** - Adjust the learning experience to match your preferences
-- **Audio Feedback** - Optional sound effects for keystrokes, errors, and lesson completion
 - **Error Analysis** - Identify problematic keys and receive targeted practice
 
 ## ⌨️ Supported Keyboard Layouts
@@ -62,10 +61,20 @@ The application uses a relational database with the following key models:
 - Designed for efficient and comfortable typing experience
 - Places 74% of keystrokes on the home row
 
+### Colemak DH
+- Colemak with D and H moved, so the index fingers reach sideways less
+- Uses the standard arrangement for ANSI keyboards, with Z in the middle of the bottom row
+
+### Workman
+- Designed to minimize finger travel distance
+
+### QWERTY
+- The same lessons, for learning to touch type on the layout you already have
+
 ## 🚀 Deployment
 
 ### Infrastructure as Code with Terraform
-This project uses Terraform to provision and manage cloud infrastructure on Google Cloud Platform (GCP). The infrastructure code is found in the `/terraform/gcp-cloud-run` directory.
+This project uses Terraform to provision and manage cloud infrastructure on Google Cloud Platform (GCP). The infrastructure code is found in the `/terraform/gcp-cloud-run` directory. Copy `vars.tf.example` to `vars.tf` there and fill it in first.
 
 Key components:
 - **Cloud Run services** for containerized frontend and backend
@@ -87,11 +96,14 @@ The deployment uses a two-step process to handle the circular dependency between
 2. Deploy frontend service that references backend URL
 3. Update backend with a new revision that includes CORS settings with the frontend URL
 
+### Vercel
+keyboardbilingual.com is served by Vercel from the `frontend` folder. `frontend/vercel.json` passes `/api/*` on to the Cloud Run backend, so the login cookie belongs to the site's own domain; browsers such as Safari block it otherwise. If the backend's address changes, update it there.
+
 ## 🛠️ Local Development
 
 ### Prerequisites
-- Node.js (v18+)
-- Python 3.10+
+- Node.js 24
+- Python 3.12+
 - Docker and Docker Compose (optional)
 
 ### Backend Setup
@@ -110,9 +122,18 @@ pip install -r requirements.txt
 cp .env.example .env
 # Edit .env with your configuration
 
+# Create the tables and lessons
+python setup_database.py
+
 # Run development server
 python run.py
 ```
+
+`setup_database.py` uses the database in your `.env`. It is safe to run again: run it after every change to `lesson_data.py`. It updates lessons in place and merges duplicates, so saved results are kept. It replaces the older `mock*.py` scripts, whose lessons used keys that had not been taught yet.
+
+Run the backend tests with `pip install -r requirements-dev.txt` and `pytest`. They need no AWS, Stripe or Supabase access.
+
+After the tables exist, run `backend/supabase_rls.sql` once in the Supabase SQL Editor. It stops the tables from being readable through Supabase's public API.
 
 ### Frontend Setup
 ```bash
@@ -137,9 +158,6 @@ docker-compose up backend
 # Run only frontend
 docker-compose up frontend
 ```
-
-## Known Issues
-- CORS configuration error, backend and frontend not able to communicate in production.
 
 ## 🤝 Contributing
 

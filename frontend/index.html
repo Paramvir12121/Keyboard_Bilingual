@@ -1,48 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <!-- <link rel="icon" type="image/svg+xml" href="/vite.svg" /> -->
     <title>Keyboard Bilingual - Master Any Keyboard Layout</title>
-    <!-- add logo image  from public folder-->
-    <link rel="icon" type="image/png" href="/logo1.png" />
-    
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-    name="description"
-    content="Learn new keyboard layouts effortlessly while keeping your current typing skills intact."
-  />
+    <link rel="icon" type="image/png" href="/favicon.png" />
 
-    <!-- Added Fonts -->
-    <style>
-      @import url('https://fonts.googleapis.com/css2?family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
-      </style>
-      <!-- Added Fonts -->
-  <title>Learn Colemak</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Free lessons for Colemak, Colemak DH, Dvorak, Workman and QWERTY. Learn a new keyboard layout a few keys at a time and keep the one you know."
+    />
   </head>
   <body>
     <noscript>
       <h1>Keyboard Bilingual</h1>
       <p>
-        Learn new keyboard layouts effortlessly while keeping your current typing
-        skills intact.
+        Free lessons for Colemak, Colemak DH, Dvorak, Workman and QWERTY. Learn a new keyboard layout a few keys at a time and keep the one you know.
       </p>
     </noscript>
     <div id="root"></div>
-    <script>
-      // Dynamically load env-config.js if it exists
-      fetch('/env-config.js')
-        .then((response) => {
-          if (response.ok) {
-            const script = document.createElement('script');
-            script.src = '/env-config.js';
-            document.head.appendChild(script);
-          }
-        })
-        .catch((error) => {
-          console.error('Error loading env-config.js:', error);
-        });
-    </script>
+    <!-- Sets the API address. It has to run before main.jsx, so don't load it asynchronously. -->
+    <script src="/env-config.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

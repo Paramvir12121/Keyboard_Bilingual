@@ -1,12 +1,15 @@
-from flask_restx import Api, Resource, Namespace, fields
-from flask import Flask, jsonify, render_template, request,session
-from flask_session import Session
-from flask_cognito import CognitoAuth, cognito_auth_required, current_cognito_jwt
-from models import User, Lesson, UserLesson, Setting
-from exts import db
+import math
+import re
 from functools import wraps
-from datetime import datetime
+
+from flask import current_app, request, session
+from flask_restx import Resource, Namespace, fields
+from sqlalchemy.orm import joinedload
 from werkzeug.exceptions import HTTPException, NotFound, Unauthorized, Forbidden, BadRequest, InternalServerError
+
+from exts import db
+from lesson_data import teaching_order
+from models import Lesson, UserLesson, Setting
 from namespaces.auth import login_required
 
 lessons_ns = Namespace('lessons', description='Lessons API namespace.')
@@ -34,6 +37,9 @@ lesson_model = lessons_ns.model('Lesson', {
     'average_time': fields.Float,
     'success_rate': fields.Float,
     # 'content': fields.String
+    # The lessons before and after it for the same layout, if any
+    'previous_id': fields.Integer,
+    'next_id': fields.Integer,
 })
 
 lesson_completion_model = lessons_ns.model('LessonCompletion', {
@@ -62,27 +68,6 @@ def lesson_to_dict(lesson):
 
 ########################### Functions ################################
 
-def payment_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        user_id = current_cognito_jwt['sub']  # Assuming 'sub' is the user ID in JWT
-        user = User.query.filter_by(cognito_id=user_id).first()
-
-        if user and user.has_paid:
-            return f(*args, **kwargs)
-        return jsonify({"message": "Payment required to access this resource."}), 402
-
-    return decorated_function
-
-# def login_required(f):
-#     @wraps(f)
-#     def decorated_function(*args, **kwargs):
-#         user_id = session.get('user_id')
-#         if not user_id:
-#             return jsonify({"message": "Unauthorized"}), 401
-#         return f(*args, **kwargs)
-#     return decorated_function
-
 def handle_errors(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -107,15 +92,46 @@ def handle_errors(f):
             print(f"HTTP exception: {str(e)}")
             return {"message": e.description}, e.code
         except Exception as e:
-            print(f"Unexpected error: {str(e)}")
-            # THIS IS WHAT'S HAPPENING:
-            # It catches the (dict, int) tuple from the "if not user_id:" block
-            # if @login_required doesn't stop it first.
-            # Then it tries to return it, but Flask-RESTX expects a JSON serializable object
-            # or a Flask Response object from the main function body, not from an exception handler
-            # that's trying to re-return what the function already tried to return.
-            return {"message": "An unexpected error occurred: " + str(e)}, 500 # This is fine
+            # The details go to the log, not to the visitor
+            current_app.logger.exception('Unexpected error in %s', request.path)
+            return {"message": "Something went wrong on our side. Please try again."}, 500
     return decorated_function
+
+
+# What the website calls these numbers
+RESULT_NAMES = {'score': 'speed', 'completion_time': 'time', 'errors': 'number of mistakes'}
+
+
+def bounded_number(data, name, high):
+    """A finite number from 0 to high. The browser sends some of these as strings."""
+    try:
+        value = float(data.get(name) or 0)
+    except (TypeError, ValueError):
+        value = math.nan
+    if not 0 <= value <= high:  # also false for NaN
+        lessons_ns.abort(400, f'The {RESULT_NAMES.get(name, name)} of this result is not possible.')
+    return value
+
+def error_keys_to_text(error_keys):
+    """{'a': 2, 'b': 1} -> 'a:2,b:1', cut to whole entries that fit the 200 character column."""
+    if not isinstance(error_keys or {}, dict):
+        lessons_ns.abort(400, 'error_keys must be an object.')
+    text = ''
+    for key, count in (error_keys or {}).items():
+        entry = f"{',' if text else ''}{key}:{count}"
+        if len(text) + len(entry) > 200:
+            break
+        text += entry
+    return text
+
+def error_keys_to_list(text):
+    """'a:2,,:1' -> ['a:2', ',:1']. A plain split(',') would tear the comma key apart."""
+    return re.findall(r'(?:^|(?<=,))[^\n]:\d+(?=,|$)', text or '')
+
+def results_of(user_id):
+    """The user's results, oldest first, which the graphs and 'last 5' averages rely on."""
+    return (UserLesson.query.options(joinedload(UserLesson.lesson).load_only(Lesson.title))
+            .filter_by(user_id=user_id).order_by(UserLesson.id).all())
 
 
 ######################### APIs ###############################
@@ -145,36 +161,26 @@ class LessonList(Resource):
 
         # Get the user's learning layout
         user_settings = Setting.query.filter_by(user_id=user_id).first()
-        user_learning_layout = user_settings.user_learning_layout
+        user_learning_layout = user_settings.user_learning_layout if user_settings else 'qwerty'
 
         # Get all lessons for the user's learning layout or for 'all'
-        lessons = Lesson.query.filter(
-            (Lesson.keyboard_type == user_learning_layout) | 
-            (Lesson.keyboard_type == 'all')
-        ).all()
+        lessons = sorted(Lesson.query.filter(
+            Lesson.keyboard_type.in_([user_learning_layout, 'all'])
+        ).all(), key=teaching_order)
 
-        # Get all completed lessons for the user
-        user_lessons = UserLesson.query.filter_by(user_id=user_id).all()
-
-        # Create a list of lesson IDs that the user has completed
-        completed_lessons = [
-            user_lesson.lesson_id for user_lesson in user_lessons 
-            if user_lesson.completed and 
-            (user_lesson.lesson.keyboard_type == user_learning_layout or user_lesson.lesson.keyboard_type == 'all')
-        ]
-        #remove deplicates
-        completed_lessons = list(set(completed_lessons)) 
-        # sort the completed lessons
-        completed_lessons.sort()
+        # The IDs of those that the user has completed, however often
+        completed_ids = {lesson_id for (lesson_id,) in db.session.query(UserLesson.lesson_id)
+                         .filter_by(user_id=user_id, completed=True).distinct()}
+        completed_lessons = sorted(lesson.id for lesson in lessons if lesson.id in completed_ids)
         # Calculate the completion percentage
         total_lessons = len(lessons)
         completed_count = len(completed_lessons)
         complete_percent = (completed_count / total_lessons) * 100 if total_lessons > 0 else 0
         complete_percent = int(round(complete_percent, 2))
 
-        # # Remove duplicates in case of multiple completions
-        # You can return the lessons and completed lessons as needed
-        lessons_data = [lesson_to_dict(lesson) for lesson in lessons]
+        # Without the text to type, which is most of a lesson and only needed on its own page
+        lessons_data = [{name: value for name, value in lesson_to_dict(lesson).items() if name != 'words'}
+                        for lesson in lessons]
         data = {"lessons": lessons_data, "completed_lessons": completed_lessons, "completion_percentage": complete_percent}
         return data, 200
 
@@ -187,8 +193,13 @@ class LessonDetail(Resource):
     def get(self, id):
         """Get a lesson by its ID"""
         lesson = Lesson.query.get_or_404(id)
-        print(lesson)
-        return lesson
+        same_layout = sorted(Lesson.query.filter_by(keyboard_type=lesson.keyboard_type).all(), key=teaching_order)
+        position = same_layout.index(lesson)
+        return {
+            **lesson_to_dict(lesson),
+            'previous_id': same_layout[position - 1].id if position > 0 else None,
+            'next_id': same_layout[position + 1].id if position + 1 < len(same_layout) else None,
+        }
 
 @lessons_ns.route('/user_lesson/<int:lesson_id>')
 class UserLessonCreate(Resource):
@@ -196,36 +207,24 @@ class UserLessonCreate(Resource):
     @login_required
     def post(self, lesson_id):
         """Create a new user lesson"""
-        session_token = request.cookies.get('session')
-       
-        if not session_token:
-            return {"message":"Unauthorized"}, 401
-        data = request.get_json()
-        username = session.get('username')
-        completed = data.get('completed', False)
-        score = data.get('score', 0)
-        completion_time = data.get('completion_time', 0.0)
-        accuracy = data.get('accuracy', 0.0)
-        attempts = data.get('attempts', 0)
-        errors = data.get('errors', 0)
-        error_keys = data.get('error_keys', '')
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return {"message": "No data provided"}, 400
+        if not db.session.get(Lesson, lesson_id):
+            return {"message": "Lesson not found."}, 404
 
-        user_id = session.get('user_id')
-
-        error_keys_str = ','.join([f"{key}:{value}" for key, value in error_keys.items()])
-       
-        
-
+        # Results are measured in the browser, so they can be faked. These limits only
+        # keep out impossible values.
         user_lesson = UserLesson(
-            user_id=user_id,
+            user_id=session['user_id'],
             lesson_id=lesson_id,
-            completed=completed,
-            score=score,
-            completion_time=completion_time,
-            accuracy=accuracy,
-            attempts=attempts,
-            errors=errors,
-            error_keys=error_keys_str
+            completed=data.get('completed') is True,
+            score=round(bounded_number(data, 'score', 400)),
+            completion_time=bounded_number(data, 'completion_time', 24 * 3600),
+            accuracy=bounded_number(data, 'accuracy', 100),
+            attempts=round(bounded_number(data, 'attempts', 1000)),
+            errors=round(bounded_number(data, 'errors', 100000)),
+            error_keys=error_keys_to_text(data.get('error_keys'))
         )
         db.session.add(user_lesson)
         db.session.commit()
@@ -242,49 +241,14 @@ class UserLessonTypingSpeed(Resource):
         if not user_id:
             return {"message": "Unauthorized"}, 401
         
-        user_lessons = UserLesson.query.filter_by(user_id=user_id).all()
-        typing_speed_list = []
-        # A
-
-        # user_settings = Setting.query.filter_by(user_id=user_id).first()
-        # typing_speed_goal = user_settings.typing_speed_goal
-        
-        
-        for user_lesson in user_lessons:
-            # Check if score and accuracy are not None before rounding
-            if user_lesson.score is not None and user_lesson.accuracy is not None:
-                user_lesson_score = round(user_lesson.score, 0)
-                user_lesson_accuracy = round(user_lesson.accuracy, 0)
-                user_error_keys = user_lesson.error_keys.split(',')
-                user_lesson_name = user_lesson.lesson.title
-                user_completion_time = user_lesson.completion_time
-                lesson_id = user_lesson.lesson_id
-                
-                typing_data = {"score": user_lesson_score, 
-                               "accuracy": user_lesson_accuracy,
-                               "error_keys": user_error_keys,
-                               "lesson": user_lesson_name,
-                               "lesson_id": lesson_id,
-                               "completion_time": user_completion_time}
-                typing_speed_list.append(typing_data)
-
-            else:
-                # Handle the case where score or accuracy is None
-                user_lesson_score = user_lesson.score
-                user_lesson_accuracy = user_lesson.accuracy
-                user_error_keys = user_lesson.error_keys.split(',')
-                user_lesson_name = user_lesson.lesson.title
-                lesson_id = user_lesson.lesson_id
-                user_completion_time = user_lesson.completion_time
-                typing_data = {"score": user_lesson_score, 
-                               "accuracy": user_lesson_accuracy,
-                               "lesson_id": lesson_id,
-                               "error_keys": user_error_keys,
-                               "lesson": user_lesson_name,
-                               }
-                typing_speed_list.append(typing_data)
-
-        return typing_speed_list, 200
+        return [{
+            "score": result.score,
+            "accuracy": None if result.accuracy is None else round(result.accuracy),
+            "error_keys": error_keys_to_list(result.error_keys),
+            "lesson": result.lesson.title,
+            "lesson_id": result.lesson_id,
+            "completion_time": result.completion_time,
+        } for result in results_of(user_id)], 200
 
 
 @lessons_ns.route('/error_keys')
@@ -296,10 +260,4 @@ class UserLessonErrorKeys(Resource):
         user_id = session.get('user_id')
         if not user_id:
             return {"message":"Unauthorized"}, 401
-        user_lessons = UserLesson.query.filter_by(user_id=user_id).all()
-        error_keys_list = []
-        for user_lesson in user_lessons:
-            error_keys = user_lesson.error_keys.split(',')
-            error_keys_list.append(error_keys)
-        return error_keys_list, 200
-    
+        return [error_keys_to_list(result.error_keys) for result in results_of(user_id)], 200

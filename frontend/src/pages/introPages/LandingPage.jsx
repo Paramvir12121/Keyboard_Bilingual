@@ -1,130 +1,82 @@
-// src/components/LandingPage.js
-import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Navbar,
-  Nav,
-  Container,
-  Button,
-  Row,
-  Col,
-  Card,
-  Carousel,
-} from 'react-bootstrap';
+import Container from 'react-bootstrap/Container';
+import LayoutDemo from '../../components/keyboard/LayoutDemo';
+import ROUTES from '../../Routes';
 
-const LandingPage = () => {
-  const schemaOrgJSONLD = {
-    "@context": "http://schema.org",
-    "@type": "WebApplication",
-    "name": "Keyboard Bilingual",
-    "url": "https://yourwebsite.com",
-    "description": "Learn new keyboard layouts effortlessly while keeping your current typing skills intact.",
-    "author": {
-      "@type": "Organization",
-      "name": "Your Company Name",
-    },
-  };
-
-  return (
-    <div className="landing-container">
-      {/* Navigation Bar */}
-      {/* <Navbar expand="lg" fixed="top" className="navbar-custom">
-        <Container>
-          <Navbar.Brand href="#" className="navbar-logo">
-            Keyboard Bilingual
-          </Navbar.Brand>
-          <Navbar.Toggle aria-controls="basic-navbar-nav" className="navbar-toggle-custom" />
-          <Navbar.Collapse id="basic-navbar-nav">
-            <Nav className="ml-auto navbar-links">
-              <Nav.Link href="#features">Features</Nav.Link>
-              <Nav.Link href="#testimonials">Testimonials</Nav.Link>
-              <Nav.Link href="#footer">Contact</Nav.Link>
-              <Link to="/signup" className="btn btn-primary nav-btn">
-                Get Started
-              </Link>
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar> */}
-
-      {/* Hero Section */}
-      <Container fluid className="hero-section">
-        <Container className="hero-content">
-          <h1 className="hero-heading">Master Any Keyboard Layout Without Losing Your Touch</h1>
-          <p className="hero-subheading">
-            Learn new keyboard layouts effortlessly while keeping your current typing skills intact.
-          </p>
-          <Link to="/signup" className="btn btn-primary cta-button">
-            Start Your Journey
-          </Link>
-        </Container>
+const LandingPage = () => (
+  <div className="landing-container">
+    {/* Hero Section */}
+    <section className="hero-section">
+      <Container className="hero-content">
+        <h1 className="hero-heading">Master Any Keyboard Layout Without Losing Your Touch</h1>
+        <p className="hero-subheading">
+          Learn Colemak, Dvorak, Workman and more in short lessons, on the keyboard you already have.
+        </p>
+        <Link to={ROUTES.SIGNUP} className="btn btn-primary cta-button">
+          Create a Free Account
+        </Link>
       </Container>
+    </section>
 
-      {/* Features Section */}
-      <section id="features" className="features-section">
-        <Container>
-          <h2 className="section-title">Why Choose Keyboard Bilingual?</h2>
-          <Row className="features-grid">
-            {features.map((feature, index) => (
-              <Col key={index} md={4} className="mb-4">
-                <Card className="feature-card">
-                  <div className={`feature-icon icon-${index + 1}`}></div>
-                  <Card.Body>
-                    <Card.Title className="feature-title">{feature.title}</Card.Title>
-                    <Card.Text className="feature-description">{feature.description}</Card.Text>
-                  </Card.Body>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        </Container>
-      </section>
+    <section className="layout-explained">
+      <Container>
+        <h2 className="section-title">What Is a Keyboard Layout?</h2>
+        <p>
+          It decides which letter each key types. Most keyboards use QWERTY. Layouts such as Colemak and Dvorak
+          put the most common letters where your fingers already rest, so your fingers travel less.
+        </p>
+        <LayoutDemo />
+      </Container>
+    </section>
 
-      {/* Testimonials Section */}
-      <section id="testimonials" className="testimonials-section">
-        <Container>
-          <h2 className="section-title">What Our Users Say</h2>
-          <Carousel className="testimonial-carousel">
-            {testimonials.map((testimonial, index) => (
-              <Carousel.Item key={index}>
-                <Card className="testimonial-card">
-                  <div className="testimonial-avatar">{testimonial.author.charAt(0)}</div>
-                  <Card.Body>
-                    <Card.Text className="testimonial-text">"{testimonial.text}"</Card.Text>
-                    <Card.Title className="testimonial-author">- {testimonial.author}</Card.Title>
-                  </Card.Body>
-                </Card>
-              </Carousel.Item>
-            ))}
-          </Carousel>
-        </Container>
-      </section>
+    {/* Features Section */}
+    <section id="features" className="features-section">
+      <Container>
+        <h2 className="section-title">How It Works</h2>
+        <ul className="features">
+          {features.map(({ title, description }) => (
+            <li key={title}>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
 
-      {/* Footer Section */}
-      <footer id="footer" className="footer">
-        <Container>
-          <Link to="/signup" className="btn btn-primary cta-button">
-            Try It Free
-          </Link>
-        </Container>
-      </footer>
+    {/* Testimonials Section. Only real quotes: see "Evidence on Hand" in PRODUCT.md. */}
+    <section id="testimonials" className="testimonials-section">
+      <Container>
+        <h2 className="section-title">What Our Users Say</h2>
+        {testimonials.map((testimonial) => (
+          <figure className="testimonial" key={testimonial.author}>
+            <blockquote>&ldquo;{testimonial.text}&rdquo;</blockquote>
+            <figcaption>{testimonial.author}</figcaption>
+          </figure>
+        ))}
+      </Container>
+    </section>
+
+    <div className="landing-cta">
+      <Link to={ROUTES.SIGNUP} className="btn btn-primary cta-button">
+        Create a Free Account
+      </Link>
     </div>
-  );
-};
+  </div>
+);
 
+// Only what works today: see "Product Principles" in PRODUCT.md
 const features = [
-  { title: 'Dual Proficiency', description: 'Master a new keyboard layout without forgetting the old one.' },
-  { title: 'Flexible Learning', description: 'Practice any keyboard style on your existing hardware.' },
-  { title: 'Seamless Transition', description: 'Switch between layouts effortlessly as you become more comfortable.' },
-  { title: 'Tailored Lessons', description: 'Tailor your learning experience with lessons best tailored to learinig each format.' },
-  { title: 'Interactive Exercises', description: 'Engage with fun and challenging exercises to build muscle memory.' },
-  { title: 'Progress Tracking', description: 'Monitor your improvement with statistics and milestones.' },
+  { title: 'A Few Keys at a Time', description: 'Each layout has 33 lessons. Each one uses only the keys taught so far.' },
+  { title: 'Your Own Keyboard', description: 'Keep your keyboard and computer as they are. The screen shows where each letter of the new layout is.' },
+  { title: 'Keep Your Old Layout', description: 'QWERTY has lessons too. Practice both layouts and switch between them in Settings.' },
+  { title: 'See What You Missed', description: 'Every lesson ends with your speed, your accuracy and the keys you got wrong.' },
+  { title: 'Test Your Speed', description: 'Three speed tests with common English words, on the layout you are learning.' },
+  { title: 'Watch Your Progress', description: 'Graphs compare your speed and accuracy with the goals you set.' },
 ];
 
 const testimonials = [
   { text: 'Simple and Amazing! It is a joy to work with and best thing, I can check my porgress on mobile too.', author: 'Anjali Anjali' },
-  { text: 'The customizable lessons are a game changer.', author: 'Sarah' },
-  { text: 'My typing speed and accuracy improved significantly.', author: 'Emily' },
 ];
 
 export default LandingPage;

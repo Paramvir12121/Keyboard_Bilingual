@@ -1,88 +1,66 @@
-import React from 'react';
 import ReactDOM from 'react-dom/client';
+import './fonts.css';
 import './index.css';
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 // Bootstrap import
 import 'bootstrap/dist/css/bootstrap.min.css';
-import Cookies from 'js-cookie';
 
-import Login from "./auth/Login";
 import { App } from "./App";
-import NotFoundPage from './pages/errors/NotFoundPage';
-import NotAuthorized from './pages/errors/NotAuthorized';
-
-import Dashboard from './pages/dashboard/Dashboard';
-
-
-import ConfirmEmail from './auth/misc/ConfirmEmail';
-import Signup from './auth/Singup';
-import ForgotPassoword from './auth/resetPassword/ForgotPassoword';
-import ForgotPasswordEmail from './auth/resetPassword/ForgotPasswordEmail';
-import ResetPasswordConfirm from './auth/resetPassword/ResetPasswordConfirm';
-import Checkout from './pages/stripe/Checkout';
 import ProtectedRoute from './auth/ProtectedRoutes';
-
-import LessonLists from './pages/lessons/LessonLists';
-import SpeedTestListsPage from './pages/speedTests/SpeedTestListsPage';
-import SpeedTestPage from './pages/speedTests/SpeedTestPage'; 
-
-import LessonPage from './pages/lessons/LessonPage';
-import Settings from './pages/settings/Settings';
-import Test1 from './testComponents/Test1';
-import StatsPage from './pages/stats/StatsPage';
-
-import UserProfile from './pages/profile/UserProfile';
-
-import FirstPage from './pages/introPages/FirstPage';
-import SecondPage from './pages/introPages/SecondPage';
-import ThirdPage from './pages/introPages/ThirdPage';
+import Loading from './components/common/Loading';
+import ErrorPage from './pages/errors/ErrorPage';
+import NotFoundPage from './pages/errors/NotFoundPage';
 import LandingPage from './pages/introPages/LandingPage';
-import SetupPage from './pages/introPages/SetupPage';
-
-
-
-
 import ROUTES from "./Routes";  // Import the routes
 
+/**
+ * A page that is only downloaded when someone opens it. App.jsx shows the title in the browser tab,
+ * and TestNotice above the header for `testNotice`.
+ */
+const page = (path, title, load, { testNotice } = {}) => ({
+  path,
+  handle: { title, testNotice },
+  lazy: async () => ({ Component: (await load()).default }),
+  hydrateFallbackElement: <Loading />,
+});
+
 const router = createBrowserRouter([
-  { 
-    path: ROUTES.HOME, 
+  {
+    path: ROUTES.HOME,
     element: <App />,
+    errorElement: <ErrorPage />,
     children: [
-      { path: ROUTES.LOGIN, element: <Login /> },
-      { path: ROUTES.CONFIRM_EMAIL, element: <ConfirmEmail /> },
-      { path: ROUTES.SIGNUP, element: <Signup /> },
-      { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPassoword /> },
-      { path: ROUTES.FORGOT_PASSWORD_EMAIL, element: <ForgotPasswordEmail /> },
-      { path: ROUTES.RESET_PASSWORD_CONFIRM, element: <ResetPasswordConfirm /> },
-      { path: ROUTES.FIRST_PAGE, element: <FirstPage /> },
-      { path: ROUTES.SECOND_PAGE, element: <SecondPage /> },
-      { path: ROUTES.THIRD_PAGE, element: <ThirdPage /> },
-      { path: ROUTES.LANDING_PAGE, element: <LandingPage /> },
       {
-        path: ROUTES.HOME,
-        element: <ProtectedRoute />,
+        // Inside App, so that the header stays when a page fails
+        errorElement: <ErrorPage />,
         children: [
-          { path: ROUTES.DASHBOARD, element: <Dashboard /> },
-          { path: ROUTES.USER_PROFILE, element: <UserProfile /> },
-          
-        
-          { path: ROUTES.CHECKOUT, element: <Checkout /> },
-          { path: ROUTES.LESSON_LIST, element: <LessonLists /> },
-          { path: ROUTES.LESSON_PAGE(), element: <LessonPage /> },  // Use the function to generate the route
-          { path: ROUTES.SPEED_TEST, element: <SpeedTestListsPage />},  // Use the function to generate the route
-          { path: ROUTES.SPEED_TEST_PAGE(), element: <SpeedTestPage />},  // Use the function to generate the route
-          { path: ROUTES.TEST1, element: <Test1 /> },
-          { path: ROUTES.SETTINGS, element: <Settings /> },
-          { path: ROUTES.STATS, element: <StatsPage /> },
-          {path: ROUTES.SETUP_PAGE, element: <SetupPage />},
-          // Add other protected routes here
+          { index: true, element: <LandingPage />, handle: { testNotice: true } },
+          page(ROUTES.LOGIN, 'Log In', () => import('./auth/Login')),
+          page(ROUTES.CONFIRM_EMAIL, 'Confirm Your Email', () => import('./auth/misc/ConfirmEmail')),
+          page(ROUTES.SIGNUP, 'Sign Up', () => import('./auth/Singup'), { testNotice: true }),
+          page(ROUTES.FORGOT_PASSWORD, 'Reset Your Password', () => import('./auth/resetPassword/ForgotPassoword')),
+          page(ROUTES.FORGOT_PASSWORD_EMAIL, 'Reset Your Password', () => import('./auth/resetPassword/ForgotPasswordEmail')),
+          page(ROUTES.RESET_PASSWORD_CONFIRM, 'Set a New Password', () => import('./auth/resetPassword/ResetPasswordConfirm')),
+          {
+            element: <ProtectedRoute />,
+            children: [
+              page(ROUTES.DASHBOARD, 'Dashboard', () => import('./pages/dashboard/Dashboard')),
+              page(ROUTES.USER_PROFILE, 'Profile', () => import('./pages/profile/UserProfile')),
+              page(ROUTES.LESSON_LIST, 'Lessons', () => import('./pages/lessons/LessonListsPage')),
+              page(ROUTES.LESSON_PAGE(), 'Lesson', () => import('./pages/lessons/LessonPage')),
+              page(ROUTES.SPEED_TEST, 'Speed Tests', () => import('./pages/speedTests/SpeedTestListsPage')),
+              page(ROUTES.SPEED_TEST_PAGE(), 'Speed Test', () => import('./pages/speedTests/SpeedTestPage')),
+              page(ROUTES.TEST1, 'Test', () => import('./testComponents/Test1')),
+              page(ROUTES.SETTINGS, 'Settings', () => import('./pages/settings/Settings')),
+              page(ROUTES.STATS, 'Stats', () => import('./pages/stats/StatsPage')),
+              page(ROUTES.SETUP_PAGE, 'Set Up Your Keyboard Layouts', () => import('./pages/introPages/SetupPage')),
+              // Add other protected routes here
+            ],
+          },
+          { path: ROUTES.NOT_FOUND, element: <NotFoundPage />, handle: { title: 'Page Not Found' } },
         ],
-        errorElement: <NotFoundPage />,
       },
-      // Define other paths as needed
     ],
-    errorElement: <NotFoundPage />,
   },
 ]);
 

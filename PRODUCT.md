@@ -1,0 +1,47 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+Primary: anyone curious about typing on a different keyboard layout. They may never have heard of Colemak or Dvorak, so layouts and terms need explaining from scratch. Their job: pick a layout to learn and practise it in short lessons until they can type on it.
+
+## Product Purpose
+Keyboard Bilingual teaches a new keyboard layout through structured lessons with live feedback, results and progress tracking. Success means someone can type on the new layout and still type on their old one.
+
+## Positioning
+You keep both layouts. You learn a new one without losing the one you already use, practising on the keyboard you already own.
+
+## Operating Context
+- Sign up, choose the layout to learn and the layout of the physical keyboard, then set a typing speed goal.
+- The dashboard leads with the next lesson, then shows statistics and all lessons grouped by topic. A lesson shows the text and an on-screen keyboard, followed by a results page.
+- Lessons are made for a physical keyboard. On a phone, tapping the text opens the phone's keyboard, which works but does not teach finger positions.
+
+## Capabilities and Constraints
+- Layouts offered: QWERTY, Colemak, Colemak DH, Dvorak and Workman. Each has 33 lessons that only use keys taught so far, plus three shared speed tests.
+- Terms used in the product: "learning layout" (the one being learned) and "keyboard layout" (the one on the physical keyboard).
+- Built with React, React Bootstrap and Vite.
+- The website is a test, not a commercial product. The home and signup pages say so and ask visitors not to sign up yet (`testNotice` in `frontend/src/main.jsx`).
+- Everything is free. There is no premium and nothing to buy, so designs must not show prices, upgrades or locked features. The Stripe code is kept but switched off.
+- Sounds, font size, custom lessons, notifications and reminders are stored but not built. Settings does not show them.
+
+## Brand Commitments
+- Name: Keyboard Bilingual. Website: keyboardbilingual.com.
+- Logo: `frontend/public/logo1.png` is the original. The site uses two small copies of it, `logo-small.webp` (header) and `favicon.png` (browser tab).
+- Colours: teal `#00ADB5` and coral `#FF6F61` on charcoal, dark theme only. Text on teal and coral is dark (`#1C1C1C`), because white is too faint on both.
+- Each colour has one job. Teal: what to press, what is selected, and progress. Coral: the user's goal, and the landing page. Green, with an icon and words: a goal is reached. Red: a mistake, and the notice on the home and signup pages that this is a test website. Everything else is white or grey on charcoal.
+- One main (teal) button per page. Others are grey.
+- Motion answers an action or shows where something went. Nothing in the app moves by itself; on the landing page, the letters of the small keyboard move once to show what a layout is. With reduced motion nothing travels.
+- The keyboard has one colour per finger. Neighbouring fingers stay apart for colour-blind people, and none is red. Keys that no lesson asks for are grey.
+
+## Evidence on Hand
+- The landing page (`frontend/src/pages/introPages/LandingPage.jsx`) shows one testimonial, from Anjali Anjali, which is real (confirmed by the owner). Add others only when they are real too.
+- There are no usage numbers, case studies or press quotes. Do not invent any.
+
+## Product Principles
+1. Explain layouts to someone who has never heard of them.
+2. Show that the old layout is safe. Keeping both is the reason to choose this product.
+3. Promise only what works today.

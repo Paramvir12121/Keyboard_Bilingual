@@ -12,7 +12,6 @@ const ROUTES = {
     RESET_PASSWORD_CONFIRM: '/reset-password-confirm',
     DASHBOARD: '/dashboard',
     TYPING: '/typing',
-    CHECKOUT: '/checkout',
     LESSON_LIST: '/lessonlist',
     SPEED_TEST: '/speedtest',
     SPEED_TEST_PAGE: (id = ':id') =>`/speedtest/${id}`,
@@ -23,10 +22,6 @@ const ROUTES = {
     STATS: '/stats',
 
     // Pages for the intro
-    FIRST_PAGE: '/first',
-    SECOND_PAGE: '/second',
-    THIRD_PAGE: '/third',
-    LANDING_PAGE: '',
     SETUP_PAGE: '/intsetup',
   };
   

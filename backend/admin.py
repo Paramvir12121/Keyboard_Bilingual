@@ -81,6 +81,8 @@ def admin_login():
                 flash('You do not have permission to access the admin panel.', 'danger')
                 return redirect(url_for('admin.admin_login'))
             
+            # A new session ID, so that one planted in this browser beforehand is worthless
+            current_app.session_interface.regenerate(session)
             # Store session data
             session['admin_logged_in'] = True
             session['admin_user_id'] = username  # Store username
@@ -95,9 +97,9 @@ def admin_login():
         except client.exceptions.UserNotFoundException:
             print(f"UserNotFoundException: User {username} does not exist.")
             flash('User does not exist.', 'danger')
-        except Exception as e:
-            print(f"An unexpected error occurred during login: {str(e)}")
-            flash(f"An error occurred: {str(e)}", 'danger')
+        except Exception:
+            current_app.logger.exception('Unexpected error during admin login')
+            flash('Something went wrong. Please try again.', 'danger')
         
         return redirect(url_for('admin.admin_login'))
     

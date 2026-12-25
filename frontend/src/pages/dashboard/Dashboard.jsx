@@ -1,86 +1,45 @@
 // Dashboard.jsx
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import Button from 'react-bootstrap/Button';
 import Graphs from './components/Graphs';
-import { useNavigate } from 'react-router-dom';
+import NextLesson from './components/NextLesson';
 import LessonLists from '../lessons/LessonLists';
 import Loading from '../../components/common/Loading';
+import LoadError from '../../components/common/LoadError';
+import { getLessons } from '../../hooks/getLessons';
 import { getUserLesonData } from '../../hooks/getUserStats';
 import useFetchSettings from '../../hooks/useFetchSettings';
+import useLoad from '../../hooks/useLoad';
 import FirstLoginModal from './components/FirstLoginModal';
 
-
-
 const Dashboard = () => {
-  const [userTypingData, setUserTypingData] = useState(null);
-  const { settings: userSettingsData, error, fetchSettings } = useFetchSettings();
+  const { fetchSettings } = useFetchSettings(false);
+  const { data, error, reload } = useLoad(() => Promise.all([fetchSettings(), getUserLesonData(), getLessons()]));
   const [showFirstLoginModal, setShowFirstLoginModal] = useState(false);
   const [showSetupModal, setShowSetupModal] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [authChecked, setAuthChecked] = useState(false);
-  const navigate = useNavigate();
+  const [userSettingsData, userTypingData, lessonData] = data || [];
 
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        // Try to fetch settings as an auth check
-        await fetchSettings();
-        setAuthChecked(true);
-      } catch (error) {
-        console.error('Auth check failed:', error);
-        if (error.response && error.response.status === 401) {
-          // Redirect to login if unauthorized
-          navigate('/login');
-        }
-      }
-    };
-    
-    checkAuth();
-  }, [navigate]);
+    if (userTypingData?.length === 0) setShowFirstLoginModal(true);
+  }, [userTypingData]);
 
-
-  useEffect(() => {
-    if (!authChecked) return;
-    
-    const fetchTypingData = async () => {
-      setLoading(true);
-      try {
-        const data = await getUserLesonData();
-        setUserTypingData(data);
-        
-        if (!data || data.length === 0) {
-          setShowFirstLoginModal(true);
-        }
-      } catch (error) {
-        console.error('Error fetching typing data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    fetchTypingData();
-  }, [authChecked]);
-
-  if (error) {
-    console.error('Error fetching settings:', error);
-    // return <div>Error: {error.message}</div>;
-  }
-
-
-
-  if (loading || !authChecked || !userSettingsData) {
-    return <Loading />;
-  }
-
+  if (error) return <LoadError title="We couldn't load your dashboard" error={error} onRetry={reload} />;
+  if (!data) return <Loading />;
 
   return (
     <div>
+      <h1 className="visually-hidden">Dashboard</h1>
+      <NextLesson lessonData={lessonData}>
+        {/* For newcomers who closed the welcome dialog */}
+        {!userTypingData.length && (
+          <Button variant="secondary" onClick={() => setShowSetupModal(true)}>Set Up My Lessons</Button>
+        )}
+      </NextLesson>
       <Graphs userTypingData={userTypingData} userSettingsData={userSettingsData} />
-      <div className="lesson-list-div">
-        <LessonLists userTypingData={userTypingData} />
-      </div>
+      <LessonLists lessonData={lessonData} userTypingData={userTypingData} />
 
       {/* FirstLoginMessage Modal */}
-      <FirstLoginModal showFirstLoginModal={showFirstLoginModal} setShowFirstLoginModal={setShowFirstLoginModal} showSetupModal={showSetupModal} setShowSetupModal={setShowSetupModal} />
+      <FirstLoginModal layout={userSettingsData.user_learning_layout} showFirstLoginModal={showFirstLoginModal} setShowFirstLoginModal={setShowFirstLoginModal} showSetupModal={showSetupModal} setShowSetupModal={setShowSetupModal} />
     </div>
   );
 };

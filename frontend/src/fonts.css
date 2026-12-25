@@ -1,0 +1,27 @@
+/* From this website, not from Google: nothing waits for another server, and no visitor's address
+   goes there. Only Latin letters; names in other scripts use a font of the device. */
+@font-face {
+  font-family: "Ubuntu Mono";
+  src: url("@fontsource/ubuntu-mono/files/ubuntu-mono-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ubuntu";
+  src: url("@fontsource/ubuntu/files/ubuntu-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ubuntu";
+  font-weight: 500;
+  src: url("@fontsource/ubuntu/files/ubuntu-latin-500-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* What shows until Ubuntu Mono is there, made as wide as it, so that the lines stay the same */
+@font-face {
+  font-family: "Ubuntu Mono Fallback";
+  src: local("Menlo"), local("DejaVu Sans Mono"), local("DejaVuSansMono"), local("Liberation Mono"), local("Courier New");
+  size-adjust: 83.3%;
+}

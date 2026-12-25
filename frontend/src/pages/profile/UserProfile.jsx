@@ -1,87 +1,93 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import baseApi from '../../hooks/baseApi';
-import { Card, Button } from 'react-bootstrap';
-import StripeHostedPages from '../stripe/StripeHostedPages';
+import { getLessons } from '../../hooks/getLessons';
+import { useNavigate } from 'react-router-dom';
+import { Card, Button, Modal } from 'react-bootstrap';
 import useFetchSettings from '../../hooks/useFetchSettings';
-import Cookies from 'js-cookie';
+import useLoad from '../../hooks/useLoad';
+import { errorText } from '../../hooks/errorText';
+import StatList from '../../components/common/StatList';
+import Loading from '../../components/common/Loading';
+import LoadError from '../../components/common/LoadError';
+import { layoutName } from '../../components/keyboard/keyboardLayouts';
+import { Context } from '../../App';
+import ROUTES from '../../Routes';
+import { clearLocalSession } from '../../auth/localSession';
 
 const UserProfile = () => {
     const api = baseApi();
 
-    const [userData, setUserData] = useState(null);
-    const [error, setError] = useState(null);
-    const [settingData, setSettingData] = useState(null);
-    const [completePercentage, setCompletePercentage] = useState(null);
-    useEffect(() => {
-        // Parse settings cookie
-        const storedSettings = Cookies.get('settings');
-        setCompletePercentage(Cookies.get('completePercentage')) ; 
-      
-        if (storedSettings) {
-            try {
-                setSettingData(JSON.parse(storedSettings));
-            } catch (error) {
-                console.error('Failed to parse settings:', error);
-            }
-        }
-    }, []);
-
-    useEffect(() => {
-        const fetchUserData = async () => {
-            try {
-                const response = await api.get('/auth/getuserprofile', { withCredentials: true });
-                if (response.data) {
-                    setUserData(response.data);
-                }
-            } catch (error) {
-                setError(error.response?.data?.message || "An unexpected error occurred");
-            }
-        };
-
-
-        fetchUserData();
-    }, []);
-
-    
+    const { fetchSettings } = useFetchSettings(false);
+    const { data, error, reload } = useLoad(async () => {
+        const [user, settings, lessons] = await Promise.all([
+            api.get('/auth/getuserprofile'), fetchSettings(), getLessons(),
+        ]);
+        return { user: user.data, settings, progress: lessons.completion_percentage };
+    });
+    const [, setSignedIn] = useContext(Context);
+    const navigate = useNavigate();
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
 
     const handleDeleteProfile = async () => {
+        setDeleting(true);
+        setDeleteError('');
         try {
-            await api.delete('/auth/deleteprofile', { withCredentials: true });
-            // Logic for after deletion, like redirecting or showing a success message
+            await api.delete('/auth/deleteprofile');
+            clearLocalSession();
+            // Finish this first, or ProtectedRoute would lead the next login back to this page
+            await navigate(ROUTES.LOGIN, { flushSync: true });
+            setSignedIn(false);
         } catch (error) {
-            setError(error.response?.data?.message || "Failed to delete profile");
+            setDeleteError(errorText(error, "We couldn't delete your profile. Please try again."));
+            setDeleting(false);
         }
     };
 
+    if (error) return <LoadError title="We couldn't load your profile" error={error} onRetry={reload} />;
+    if (!data) return <Loading />;
+
+    const { user, settings, progress } = data;
     return (
-        <div className="user-profile-container">
-            <h1 className="profile-title">User Profile</h1>
-            {error ? (
-                <p className="error-message">{error}</p>
-            ) : (
-                userData ? (
-                    <Card className="profile-card">
-                        <Card.Body>
-                            <Card.Title className="profile-header">Welcome, {userData.username}!</Card.Title>
-                            <Card.Text className="profile-details"><strong>Email:</strong> {userData.email}</Card.Text>
-                            <Card.Text className="profile-details"><strong>Keybord Format You are currently Learning:</strong> {settingData.user_learning_layout}</Card.Text>
-                            <Card.Text className="profile-details"><strong>Keyboard Layout:</strong> {settingData.keyboard_layout}</Card.Text>
-                            <Card.Text className="profile-details"><strong>Keyboard Progress:</strong> {completePercentage}%</Card.Text>
-                            <Card.Text className="profile-details"><strong>Speed Goal:</strong> 60 WPM</Card.Text>
-                            {!userData.subscriber && (
-                                <Card.Text className="profile-details">
-                                <StripeHostedPages />
-                                </Card.Text>
-                            )}
-                            <Button variant="danger" onClick={handleDeleteProfile} className="delete-profile-btn">
-                                Delete Profile
-                            </Button>
-                        </Card.Body>
-                    </Card>
-                ) : (
-                    <p className="loading-message">Loading...</p>
-                )
-            )}
+        <div className="narrow-page">
+            <h1>Profile</h1>
+            <Card className="mb-4">
+                <Card.Body>
+                    {/* bdi: a name in Arabic or Hebrew must not reorder the text around it */}
+                    <Card.Title as="h2">Welcome, <bdi>{user.username}</bdi>!</Card.Title>
+                    <StatList
+                        className="rows"
+                        stats={[
+                            ['Email', user.email],
+                            ['Learning Layout', layoutName(settings.user_learning_layout)],
+                            ['Keyboard Layout', layoutName(settings.keyboard_layout)],
+                            ['Lessons Completed', `${progress}%`],
+                            ['Speed Goal', `${settings.typing_speed_goal} WPM`],
+                        ]}
+                    />
+                </Card.Body>
+            </Card>
+            {/* Rarely needed, and the dialog has the red button */}
+            <Button variant="secondary" onClick={() => setConfirmDelete(true)}>Delete Profile</Button>
+
+            <Modal show={confirmDelete} onHide={() => setConfirmDelete(false)} centered aria-labelledby="delete-profile-title">
+                <Modal.Header closeButton>
+                    <Modal.Title as="h2" id="delete-profile-title">Delete your profile?</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    This permanently deletes your account, settings and lesson history. You can&apos;t undo it.
+                    {deleteError && <p className="text-danger mt-3 mb-0" role="alert">{deleteError}</p>}
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setConfirmDelete(false)} disabled={deleting}>
+                        Keep Profile
+                    </Button>
+                    <Button variant="danger" onClick={handleDeleteProfile} disabled={deleting}>
+                        {deleting ? 'Deleting...' : 'Delete Profile'}
+                    </Button>
+                </Modal.Footer>
+            </Modal>
         </div>
     );
 };

@@ -1,12 +1,11 @@
-from flask_restx import Api, Resource, Namespace, fields
-from flask import Flask, jsonify, render_template, request,session
-from flask_session import Session
-from flask_cognito import CognitoAuth, cognito_auth_required, current_cognito_jwt
-from models import Setting
+import math
+import re
+
+from flask import request, session
+from flask_restx import Resource, Namespace, fields
+
 from exts import db
-from functools import wraps
-from datetime import datetime
-from werkzeug.exceptions import HTTPException, NotFound, Unauthorized, Forbidden, BadRequest, InternalServerError
+from models import Setting
 from namespaces.auth import login_required
 
 
@@ -57,61 +56,109 @@ setting_model = settings_ns.model('Setting', {
 
 ########################### Functions ################################
 
+LAYOUTS = ('qwerty', 'colemak', 'colemakdh', 'dvorak', 'workman')
+
+def boolean(value):
+    if not isinstance(value, bool):
+        raise ValueError
+    return value
+
+def number(kind, low, high):
+    def check(value):
+        if isinstance(value, bool):
+            raise ValueError
+        value = kind(value)  # the browser sends numbers from inputs as strings
+        if not math.isfinite(value) or not low <= value <= high:
+            raise ValueError
+        return value
+    return check
+
+def one_of(*choices):
+    def check(value):
+        value = str(value).lower()
+        if value not in choices:
+            raise ValueError
+        return value
+    return check
+
+def text(max_length, pattern=r'.*'):
+    def check(value):
+        if not isinstance(value, str) or len(value) > max_length or not re.fullmatch(pattern, value):
+            raise ValueError
+        return value
+    return check
+
+def list_of_text(max_items, max_length):
+    def check(value):
+        if not isinstance(value, list) or len(value) > max_items:
+            raise ValueError
+        return [text(max_length)(item) for item in value]
+    return check
+
+# The only fields a user may change. Everything else in the request is ignored,
+# above all 'id' and 'user_id', which decide whose settings these are.
+EDITABLE_SETTINGS = {
+    'keyboard_layout': one_of(*LAYOUTS),
+    'user_learning_layout': one_of(*LAYOUTS),
+    'font_size': one_of('small', 'medium', 'large'),
+    'show_keyboard': boolean,
+    'key_press_sound': boolean,
+    'completion_sound': boolean,
+    'error_sound': boolean,
+    'background_music_enabled': boolean,
+    'background_music_volume': number(float, 0, 1),
+    'background_music_track': text(200),
+    'show_success_rate': boolean,
+    'show_average_time': boolean,
+    'enable_error_heatmap': boolean,
+    'typing_speed_goal': number(int, 1, 400),
+    'accuracy_goal': number(int, 0, 100),
+    'custom_lessons': list_of_text(100, 500),
+    'email_notifications': boolean,
+    'app_notifications': boolean,
+    'reminders_enabled': boolean,
+    'reminders_time': text(5, r'([01]\d|2[0-3]):[0-5]\d'),
+}
+
+def validated_settings(data):
+    if not isinstance(data, dict):
+        settings_ns.abort(400, 'No data provided')
+    changes = {}
+    for name, check in EDITABLE_SETTINGS.items():
+        if data.get(name) is None:
+            continue
+        try:
+            changes[name] = check(data[name])
+        except (TypeError, ValueError, OverflowError):
+            settings_ns.abort(400, f"Please check the value for {name.replace('_', ' ')}.")
+    return changes
+
+def get_or_create_settings(user_id):
+    settings = Setting.query.filter_by(user_id=user_id).first()
+    if not settings:
+        settings = Setting(user_id=user_id)
+        db.session.add(settings)
+    return settings
+
 
 ############### Routes ################
 
 @settings_ns.route('/all')
 class Settings(Resource):
-    @settings_ns.marshal_with(setting_model)
     @login_required
+    @settings_ns.marshal_with(setting_model)
     def get(self):
-        session_token = request.cookies.get('session')
-        print("session cookie: ",request.cookies.get('session'))
-        if not session_token:
-            return {"message":"Unauthorized"}, 401
-        user_id = session.get('user_id')
-        username = session.get('username')
-        email = session.get('email')
-
-        # Log for debugging
-        print(f"Session check - token: {session_token}, user_id: {user_id}")
-        
-        if not user_id:
-            return {"message": "Invalid session token. Not logged in."}, 401
-        #search for user settings with user id in db
-        settings = Setting.query.filter_by(user_id=user_id).first()
-        if not settings:
-            #create default settings for user
-            settings = Setting(user_id=user_id)
-            db.session.add(settings)
-            db.session.commit()
-            settings = Setting.query.filter_by(user_id=user_id).first()
-        return settings,200
-    
-    @settings_ns.marshal_with(setting_model)
-    @settings_ns.expect(setting_model)
-    @login_required
-    def put(self):
-        session_token = request.cookies.get('session')
-        if not session_token:
-            return {"message": "Unauthorized"}, 401
-        
-        user_id = session.get('user_id')
-        if not user_id:
-            return {"message": "Invalid session token. Not logged in."}, 401
-        
-        data = request.get_json()
-        print("data: ", data)
-        settings = Setting.query.filter_by(user_id=user_id).first()
-
-        if not settings:
-            settings = Setting(user_id=user_id)
-            db.session.add(settings)
-        else:
-            # Manually update each field
-            for key, value in data.items():
-                setattr(settings, key, value)
-        
+        settings = get_or_create_settings(session['user_id'])
         db.session.commit()
-        return {"message": "Settings updated successfully"}, 200
+        return settings, 200
 
+    @login_required
+    @settings_ns.expect(setting_model)
+    @settings_ns.marshal_with(setting_model)
+    def put(self):
+        changes = validated_settings(request.get_json(silent=True))
+        settings = get_or_create_settings(session['user_id'])
+        for name, value in changes.items():
+            setattr(settings, name, value)
+        db.session.commit()
+        return settings, 200

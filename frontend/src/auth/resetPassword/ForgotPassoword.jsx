@@ -1,73 +1,62 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Cookies from 'js-cookie';
 import Form from 'react-bootstrap/Form';
-import Card from 'react-bootstrap/Card';
-import ErrorMessage from "../../components/common/ErrorMessage";
-import SuccessMessage from "../../components/common/SuccessMessage";
+import AuthCard from '../AuthCard';
+import { accountFrom } from '../accountFrom';
+import ErrorMessage from '../../components/common/ErrorMessage';
+import FormField from '../../components/common/FormField';
+import SubmitButton from '../../components/common/SubmitButton';
 import baseApi from '../../hooks/baseApi';
-import Cookies from 'js-cookie';  
+import { errorText } from '../../hooks/errorText';
+import ROUTES from '../../Routes';
 
 const ForgotPassword = () => {
-    const [username, setUsername] = useState('');
+    const [name, setName] = useState('');
     const [error, setError] = useState(null);
-    const [message, setMessage] = useState(null);
+    const [sending, setSending] = useState(false);
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
-        Cookies.set('forgot_password_username', username);
         e.preventDefault();
+        const account = accountFrom(name);
         setError(null);
-        setMessage(null);
+        setSending(true);
         try {
-            const api = baseApi();
-            const response = await api.post('/auth/reset_forgotten_password_request', { username: username }, { withCredentials: true });
-            if (response.status === 201) {
-                setMessage(response.data.message);
-                setTimeout(() => navigate('/reset-password-confirm'), 500);
-            }
+            const response = await baseApi().post('/auth/reset_forgotten_password_request', account);
+            // The next page needs one of the two, so an old value of the other must go
+            ['username', 'email'].forEach((key) => {
+                if (account[key]) Cookies.set(`forgot_password_${key}`, account[key]);
+                else Cookies.remove(`forgot_password_${key}`);
+            });
+            navigate(ROUTES.RESET_PASSWORD_CONFIRM, { state: { notice: response.data.message } });
         } catch (error) {
-            console.log("Error all: ", error.response);
-            const errorMessage = error.response?.data?.message || 'An error occurred! Please try again after some time.';
-            console.error("Error: ", errorMessage);
-            setError(errorMessage);
+            setError(errorText(error));
+            setSending(false);
         }
-    }
+    };
 
     return (
-        <>
-        <Card className="shadow p-4">
-            <div className='text-center'>
-            <h3>Forgot Password? Recover Your Account with Username</h3>
-            </div>
-           
-            <div className="row mb-3 text-center">  
-                <div className="col-4"></div>
-                <Form className="col-4" onSubmit={handleSubmit}>
-               
-                    <Form.Group controlId="Username">
-                        <Form.Control
-                            placeholder="Enter your username"
-                            type="text"
-                            value={username}
-                            autoComplete="username"
-                            onChange={(e) => setUsername(e.target.value)}
-                        />
-                    </Form.Group>
-                    <Card.Footer>
-                        <Link to="/forgot-password-email">Can't Remember your Username? Try Your Email Here</Link>
-                    </Card.Footer>
-                    <Card.Footer>
-                        Don't have an account? <Link to="/signup">Signup</Link> here!
-                    </Card.Footer>
-                    <button type="submit">Request Code</button>
-                    {error && <ErrorMessage message={error} />}
-                    {message && <SuccessMessage message={message} />}
-                </Form>
-                <div className="col-4"></div>
-            </div>
-        </Card>
-        </>
+        <AuthCard title="Reset Your Password">
+            <Form onSubmit={handleSubmit}>
+                <FormField
+                    id="Account"
+                    label="Username or Email"
+                    help="We'll email you a code to set a new password."
+                    required
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                />
+                <ErrorMessage message={error} />
+                <SubmitButton loading={sending} loadingText="Sending...">Email Me a Code</SubmitButton>
+                <div className="text-center">
+                    Don&apos;t have an account? <Link to={ROUTES.SIGNUP}>Sign Up</Link>
+                </div>
+            </Form>
+        </AuthCard>
     );
-}
+};
 
 export default ForgotPassword;
