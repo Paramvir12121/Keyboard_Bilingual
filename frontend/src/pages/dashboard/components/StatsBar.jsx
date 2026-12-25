@@ -1,6 +1,6 @@
 import React from 'react';
-import { Container, Row, Col } from 'react-bootstrap';
 import GoalReached from '../../../components/common/GoalReached';
+import StatList from '../../../components/common/StatList';
 
 /** Rounded, because a tenth of a word per minute means nothing. */
 const averageOf = (values) => {
@@ -31,22 +31,9 @@ const StatsBar = ({ userTypingData, userSettingsData }) => {
       && ['Average Accuracy', `${accuracy}%`, <GoalReached key="accuracy" value={accuracy} goal={userSettingsData.accuracy_goal} />],
     userSettingsData.show_average_time
       && ['Average Time', `${averageOf(userTypingData.map((result) => result.completion_time))} sec`],
-  ].filter(Boolean);
+  ];
 
-  return (
-    <div className="stats-bar">
-      <Container>
-        <Row as="dl" className="justify-content-center align-items-center">
-          {stats.map(([name, value, goalReached]) => (
-            <Col xs={6} md className="text-center" key={name}>
-              <dt>{name}</dt>
-              <dd>{value} {goalReached}</dd>
-            </Col>
-          ))}
-        </Row>
-      </Container>
-    </div>
-  );
+  return <StatList className="stats-bar" stats={stats} />;
 };
 
 export default StatsBar;

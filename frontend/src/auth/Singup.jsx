@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { flushSync } from 'react-dom';
 import baseApi from "../hooks/baseApi";
 import { useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import Form from 'react-bootstrap/Form';
+import useFormErrors from '../hooks/useFormErrors';
 import { errorText } from '../hooks/errorText';
+import FormField from '../components/common/FormField';
 import SubmitButton from '../components/common/SubmitButton';
 import { Link } from 'react-router-dom';
 import ROUTES from '../Routes';
@@ -13,9 +14,9 @@ import { PASSWORD_ERROR, PASSWORD_RULES, isValidPassword } from './passwordRules
 import ErrorMessage from '../components/common/ErrorMessage';
 
 const FIELDS = [
-    { name: 'email', label: 'Email', type: 'email', placeholder: 'Enter your email', autoComplete: 'email', maxLength: 120 },
-    { name: 'username', label: 'Username', type: 'text', placeholder: 'Enter your username', autoComplete: 'username', maxLength: 80 },
-    { name: 'password', label: 'Password', type: 'password', placeholder: 'Enter your password', autoComplete: 'new-password', hint: PASSWORD_RULES },
+    { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', maxLength: 120 },
+    { name: 'username', label: 'Username', type: 'text', autoComplete: 'username', autoCapitalize: 'none', maxLength: 80 },
+    { name: 'password', label: 'Password', type: 'password', autoComplete: 'new-password', help: PASSWORD_RULES },
 ];
 
 /** The messages for the wrong fields, in the order of the form. */
@@ -42,7 +43,7 @@ const Signup = () => {
         password: ''
     });
 
-    const [formErrors, setFormErrors] = useState({});
+    const [formErrors, showErrors] = useFormErrors();
     const [errorMessage, setErrorMessage] = useState('');
     const [loading, setLoading] = useState(false);
 
@@ -60,16 +61,9 @@ const Signup = () => {
         setErrorMessage('');
 
         const form = e.target;
-        const showErrors = (errors) => {
-            // flushSync: the message has to be there when the field gets the focus, to be read out with it
-            flushSync(() => setFormErrors(errors));
-            const [firstWrongField] = Object.keys(errors);
-            if (firstWrongField) form.elements[firstWrongField].focus();
-            return !!firstWrongField;
-        };
         // Phone keyboards add a space after a suggested word
         const signup = { ...formData, email: formData.email.trim(), username: formData.username.trim() };
-        if (showErrors(validate(signup))) return;
+        if (showErrors(form, validate(signup))) return;
 
         setLoading(true);
 
@@ -83,7 +77,7 @@ const Signup = () => {
         } catch (error) {
             setLoading(false);
             const field = error.response?.data?.field; // which one is taken
-            if (field) showErrors({ [field]: errorText(error) });
+            if (field) showErrors(form, { [field]: errorText(error) });
             else setErrorMessage(errorText(error));
         }
     };
@@ -91,31 +85,19 @@ const Signup = () => {
     return (
         <AuthCard title="Sign Up">
             <Form noValidate onSubmit={handleSignup}>
-                {FIELDS.map(({ name, label, hint, ...field }) => {
-                    const error = formErrors[name];
-                    const showHint = hint && !error;
-                    return (
-                        <Form.Group controlId={name} className="mb-3" key={name}>
-                            <Form.Label>{label}</Form.Label>
-                            <Form.Control
-                                {...field}
-                                name={name}
-                                value={formData[name]}
-                                onChange={handleChange}
-                                isInvalid={!!error}
-                                aria-invalid={!!error}
-                                aria-describedby={error || showHint ? `${name}-message` : undefined}
-                            />
-                            {showHint && <Form.Text id={`${name}-message`}>{hint}</Form.Text>}
-                            {error && (
-                                <Form.Control.Feedback type="invalid" id={`${name}-message`}>{error}</Form.Control.Feedback>
-                            )}
-                        </Form.Group>
-                    );
-                })}
+                {FIELDS.map(({ name, ...field }) => (
+                    <FormField
+                        key={name}
+                        id={name}
+                        name={name}
+                        value={formData[name]}
+                        onChange={handleChange}
+                        error={formErrors[name]}
+                        {...field}
+                    />
+                ))}
 
-                {errorMessage && <ErrorMessage message={errorMessage} />}
-                <br />
+                <ErrorMessage message={errorMessage} />
                 <SubmitButton loading={loading} loadingText="Signing up...">Sign Up</SubmitButton>
 
                 <p className="text-center">

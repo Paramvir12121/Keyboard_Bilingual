@@ -3,7 +3,14 @@ import { Alert, Button, Container, Card } from 'react-bootstrap';
 import baseApi from '../../../hooks/baseApi';
 import { errorText } from '../../../hooks/errorText';
 import GoalReached from '../../common/GoalReached';
+import StatList from '../../common/StatList';
 import SingleKeyboard from '../../keyboard/SingleKeyboard';
+
+/** 'E' for a key missed once, 'E (3 times)' for more. */
+const nameAndCount = ([key, count]) => {
+    const name = key === ' ' ? 'Space' : key.toUpperCase();
+    return count > 1 ? `${name} (${count} times)` : name;
+};
 
 const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboardLayout, learningLayout }) => {
     const [saveError, setSaveError] = useState('');
@@ -49,6 +56,8 @@ const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboa
     // The text field that had the focus is gone. Not on a button: the user may still be typing.
     useEffect(() => headingRef.current?.focus(), []);
 
+    const speed = Math.round(stats.wpm);
+    const accuracy = Math.round(stats.accuracy);
     const missed = Object.entries(stats.errorKeys).sort((a, b) => b[1] - a[1]);
 
     return (
@@ -66,19 +75,16 @@ const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboa
             <Card>
                 <Card.Body className='results-card'>
                     <h2 ref={headingRef} tabIndex={-1}>Lesson Results</h2>
-                    <div><strong>Speed:</strong> {Math.round(stats.wpm)} WPM <GoalReached value={Math.round(stats.wpm)} goal={speedGoal} /></div>
-                    <div><strong>Accuracy:</strong> {Math.round(stats.accuracy)}% <GoalReached value={Math.round(stats.accuracy)} goal={accuracyGoal} /></div>
-                    <div><strong>Mistakes:</strong> {stats.errors}</div>
-                    <div><strong>Letters and Spaces Typed:</strong> {stats.typed}</div>
-                    <div><strong>Time:</strong> {Math.round(stats.seconds)} seconds</div>
-                    {missed.length > 0 && (
-                        <div>
-                            <strong>Keys You Missed:</strong>
-                            {missed.map(([key, count]) => (
-                                <div key={key}>{key === ' ' ? 'Space' : key.toUpperCase()}: {count}</div>
-                            ))}
-                        </div>
-                    )}
+                    <StatList
+                        stats={[
+                            ['Speed', `${speed} WPM`, <GoalReached key="speed" value={speed} goal={speedGoal} />],
+                            ['Accuracy', `${accuracy}%`, <GoalReached key="accuracy" value={accuracy} goal={accuracyGoal} />],
+                            ['Time', `${Math.round(stats.seconds)} sec`],
+                            ['Letters and Spaces Typed', stats.typed],
+                            ['Mistakes', stats.errors],
+                            missed.length > 0 && ['Keys You Missed', missed.map(nameAndCount).join(', ')],
+                        ]}
+                    />
                 </Card.Body>
             </Card>
             {showHeatmap && missed.length > 0 && (

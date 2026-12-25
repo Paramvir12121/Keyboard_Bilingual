@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import Form from 'react-bootstrap/Form';
 import { errorText } from '../../hooks/errorText';
 import SubmitButton from '../../components/common/SubmitButton';
+import FormField from '../../components/common/FormField';
+import { accountFrom } from '../accountFrom';
 import { cleanCode } from '../cleanCode';
 import AuthCard from '../AuthCard';
 import { PASSWORD_ERROR, PASSWORD_RULES, isValidPassword } from '../passwordRules';
@@ -36,8 +38,7 @@ const ResetPasswordConfirm = () => {
             return;
         }
         setSending(true);
-        const typed = account.trim();
-        const user = isRemembered ? remembered : { [typed.includes('@') ? 'email' : 'username']: typed };
+        const user = isRemembered ? remembered : accountFrom(account);
         try {
             const response = await baseApi().post('/auth/reset_forgotten_password_confirmation', {
                 ...user, verificationCode: cleanCode(code), password,
@@ -56,40 +57,36 @@ const ResetPasswordConfirm = () => {
             {state?.notice && !error && <SuccessMessage message={state.notice} />}
             <Form onSubmit={handleSubmit}>
                 {!isRemembered && (
-                    <Form.Group controlId="Account" className="mb-3">
-                        <Form.Label>Username or Email</Form.Label>
-                        <Form.Control
-                            type="text"
-                            required
-                            value={account}
-                            autoComplete="username"
-                            onChange={(e) => setAccount(e.target.value)}
-                        />
-                    </Form.Group>
+                    <FormField
+                        id="Account"
+                        label="Username or Email"
+                        required
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        value={account}
+                        onChange={(e) => setAccount(e.target.value)}
+                    />
                 )}
-                <Form.Group controlId="VerificationCode" className="mb-3">
-                    <Form.Label>Verification Code</Form.Label>
-                    <Form.Control
-                        type="text"
-                        required
-                        value={code}
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        onChange={(e) => setCode(e.target.value)}
-                    />
-                </Form.Group>
-                <Form.Group controlId="Password" className="mb-3">
-                    <Form.Label>New Password</Form.Label>
-                    <Form.Control
-                        type="password"
-                        required
-                        autoComplete="new-password"
-                        aria-describedby="password-rules"
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                    <Form.Text id="password-rules">{PASSWORD_RULES}</Form.Text>
-                </Form.Group>
-                {error && <ErrorMessage message={error} />}
+                <FormField
+                    id="VerificationCode"
+                    label="Verification Code"
+                    required
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                />
+                <FormField
+                    id="Password"
+                    label="New Password"
+                    help={PASSWORD_RULES}
+                    type="password"
+                    required
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                />
+                <ErrorMessage message={error} />
                 <SubmitButton loading={sending} loadingText="Saving...">Set New Password</SubmitButton>
                 <div className="text-center">
                     Didn&apos;t get a code? <Link to={ROUTES.FORGOT_PASSWORD}>Request a new one</Link>

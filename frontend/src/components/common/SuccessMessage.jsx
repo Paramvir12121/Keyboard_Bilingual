@@ -1,11 +1,6 @@
+/** Good news doesn't interrupt what a screen reader is saying; an ErrorMessage does. */
+const SuccessMessage = ({ message }) => (
+    message ? <div className="alert alert-success" role="status">{message}</div> : null
+);
 
-
-const SucessMessage = ({ message }) => {
-
-    return (
-        message ? <div className="alert alert-success" role="alert">{message}</div> : null
-    );
-}
-
-export default SucessMessage;
-
+export default SuccessMessage;

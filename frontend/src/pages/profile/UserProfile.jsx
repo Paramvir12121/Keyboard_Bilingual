@@ -5,6 +5,7 @@ import { Card, Button, Modal } from 'react-bootstrap';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
 import { errorText } from '../../hooks/errorText';
+import StatList from '../../components/common/StatList';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import { layoutName } from '../../components/keyboard/keyboardLayouts';
@@ -54,11 +55,15 @@ const UserProfile = () => {
                 <Card.Body>
                     {/* bdi: a name in Arabic or Hebrew must not reorder the text around it */}
                     <Card.Title as="h2" className="profile-header">Welcome, <bdi>{user.username}</bdi>!</Card.Title>
-                    <Card.Text className="profile-details"><strong>Email:</strong> {user.email}</Card.Text>
-                    <Card.Text className="profile-details"><strong>Learning Layout:</strong> {layoutName(settings.user_learning_layout)}</Card.Text>
-                    <Card.Text className="profile-details"><strong>Keyboard Layout:</strong> {layoutName(settings.keyboard_layout)}</Card.Text>
-                    <Card.Text className="profile-details"><strong>Lessons Completed:</strong> {progress}%</Card.Text>
-                    <Card.Text className="profile-details"><strong>Speed Goal:</strong> {settings.typing_speed_goal} WPM</Card.Text>
+                    <StatList
+                        stats={[
+                            ['Email', user.email],
+                            ['Learning Layout', layoutName(settings.user_learning_layout)],
+                            ['Keyboard Layout', layoutName(settings.keyboard_layout)],
+                            ['Lessons Completed', `${progress}%`],
+                            ['Speed Goal', `${settings.typing_speed_goal} WPM`],
+                        ]}
+                    />
                     <Button variant="danger" onClick={() => setConfirmDelete(true)}>
                         Delete Profile
                     </Button>

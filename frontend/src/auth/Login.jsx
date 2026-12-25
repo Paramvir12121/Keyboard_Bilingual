@@ -6,6 +6,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Context } from "../App";
 import Form from 'react-bootstrap/Form';
 import { errorText } from '../hooks/errorText';
+import FormField from '../components/common/FormField';
 import SubmitButton from '../components/common/SubmitButton';
 import { startLocalSession } from "./localSession";
 import Cookies from 'js-cookie';
@@ -21,8 +22,6 @@ const Login = () => {
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const { state } = useLocation();
-    // Why the user is here: from the page before, or because a page needs a login
-    const notice = state?.notice || (state?.returnTo && 'Please log in to continue.');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -56,34 +55,31 @@ const Login = () => {
 
     return (
         <AuthCard title="Log In">
-            {notice && !error && <SuccessMessage message={notice} />}
+            {!error && <SuccessMessage message={state?.notice} />}
+            {!error && state?.returnTo && <p className="text-center">Please log in to continue.</p>}
             <Form onSubmit={handleSubmit}>
-                <Form.Group controlId="username" className="mb-3">
-                    <Form.Label>Username</Form.Label>
-                    <Form.Control
-                        type="text"
-                        value={username}
-                        autoComplete="username"
-                        onChange={(e) => setUsername(e.target.value)}
-                        required
-                        disabled={loading} // Disable input when loading
-                    />
-                </Form.Group>
+                <FormField
+                    id="username"
+                    label="Username"
+                    required
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    disabled={loading}
+                />
+                <FormField
+                    id="password"
+                    label="Password"
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={loading}
+                />
 
-                <Form.Group controlId="password" className="mb-3">
-                    <Form.Label>Password</Form.Label>
-                    <Form.Control
-                        type="password"
-                        value={password}
-                        autoComplete="current-password"
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        disabled={loading} // Disable input when loading
-                    />
-                </Form.Group>
-
-                {error && <ErrorMessage message={error} />}
-                <br />
+                <ErrorMessage message={error} />
                 <SubmitButton loading={loading} loadingText="Logging in...">Log In</SubmitButton>
                 <div className="text-center">
                     <Link to={ROUTES.FORGOT_PASSWORD}>Forgot your password?</Link><br />

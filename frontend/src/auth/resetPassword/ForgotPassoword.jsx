@@ -1,63 +1,62 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Cookies from 'js-cookie';
 import Form from 'react-bootstrap/Form';
-import { errorText } from '../../hooks/errorText';
-import SubmitButton from '../../components/common/SubmitButton';
 import AuthCard from '../AuthCard';
-import ROUTES from '../../Routes';
-import ErrorMessage from "../../components/common/ErrorMessage";
+import { accountFrom } from '../accountFrom';
+import ErrorMessage from '../../components/common/ErrorMessage';
+import FormField from '../../components/common/FormField';
+import SubmitButton from '../../components/common/SubmitButton';
 import baseApi from '../../hooks/baseApi';
-import Cookies from 'js-cookie';  
+import { errorText } from '../../hooks/errorText';
+import ROUTES from '../../Routes';
 
 const ForgotPassword = () => {
-    const [username, setUsername] = useState('');
+    const [name, setName] = useState('');
     const [error, setError] = useState(null);
     const [sending, setSending] = useState(false);
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        // The next page needs one of the two, so an old value of the other must go
-        Cookies.set('forgot_password_username', username.trim());
-        Cookies.remove('forgot_password_email');
+        const account = accountFrom(name);
         setError(null);
-        setSending(true); // stays on until the next page: each request sends an email, and only a few are allowed
+        setSending(true);
         try {
-            const api = baseApi();
-            const response = await api.post('/auth/reset_forgotten_password_request', { username: username.trim() }, { withCredentials: true });
-            if (response.status === 201) {
-                navigate(ROUTES.RESET_PASSWORD_CONFIRM, { state: { notice: response.data.message } });
-            }
+            const response = await baseApi().post('/auth/reset_forgotten_password_request', account);
+            // The next page needs one of the two, so an old value of the other must go
+            ['username', 'email'].forEach((key) => {
+                if (account[key]) Cookies.set(`forgot_password_${key}`, account[key]);
+                else Cookies.remove(`forgot_password_${key}`);
+            });
+            navigate(ROUTES.RESET_PASSWORD_CONFIRM, { state: { notice: response.data.message } });
         } catch (error) {
             setError(errorText(error));
             setSending(false);
         }
-    }
+    };
 
     return (
         <AuthCard title="Reset Your Password">
             <Form onSubmit={handleSubmit}>
-                <p id="reset-help">We&apos;ll email you a code to set a new password.</p>
-                <Form.Group controlId="Username" className="mb-3">
-                    <Form.Label>Username</Form.Label>
-                    <Form.Control
-                        type="text"
-                        required
-                        value={username}
-                        autoComplete="username"
-                        aria-describedby="reset-help"
-                        onChange={(e) => setUsername(e.target.value)}
-                    />
-                </Form.Group>
-                {error && <ErrorMessage message={error} />}
+                <FormField
+                    id="Account"
+                    label="Username or Email"
+                    help="We'll email you a code to set a new password."
+                    required
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                />
+                <ErrorMessage message={error} />
                 <SubmitButton loading={sending} loadingText="Sending...">Email Me a Code</SubmitButton>
                 <div className="text-center">
-                    Can&apos;t remember your username? <Link to={ROUTES.FORGOT_PASSWORD_EMAIL}>Use your email</Link><br />
                     Don&apos;t have an account? <Link to={ROUTES.SIGNUP}>Sign Up</Link>
                 </div>
             </Form>
         </AuthCard>
     );
-}
+};
 
 export default ForgotPassword;

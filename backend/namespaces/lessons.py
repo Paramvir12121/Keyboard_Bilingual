@@ -98,6 +98,10 @@ def handle_errors(f):
     return decorated_function
 
 
+# What the website calls these numbers
+RESULT_NAMES = {'score': 'speed', 'completion_time': 'time', 'errors': 'number of mistakes'}
+
+
 def bounded_number(data, name, high):
     """A finite number from 0 to high. The browser sends some of these as strings."""
     try:
@@ -105,7 +109,7 @@ def bounded_number(data, name, high):
     except (TypeError, ValueError):
         value = math.nan
     if not 0 <= value <= high:  # also false for NaN
-        lessons_ns.abort(400, f'The {name.replace("_", " ")} of this result is not possible.')
+        lessons_ns.abort(400, f'The {RESULT_NAMES.get(name, name)} of this result is not possible.')
     return value
 
 def error_keys_to_text(error_keys):

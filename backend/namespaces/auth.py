@@ -387,7 +387,10 @@ def username_for_reset(data):
     if data.get('username'):
         return required_text(data, 'username')[0]
     email, = required_text(data, 'email')
-    user = User.query.filter(func.lower(User.email) == email.strip().lower()).first()
+    email = email.strip().lower()
+    # The website sends everything with an @ as an email address, but usernames may have one too
+    user = (User.query.filter(func.lower(User.email) == email).first()
+            or User.query.filter(func.lower(User.username) == email).first())
     return user.username if user else None
 
 

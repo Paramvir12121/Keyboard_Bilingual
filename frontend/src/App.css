@@ -63,9 +63,21 @@
   --content-width: min(90%, 1320px);
   --typing-width: 60rem;
 
-  /* Spacing */
-  --padding-card: 1.5rem;
-  --padding-container: 2rem;
+  /* Spacing: 4, 8, 16, 24, 32, 48 and 64 px */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+
+  /* Text sizes. Headings on the landing page grow with the screen. */
+  --text-s: 0.9rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.75rem;
 
   /* Transition. Not "all": the focus outline has to appear at once. */
   --transition-ease: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
@@ -138,7 +150,7 @@ body {
 .skip-link {
   background-color: var(--primary-color);
   color: var(--on-accent-color);
-  padding: 0.5rem 1rem;
+  padding: var(--space-xs) var(--space-s);
 }
 
 /* Over the header, instead of pushing the page down when it gets the focus */
@@ -151,9 +163,9 @@ body {
 
 footer {
   color: var(--text-color); /* White */
-  padding: 1rem;
+  padding: var(--space-s);
   text-align: center;
-  font-size: 0.9rem;
+  font-size: var(--text-s);
   margin-top: auto; /* Pushes the footer to the bottom */
 }
 
@@ -165,13 +177,13 @@ footer p {
 .message-page {
   max-width: 40rem;
   margin: 15vh auto;
-  padding: 0 1rem;
+  padding: 0 var(--space-s);
   text-align: center;
 }
 
 .message-page p {
   color: var(--text-dim-color);
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-m);
   text-wrap: balance;
 }
 
@@ -187,7 +199,7 @@ footer p {
   height: 40px;
   border-radius: 4px;
   display: block;
-  margin: 20px auto;
+  margin: var(--space-s) auto;
   position: relative;
   background: currentColor;
   color: var(--text-color);
@@ -268,8 +280,8 @@ footer p {
   --bs-btn-disabled-color: var(--fill-text);
   --bs-btn-focus-box-shadow: var(--button-shadow); /* the outline above shows the focus */
 
-  --bs-btn-padding-y: 0.5rem;
-  --bs-btn-padding-x: 1.5rem;
+  --bs-btn-padding-y: var(--space-xs);
+  --bs-btn-padding-x: var(--space-m);
   --bs-btn-border-radius: var(--std-border-radius);
 
   box-shadow: var(--button-shadow);
@@ -361,8 +373,8 @@ input[type="range"], input[type="radio"] {
 /* <<<<<<<<<<< HEADER >>>>>>>>>>>>> */
 
 .navbar {
-  --bs-navbar-padding-y: 0.25rem;
-  --bs-navbar-padding-x: 1rem;
+  --bs-navbar-padding-y: var(--space-2xs);
+  --bs-navbar-padding-x: var(--space-s);
   --bs-navbar-color: var(--text-color);
   --bs-navbar-hover-color: var(--primary-color);
   --bs-navbar-active-color: var(--text-color);
@@ -376,13 +388,13 @@ input[type="range"], input[type="radio"] {
 }
 
 .navbar .nav-link {
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-2xs) var(--space-xs);
 }
 
 /* Keeps the logo and both buttons on one line */
 @media (max-width: 575.98px) {
   .navbar .btn {
-    --bs-btn-padding-x: 1rem;
+    --bs-btn-padding-x: var(--space-s);
   }
 }
 
@@ -392,15 +404,15 @@ input[type="range"], input[type="radio"] {
   --bs-dropdown-link-color: var(--text-color);
   --bs-dropdown-link-hover-color: var(--text-color);
   --bs-dropdown-link-hover-bg: rgba(255, 255, 255, 0.1); /* Slightly lighter hover effect */
-  --bs-dropdown-font-size: 0.9rem;
+  --bs-dropdown-font-size: var(--text-s);
   --bs-dropdown-border-radius: var(--std-border-radius);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   max-width: min(20rem, 90vw);
 }
 
 .small-logout-btn {
-  --bs-btn-padding-y: 0.25rem;
-  --bs-btn-font-size: 0.9rem;
+  --bs-btn-padding-y: var(--space-2xs);
+  --bs-btn-font-size: var(--text-s);
   --bs-btn-border-radius: var(--minor-border-radius);
 }
 
@@ -454,19 +466,19 @@ input[type="range"], input[type="radio"] {
 .auth-card {
   width: 100%;
   max-width: 420px;
-  padding: 1.5rem;
+  padding: var(--space-m);
 }
 
 @media (max-width: 575.98px) {
   .auth-card {
-    padding: 0.5rem;
+    padding: var(--space-xs);
   }
 }
 
 /* <<<<<<<<<<< SETUP >>>>>>>>>>>>> */
 
 .first-login-message, .setup {
-  padding: 20px;
+  padding: var(--space-s);
   text-align: center;
 }
 
@@ -478,19 +490,19 @@ input[type="range"], input[type="radio"] {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
+  gap: var(--space-s);
+  margin-bottom: var(--space-l);
 }
 
 .layout-choices legend, .setup-question {
   color: var(--text-color);
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-s);
 }
 
 .layout-choice {
   flex: 0 1 200px;
-  padding: 1rem;
+  padding: var(--space-s);
   border: 2px solid var(--input-border-color);
   border-radius: var(--std-border-radius);
   background-color: var(--background-color);
@@ -511,9 +523,9 @@ input[type="range"], input[type="radio"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--space-xs);
   color: var(--text-color);
-  font-size: 1.25rem;
+  font-size: var(--text-l);
 }
 
 .layout-choice input {
@@ -531,8 +543,8 @@ input[type="range"], input[type="radio"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 1rem;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-s);
 }
 
 .speed-goal input {
@@ -551,51 +563,57 @@ input[type="range"], input[type="radio"] {
   }
 
   .names-only {
-    gap: 0.5rem;
+    gap: var(--space-xs);
   }
 
   .names-only .layout-choice {
     flex: 1 1 calc(50% - 0.25rem);
-    padding: 0.75rem 0.5rem;
+    padding: 0.75rem var(--space-xs);
   }
 
   .names-only .layout-choice-name {
-    font-size: 1.1rem;
+    font-size: var(--text-m);
   }
+}
+
+/* <<<<<<<<<<< NAMES AND VALUES >>>>>>>>>>>>> */
+
+.stat-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-s);
+  margin: 0;
+  text-align: center;
+}
+
+/* When something follows, such as a button */
+.stat-list:not(:last-child) {
+  margin-bottom: var(--space-m);
+}
+
+.stat-list dt {
+  font-weight: normal;
+  color: var(--text-dim-color);
+}
+
+.stat-list dd {
+  margin: 0;
+  color: var(--text-color);
 }
 
 /* <<<<<<<<<<< DASHBOARD >>>>>>>>>>>>> */
 
 .stats-bar {
-  background-color: var(--tertiary-color); /* Dark Slate Grey */
-  padding: 1rem;
+  background-color: var(--tertiary-color);
+  padding: var(--space-s);
   border-radius: var(--std-border-radius);
   box-shadow: var(--button-shadow);
 }
 
-.stats-bar dl {
-  margin-bottom: 0;
-}
-
-.stats-bar .col-6 {
-  padding: 0.5rem;
-}
-
-.stats-bar dt {
-  font-weight: normal;
-  color: var(--text-color); /* White */
-}
-
-.stats-bar dd {
-  margin-bottom: 0;
-  color: var(--text-dim-color); /* Light Grey */
-  font-size: 0.9rem;
-}
-
 .graph-card {
-  padding: var(--padding-card);
-  margin-top: 1rem;
-  margin-bottom: 1rem;
+  padding: var(--space-m);
+  margin-top: var(--space-s);
+  margin-bottom: var(--space-s);
 }
 
 .graph-plot {
@@ -609,29 +627,32 @@ input[type="range"], input[type="radio"] {
   }
 
   .graph-card {
-    padding: 1rem;
-    margin-block: 0.5rem;
+    padding: var(--space-s);
+    margin-block: var(--space-xs);
   }
 }
 
 /* The words and the icon say it too */
 .goal-reached {
   color: var(--success-color);
-  font-size: 0.9rem;
+  font-size: var(--text-s);
   white-space: nowrap;
 }
 
-.graph-axis-labels {
-  color: var(--text-dim-color); /* Light Grey for axis labels */
+.graph-tooltip {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--minor-border-radius);
 }
 
 /* <<<<<<<<<<< LESSON LIST >>>>>>>>>>>>> */
 
 /* Sidebar (topic column) styling */
 .nav-column {
-  margin-top: 3rem;
+  margin-top: var(--space-xl);
   background-color: rgba(44, 44, 44, 0.8);
-  padding: 1rem;
+  padding: var(--space-s);
   border-radius: var(--std-border-radius); /* Slightly rounded corners */
   overflow-y: auto; /* Enable scrolling for long lists */
 }
@@ -648,9 +669,9 @@ input[type="range"], input[type="radio"] {
   .nav-column {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    padding: 0.5rem;
+    gap: var(--space-xs);
+    margin-top: var(--space-s);
+    padding: var(--space-xs);
   }
 
   .nav-column .topic-button {
@@ -672,11 +693,11 @@ input[type="range"], input[type="radio"] {
   --fill-hover: var(--raised-hover-color);
   --fill-text: var(--text-color);
   --bs-btn-padding-y: 0.75rem;
-  --bs-btn-padding-x: 1rem;
+  --bs-btn-padding-x: var(--space-s);
   --bs-btn-border-radius: var(--minor-border-radius);
   display: block;
   width: 100%;
-  margin-top: 0.5rem;
+  margin-top: var(--space-xs);
   text-align: left; /* Align text to the left for a more button-like appearance */
 }
 
@@ -687,22 +708,22 @@ input[type="range"], input[type="radio"] {
 }
 
 .lesson-list-column {
-  margin-top: 3rem;
-  padding: 1.5rem;
+  margin-top: var(--space-xl);
+  padding: var(--space-m);
   border-radius: var(--std-border-radius);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Slight shadow */
 }
 
 .lesson-list-column h2 {
   text-transform: uppercase;
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   border-bottom: 2px solid var(--line-color);
 }
 
 @media (max-width: 767.98px) {
   .lesson-list-column {
-    margin-top: 1rem;
-    padding: 0.5rem;
+    margin-top: var(--space-s);
+    padding: var(--space-xs);
   }
 }
 
@@ -711,7 +732,7 @@ input[type="range"], input[type="radio"] {
   border-radius: var(--std-border-radius);
   background-color: var(--tertiary-color); /* Dark Slate Grey */
   color: var(--text-color); /* White */
-  margin-bottom: 20px;
+  margin-bottom: var(--space-s);
   transition: var(--transition-ease);
   overflow: hidden; /* Ensure the card's content doesn't overflow */
 }
@@ -749,7 +770,7 @@ input[type="range"], input[type="radio"] {
 /* Left side of the card for lesson info */
 .lesson-info {
   flex: 3;
-  padding: 15px;
+  padding: var(--space-s);
 }
 
 /* Right side of the card for completed lesson info */
@@ -757,7 +778,7 @@ input[type="range"], input[type="radio"] {
   flex: 1;
   background-color: var(--primary-tint-color); /* quieter than the lessons that are still to do */
   color: var(--text-color);
-  padding: 15px;
+  padding: var(--space-s);
   display: flex;
   flex-direction: column;
   justify-content: center; /* Center the content vertically */
@@ -772,7 +793,7 @@ input[type="range"], input[type="radio"] {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
-    padding: 0.5rem 15px;
+    padding: var(--space-xs) var(--space-s);
   }
 
   .completed-lesson-right p {
@@ -783,18 +804,18 @@ input[type="range"], input[type="radio"] {
 /* <<<<<<<<<<< TYPING >>>>>>>>>>>>> */
 
 .timer-card {
-  font-size: 1rem;
+  font-size: var(--text-m);
   text-wrap: nowrap;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  margin-bottom: 1rem;
+  padding-left: var(--space-s);
+  padding-right: var(--space-s);
+  margin-bottom: var(--space-s);
   display: inline-block; /* Makes the card size fit its content */
 }
 
 .text-display-card {
-  font-size: 1.5rem;
-  margin-top: 1rem;
-  margin-bottom: 1rem;
+  font-size: var(--text-xl);
+  margin-top: var(--space-s);
+  margin-bottom: var(--space-s);
 }
 
 .text-display-card:focus-within {
@@ -813,8 +834,8 @@ input[type="range"], input[type="radio"] {
 }
 
 .typing-hint {
-  margin: 0.5rem 0 0;
-  font-size: 1rem;
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-m);
 }
 
 /* Only where there is no mouse, so most likely no real keyboard either */
@@ -967,8 +988,8 @@ input[type="range"], input[type="radio"] {
   flex-wrap: wrap;
   justify-content: space-evenly;
   align-items: center;
-  gap: 1rem;
-  margin-top: 1rem;
+  gap: var(--space-s);
+  margin-top: var(--space-s);
 }
 
 @media (max-width: 575.98px) {
@@ -996,51 +1017,51 @@ input[type="range"], input[type="radio"] {
 
 .hero-heading {
   font-size: clamp(2rem, 9vw, 3.5rem);
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-s);
   line-height: 1.2;
   text-wrap: balance;
 }
 
 .hero-subheading {
   font-size: clamp(1.2rem, 3vw, 1.5rem);
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-l);
   color: #E6E6E6; /* readable on both ends of the gradient */
 }
 
 .cta-button {
-  --bs-btn-font-size: 1.2rem;
+  --bs-btn-font-size: var(--text-l);
   --bs-btn-padding-y: 0.75rem;
-  --bs-btn-padding-x: 2rem;
+  --bs-btn-padding-x: var(--space-l);
 }
 
 .features-section {
-  padding: 4rem 0;
+  padding: var(--space-2xl) 0;
 }
 
 .layout-explained {
-  padding: 4rem 0 0;
+  padding: var(--space-2xl) 0 0;
   text-align: center;
 }
 
 .layout-explained .section-title {
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-s);
 }
 
 .layout-explained p {
   max-width: 40rem;
   margin: 0 auto;
-  font-size: 1.2rem;
+  font-size: var(--text-l);
   color: var(--text-dim-color);
 }
 
 .section-title {
   font-size: clamp(1.75rem, 7vw, 2.5rem);
-  margin-bottom: 3rem;
+  margin-bottom: var(--space-xl);
   text-align: center;
 }
 
 .feature-card {
-  padding: var(--padding-card);
+  padding: var(--space-m);
   text-align: center;
   height: 100%;
 }
@@ -1048,24 +1069,24 @@ input[type="range"], input[type="radio"] {
 .feature-icon {
   width: 60px;
   height: 60px;
-  margin: 0 auto 1rem;
+  margin: 0 auto var(--space-s);
   border-radius: 50%;
   background: var(--primary-tint-color);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   color: var(--primary-hover-color);
 }
 
 .feature-title {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-s);
 }
 
 .testimonials-section {
   background: var(--tertiary-color);
-  padding: 4rem 0;
+  padding: var(--space-2xl) 0;
 }
 
 .testimonial {
@@ -1075,12 +1096,12 @@ input[type="range"], input[type="radio"] {
 }
 
 .testimonial blockquote {
-  font-size: 1.35rem;
+  font-size: var(--text-l);
   color: var(--text-dim-color);
 }
 
 .landing-cta {
-  padding: 3rem 1rem;
+  padding: var(--space-xl) var(--space-s);
   text-align: center;
 }
 
@@ -1092,12 +1113,12 @@ input[type="range"], input[type="radio"] {
   align-items: center;
   justify-content: center;
   min-height: 80vh;
-  padding: var(--padding-container) 0;
+  padding: var(--space-l) 0;
 }
 
 .profile-title {
   font-size: 2.5rem;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-s);
   font-family: var(--header-font);
   text-align: center;
 }
@@ -1105,25 +1126,13 @@ input[type="range"], input[type="radio"] {
 .profile-card {
   max-width: 500px;
   width: 100%;
-  padding: var(--padding-card);
+  padding: var(--space-m);
   text-align: center;
 }
 
 .profile-header {
-  font-size: 1.75rem;
-  margin-bottom: 15px;
-}
-
-.profile-details {
-  margin: 10px 0;
-}
-
-.error-message {
-  color: var(--error-light-color);
-}
-
-.loading-message {
-  color: var(--text-dim-color);
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-s);
 }
 
 /* The Stripe page, which is switched off */

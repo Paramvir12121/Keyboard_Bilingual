@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { flushSync } from 'react-dom';
-import { Container, Row, Col, Form, Card } from 'react-bootstrap';
+import { Container, Form, Card } from 'react-bootstrap';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import SubmitButton from '../../components/common/SubmitButton';
 import { errorText } from '../../hooks/errorText';
+import useFormErrors from '../../hooks/useFormErrors';
 import useLoad from '../../hooks/useLoad';
+import { SettingRow, SwitchRow } from './SettingRow';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import { useNavigate } from 'react-router-dom';
 import ROUTES from '../../Routes';
@@ -22,7 +23,7 @@ const Settings = () => {
     const { fetchSettings, updateSettings } = useFetchSettings(false);
     const { data: saved, error, reload } = useLoad(fetchSettings);
     const [changes, setChanges] = useState({});
-    const [formErrors, setFormErrors] = useState({});
+    const [formErrors, showErrors] = useFormErrors();
     const [saveError, setSaveError] = useState('');
     const [saving, setSaving] = useState(false);
     const navigate = useNavigate();
@@ -43,13 +44,7 @@ const Settings = () => {
                 errors[name] = `Enter a whole number from ${min} to ${max}.`;
             }
         });
-        const form = event.currentTarget;
-        flushSync(() => setFormErrors(errors)); // the message has to be there when the field gets the focus
-        const [firstWrongField] = Object.keys(errors);
-        if (firstWrongField) {
-            form.elements[firstWrongField].focus();
-            return;
-        }
+        if (showErrors(event.currentTarget, errors)) return;
 
         setSaving(true);
         try {
@@ -69,31 +64,24 @@ const Settings = () => {
                 <Card className="mb-4">
                     <Card.Header as="h2" className="h6">Layouts</Card.Header>
                     <Card.Body>
-                    <Form.Group as={Row} className="mb-3" controlId="learning-layout">
-                            <Form.Label column sm={3}>Learning Layout</Form.Label>
-                            <Col sm={9}>
-                                <Form.Select
-                                    value={settings.user_learning_layout}
-                                    aria-describedby="user-learning-layout-help"
-                                    onChange={e => handleChange('user_learning_layout', e.target.value)}>
-                                    {LAYOUTS.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
-                                </Form.Select>
-                                <Form.Text id="user-learning-layout-help">The lessons are made for this layout.</Form.Text>
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3" controlId="keyboard-layout">
-                            <Form.Label column sm={3}>Keyboard Layout</Form.Label>
-                            <Col sm={9}>
-                                <Form.Select
-                                    value={settings.keyboard_layout}
-                                    aria-describedby="keyboard-layout-help"
-                                    onChange={e => handleChange('keyboard_layout', e.target.value)}>
-                                    {LAYOUTS.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
-                                </Form.Select>
-                                <Form.Text id="keyboard-layout-help">What your keyboard types now. Lessons work without changing it.</Form.Text>
-                            </Col>
-                        </Form.Group>
-                        
+                        <SettingRow id="learning-layout" label="Learning Layout" help="The lessons are made for this layout.">
+                            <Form.Select
+                                value={settings.user_learning_layout}
+                                aria-describedby="learning-layout-message"
+                                onChange={(event) => handleChange('user_learning_layout', event.target.value)}
+                            >
+                                {LAYOUTS.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+                            </Form.Select>
+                        </SettingRow>
+                        <SettingRow id="keyboard-layout" label="Keyboard Layout" help="What your keyboard types now. Lessons work without changing it.">
+                            <Form.Select
+                                value={settings.keyboard_layout}
+                                aria-describedby="keyboard-layout-message"
+                                onChange={(event) => handleChange('keyboard_layout', event.target.value)}
+                            >
+                                {LAYOUTS.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+                            </Form.Select>
+                        </SettingRow>
                         {/* <Form.Group as={Row} className="mb-3">
                             <Form.Label column sm={3}>Font Size</Form.Label>
                             <Col sm={9}>
@@ -108,16 +96,12 @@ const Settings = () => {
                                 </Form.Control>
                             </Col>
                         </Form.Group> */}
-                        <Form.Group as={Row} className="mb-3" controlId="show-keyboard">
-                            <Form.Label column sm={3}>Show Keyboard</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.show_keyboard}
-                                    onChange={e => handleChange('show_keyboard', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
+                        <SwitchRow
+                            id="show-keyboard"
+                            label="Show Keyboard"
+                            checked={settings.show_keyboard}
+                            onChange={(value) => handleChange('show_keyboard', value)}
+                        />
                     </Card.Body>
                 </Card>
 
@@ -195,36 +179,24 @@ const Settings = () => {
                 <Card className="mb-4">
                     <Card.Header as="h2" className="h6">Results</Card.Header>
                     <Card.Body>
-                        <Form.Group as={Row} className="mb-3" controlId="show-success-rate">
-                            <Form.Label column sm={3}>Show Average Accuracy</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.show_success_rate}
-                                    onChange={e => handleChange('show_success_rate', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3" controlId="show-average-time">
-                            <Form.Label column sm={3}>Show Average Time</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.show_average_time}
-                                    onChange={e => handleChange('show_average_time', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
-                        <Form.Group as={Row} className="mb-3" controlId="error-heatmap">
-                            <Form.Label column sm={3}>Mark Missed Keys on a Keyboard</Form.Label>
-                            <Col sm={9}>
-                                <Form.Check
-                                    type="switch"
-                                    checked={settings.enable_error_heatmap}
-                                    onChange={e => handleChange('enable_error_heatmap', e.target.checked)}
-                                />
-                            </Col>
-                        </Form.Group>
+                        <SwitchRow
+                            id="show-success-rate"
+                            label="Show Average Accuracy"
+                            checked={settings.show_success_rate}
+                            onChange={(value) => handleChange('show_success_rate', value)}
+                        />
+                        <SwitchRow
+                            id="show-average-time"
+                            label="Show Average Time"
+                            checked={settings.show_average_time}
+                            onChange={(value) => handleChange('show_average_time', value)}
+                        />
+                        <SwitchRow
+                            id="error-heatmap"
+                            label="Mark Missed Keys on a Keyboard"
+                            checked={settings.enable_error_heatmap}
+                            onChange={(value) => handleChange('enable_error_heatmap', value)}
+                        />
                     </Card.Body>
                 </Card>
 
@@ -233,23 +205,19 @@ const Settings = () => {
                     <Card.Header as="h2" className="h6">Goals</Card.Header>
                     <Card.Body>
                         {GOALS.map(({ name, id, label, min, max }) => (
-                            <Form.Group as={Row} className="mb-3" controlId={id} key={name}>
-                                <Form.Label column sm={3}>{label}</Form.Label>
-                                <Col sm={9}>
-                                    <Form.Control
-                                        type="number"
-                                        name={name}
-                                        min={min}
-                                        max={max}
-                                        value={settings[name]}
-                                        onChange={e => handleChange(name, e.target.value)}
-                                        isInvalid={!!formErrors[name]}
-                                        aria-invalid={!!formErrors[name]}
-                                        aria-describedby={formErrors[name] ? `${id}-error` : undefined}
-                                    />
-                                    <Form.Control.Feedback type="invalid" id={`${id}-error`}>{formErrors[name]}</Form.Control.Feedback>
-                                </Col>
-                            </Form.Group>
+                            <SettingRow key={name} id={id} label={label} error={formErrors[name]}>
+                                <Form.Control
+                                    type="number"
+                                    name={name}
+                                    min={min}
+                                    max={max}
+                                    value={settings[name]}
+                                    onChange={(event) => handleChange(name, event.target.value)}
+                                    isInvalid={!!formErrors[name]}
+                                    aria-invalid={!!formErrors[name]}
+                                    aria-describedby={formErrors[name] ? `${id}-message` : undefined}
+                                />
+                            </SettingRow>
                         ))}
                     </Card.Body>
                 </Card>

@@ -1,12 +1,12 @@
 // SetupPage.jsx
 import React, { useState } from 'react';
-import Button from 'react-bootstrap/Button';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import { useNavigate } from 'react-router-dom';
 import baseApi from '../../hooks/baseApi';
 import { errorText } from '../../hooks/errorText';
 import ROUTES from '../../Routes';
 import { LAYOUTS } from '../../components/keyboard/keyboardLayouts';
+import SubmitButton from '../../components/common/SubmitButton';
 import ErrorMessage from '../../components/common/ErrorMessage';
 
 const LayoutChoices = ({ name, question, help, value, onChange, showDescriptions }) => (
@@ -127,9 +127,7 @@ const SetupPage = ({ closeOverlay }) => {
           <p>Your goal: {speedGoal} words per minute (WPM). You can change it in Settings at any time.</p>
 
           <ErrorMessage message={error} />
-          <Button type="submit" disabled={saving}>
-            {saving ? 'Saving...' : 'Start Your First Lesson'}
-          </Button>
+          <SubmitButton loading={saving} loadingText="Saving..." className="">Start Your First Lesson</SubmitButton>
         </>
       )}
     </form>

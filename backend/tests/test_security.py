@@ -342,3 +342,20 @@ def test_supabase_address_always_requires_ssl():
     assert require_ssl('postgresql://h/db') == 'postgresql://h/db?sslmode=require'
     assert require_ssl('postgresql://h/db?a=b') == 'postgresql://h/db?a=b&sslmode=require'
     assert require_ssl('postgresql://h/db?sslmode=verify-full') == 'postgresql://h/db?sslmode=verify-full'
+
+
+def test_reset_finds_a_username_that_looks_like_an_email(app, browser, cognito):
+    with app.app_context():
+        db.session.add(User(username='Bo@home', email='bo@x.com'))
+        db.session.commit()
+    path = '/auth/reset_forgotten_password_request'
+    assert browser().post(path, json={'email': 'bo@home'}).status_code == 201
+    assert cognito.named('forgot_password')[-1]['Username'] == 'Bo@home'
+
+
+def test_reset_prefers_the_email_address_over_such_a_username(app, alice, browser, cognito):
+    with app.app_context():
+        db.session.add(User(username='alice@x.com', email='other@x.com'))
+        db.session.commit()
+    browser().post('/auth/reset_forgotten_password_request', json={'email': 'alice@x.com'})
+    assert cognito.named('forgot_password')[-1]['Username'] == 'alice'
