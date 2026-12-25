@@ -1,5 +1,5 @@
--- Run once in the Supabase dashboard: SQL Editor > New query > paste > Run.
--- It is safe to run again, e.g. after adding a table.
+-- setup_database.py runs this. To run it by hand: Supabase dashboard > SQL Editor > New query >
+-- paste > Run. It is safe to run again, e.g. after adding a table.
 --
 -- Supabase publishes the "public" schema through its own REST API. Without Row Level
 -- Security, anyone who has the project's anon key can read and change these tables there,

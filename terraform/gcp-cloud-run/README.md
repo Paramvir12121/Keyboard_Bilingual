@@ -1,27 +1,47 @@
-How to Set api_domain_name
-There are several ways to set this variable:
+# keyboardbilingual.com on Google Cloud Run
 
-Option 1: Create a terraform.tfvars file
-Create a file named terraform.tfvars in your gcp-cloud-run directory:
+`./deploy.sh` in the main folder does everything. It prepares what Terraform needs and then runs Terraform here.
 
-Option 2: Provide it during terraform apply
-Option 3: Use environment variables
-Domain Structure Best Practices
-For a typical web application:
+| File | What it does |
+|---|---|
+| `images.tf` | Builds the two images and pushes them, if the code has changed |
+| `database.tf` | Runs `backend/setup_database.py` as a Cloud Run job, before the backend is updated |
+| `backend.tf`, `frontend.tf` | The two services |
+| `variables.tf` | Addresses and names. Nothing secret |
+| `imports.tf` | Connects Terraform to the services that existed before |
 
-Main website: Either use the root domain (keyboardbilingual.com) or a www subdomain (www.keyboardbilingual.com)
-API subdomain: Use a descriptive subdomain like api.keyboardbilingual.com
-DNS Configuration in Cloudflare
-Make sure you've configured these DNS records in Cloudflare:
+## Where things are kept
 
-CNAME record for your API subdomain pointing to your Cloud Run backend service URL:
+| What | Where |
+|---|---|
+| The backend's settings (the lines in `backend/.env.example`) | Secret Manager. `deploy.sh` finds the secret by its contents |
+| The database address with its password | Secret Manager, `database-uri` |
+| Terraform's records | The private bucket `apis-419919-terraform-state` |
 
-Name: api
-Target: Your backend service URL (e.g., backend-service-abc123.run.app)
-Proxy status: Proxied (orange cloud)
-CNAME record for your frontend domain pointing to your Cloud Run frontend service URL:
+The settings in `backend.tf` win over the same names in the secret.
 
-Name: www (or @ for root domain)
-Target: Your frontend service URL (e.g., frontend-service-xyz789.run.app)
-Proxy status: Proxied (orange cloud)
-By setting these values correctly, your application will have proper domain names configured for both frontend and backend services, maintaining HTTPS throughout.
+## Changing the database password
+
+Add the new Session pooler address, with the password in it, as a new version. It stays invisible while you paste it:
+
+```bash
+read -rsp "New address: " ADDRESS; printf %s "$ADDRESS" | gcloud secrets versions add database-uri --project=apis-419919 --data-file=-
+```
+
+Then run `./deploy.sh`. It tries the new address before the backend gets it. Replace `@ # / ? & %` in the password with `%40 %23 %2F %3F %26 %25`.
+
+## Changing another setting
+
+In [Secret Manager](https://console.cloud.google.com/security/secret-manager?project=apis-419919), open the secret, choose **New version**, and paste all the lines with your change. Then run `./deploy.sh`.
+
+## Going back to an older version
+
+```bash
+git checkout COMMIT && ./deploy.sh
+```
+
+The commit has to be one that has `deploy.sh`. `git checkout main` brings you back. For older ones, use **Manage traffic** on the service's page in Cloud Run.
+
+## Domains
+
+The domains point to the services through Cloud Run's domain mappings and the DNS records, which Terraform doesn't manage. It refuses to delete the services, because that would drop their domains.
