@@ -94,13 +94,12 @@ def create_app(config_to_use):
     # Without this, app.logger drops everything below WARNING outside debug mode
     app.logger.setLevel(logging.INFO)
 
-    allowed_urls = [
-        config_to_use.WEBSITE_URL,  # Website URL
-        config_to_use.ALLOWED_ORIGIN_PROD,  # Production domain
+    allowed_origins = [
+        origin_of(config_to_use.WEBSITE_URL),  # Website URL
+        origin_of(config_to_use.ALLOWED_ORIGIN_PROD),  # Production domain
     ]
     if app.debug:
-        allowed_urls.append(config_to_use.ALLOWED_ORIGIN_LOCAL)
-    allowed_origins = [origin_of(url) for url in allowed_urls]
+        allowed_origins.append(origin_of(config_to_use.ALLOWED_ORIGIN_LOCAL))
 
     CORS(app, 
          supports_credentials=True, 

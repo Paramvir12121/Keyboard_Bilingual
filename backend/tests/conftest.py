@@ -27,7 +27,7 @@ os.environ.update(
     COGNITO_REGION='us-east-1', USER_POOL_ID='pool', COGNITO_CLIENT_ID='client',
     COGNITO_DOMAIN='domain', SUPABASE_URI_SECONDARY='postgresql://unused', DEBUG='False',
     WEBSITE_URL='https://keyboardbilingual.com', ALLOWED_ORIGIN_PROD='https://front.run.app',
-    TRUSTED_PROXY_COUNT='1', RATELIMIT_STORAGE_URI='memory://',
+    TRUSTED_PROXY_COUNT='2', RATELIMIT_STORAGE_URI='memory://',
 )
 
 import rollbar  # noqa: E402

@@ -87,6 +87,9 @@ The deployment uses a two-step process to handle the circular dependency between
 2. Deploy frontend service that references backend URL
 3. Update backend with a new revision that includes CORS settings with the frontend URL
 
+### Vercel
+keyboardbilingual.com is served by Vercel from the `frontend` folder. `frontend/vercel.json` passes `/api/*` on to the Cloud Run backend, so the login cookie belongs to the site's own domain; browsers such as Safari block it otherwise. If the backend's address changes, update it there.
+
 ## 🛠️ Local Development
 
 ### Prerequisites

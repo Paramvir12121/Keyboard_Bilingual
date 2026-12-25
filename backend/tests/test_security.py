@@ -170,12 +170,15 @@ def test_malformed_logins_are_rejected(browser, body):
 
 
 def test_login_attempts_are_limited(browser):
+    # Vercel puts the visitor's address first, then Cloud Run adds Vercel's
     client = browser()
-    assert [login(client, 'alice', 'wrong').status_code for _ in range(11)] == [401] * 10 + [429]
-    assert 'Too many attempts' in login(client).get_json()['message']
+    here = {'X-Forwarded-For': '203.0.113.1, 76.76.21.21'}
+    elsewhere = {'X-Forwarded-For': '203.0.113.9, 76.76.21.21'}
+    assert [login(client, 'alice', 'wrong', headers=here).status_code for _ in range(11)] == [401] * 10 + [429]
+    assert 'Too many attempts' in login(client, headers=here).get_json()['message']
     # Someone else, and the same person at another address, can still log in
-    assert login(client, 'bob').status_code == 200
-    assert login(browser(), 'alice', headers={'X-Forwarded-For': '203.0.113.9'}).status_code == 200
+    assert login(client, 'bob', headers=here).status_code == 200
+    assert login(browser(), 'alice', headers=elsewhere).status_code == 200
 
 
 def test_delete_profile_removes_only_your_data(app, alice, browser, cognito):

@@ -36,9 +36,12 @@ class Config:
     ALLOWED_ORIGIN_LOCAL = config('ALLOWED_ORIGIN_LOCAL', default='http://localhost:5173')
     ALLOWED_ORIGIN_PROD = config('ALLOWED_ORIGIN_PROD', default='https://frontend-service-743073512588.us-east1.run.app')
     WEBSITE_URL = config('WEBSITE_URL',default= "https://keyboardbilingual.com",)
-    # How many proxies in front of the app add to X-Forwarded-For. Cloud Run adds one;
-    # use 2 if Cloudflare is proxying in front of it.
-    TRUSTED_PROXY_COUNT = config('TRUSTED_PROXY_COUNT', cast=int, default=1)
+    # How many proxies in front of the app add to X-Forwarded-For. The site calls the API
+    # through Vercel (frontend/vercel.json), which adds the visitor, and then Cloud Run adds
+    # Vercel. With 1, all visitors would share Vercel's address and its rate limits.
+    # Someone calling Cloud Run directly can fake the address, so Cognito's own limit on
+    # failed logins still matters.
+    TRUSTED_PROXY_COUNT = config('TRUSTED_PROXY_COUNT', cast=int, default=2)
     # In memory, each running instance counts separately. Use a redis:// URL to share.
     RATELIMIT_STORAGE_URI = config('RATELIMIT_STORAGE_URI', default='memory://')
     # Session rows hold login tokens, so expired ones are deleted (on average once per
