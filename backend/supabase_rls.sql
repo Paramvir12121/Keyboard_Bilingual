@@ -14,7 +14,8 @@ declare
     app_table text;
 begin
     foreach app_table in array array[
-        'user', 'lessons', 'user_lessons', 'settings', 'payments', 'sessions', 'alembic_version'
+        'user', 'lessons', 'user_lessons', 'settings', 'payments', 'story_progress', 'practice_results',
+        'sessions', 'alembic_version'
     ] loop
         if to_regclass(format('public.%I', app_table)) is not null then
             execute format('alter table public.%I enable row level security', app_table);

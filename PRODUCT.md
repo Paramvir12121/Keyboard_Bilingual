@@ -17,11 +17,12 @@ You keep both layouts. You learn a new one without losing the one you already us
 
 ## Operating Context
 - Sign up, choose the layout to learn and the layout of the physical keyboard, then set a typing speed goal.
-- The dashboard leads with the next lesson, then shows statistics and all lessons grouped by topic. A lesson shows the text and an on-screen keyboard, followed by a results page.
+- The dashboard leads with the next lesson, then what there is besides lessons, then statistics and all lessons grouped by topic. A lesson shows the text and an on-screen keyboard, followed by a results page.
 - Lessons are made for a physical keyboard. On a phone, tapping the text opens the phone's keyboard, which works but does not teach finger positions.
 
 ## Capabilities and Constraints
 - Layouts offered: QWERTY, Colemak, Colemak DH, Dvorak and Workman. Each has 47 lessons that only use keys taught so far, plus three shared speed tests. 14 of the 47 are mindful lessons: calm, connected texts to type slowly (two after each row, eight in the topic Mindful Practice). Their descriptions say what to pay attention to and make no health claims.
+- Besides lessons: Switch Training (lines that take turns between the new and the old layout), Weak Keys (words with the keys missed most in the last 30 results), Stories (five books whose copyright has ended; the place is saved after every passage and works in every browser) and Word Puzzles (Finger Code and Word Hunt, without a clock; nothing about them is stored).
 - Terms used in the product: "learning layout" (the one being learned) and "keyboard layout" (the one on the physical keyboard).
 - Built with React, React Bootstrap and Vite.
 - The website is a test, not a commercial product. The home and signup pages say so and ask visitors not to sign up yet (`testNotice` in `frontend/src/main.jsx`).

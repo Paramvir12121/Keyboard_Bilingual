@@ -152,6 +152,33 @@ class Setting(db.Model):
     #     db.session.commit()
 
 
+class StoryProgress(db.Model):
+    """Where someone stopped in a story, so that they can go on in another browser."""
+    __tablename__ = 'story_progress'
+    __table_args__ = (db.UniqueConstraint('user_id', 'story'),)
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    story = db.Column(db.String(50), nullable=False)  # the folder in frontend/public/story-texts
+    chapter = db.Column(db.Integer, nullable=False, default=0)  # both count from 0
+    passage = db.Column(db.Integer, nullable=False, default=0)
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class PracticeResult(db.Model):
+    """A result from anything that isn't a lesson: see KINDS in namespaces/practice.py."""
+    __tablename__ = 'practice_results'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    kind = db.Column(db.String(20), nullable=False)
+    layout = db.Column(db.String(50), nullable=False)  # the one being learned
+    score = db.Column(db.Integer, nullable=False, default=0)  # words per minute
+    accuracy = db.Column(db.Integer, nullable=False, default=0)  # percent
+    old_score = db.Column(db.Integer)  # switch training: words per minute on the old layout
+    slowdown = db.Column(db.Integer)  # switch training: percent slower just after a switch
+    error_keys = db.Column(db.String(200), nullable=False, default='')  # as in user_lessons
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
 class Payment(db.Model):
     __tablename__ = 'payments'
     id = db.Column(db.Integer, primary_key=True)

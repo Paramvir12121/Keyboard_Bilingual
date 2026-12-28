@@ -14,7 +14,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from exts import db, limiter
-from models import Payment, Setting, User, UserLesson
+from models import Payment, PracticeResult, Setting, StoryProgress, User, UserLesson
 
 
 
@@ -487,7 +487,7 @@ class DeleteProfile(Resource):
         user = db.session.get(User, session['user_id'])
         if not user:
             return {"message": "User not found"}, 404
-        for model in (UserLesson, Setting, Payment):
+        for model in (UserLesson, Setting, Payment, StoryProgress, PracticeResult):
             model.query.filter_by(user_id=user.id).delete()
         db.session.delete(user)
         db.session.flush()

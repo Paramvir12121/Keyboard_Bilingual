@@ -1,0 +1,423 @@
+[
+ {
+  "id": "dracula",
+  "title": "Dracula",
+  "author": "Bram Stoker",
+  "year": 1897,
+  "description": "Letters and diaries about a count in Transylvania who never eats.",
+  "chapters": [
+   {
+    "title": "1. Jonathan Harker's Journal",
+    "passages": 148
+   },
+   {
+    "title": "2. Jonathan Harker's Journal - Continued",
+    "passages": 133
+   },
+   {
+    "title": "3. Jonathan Harker's Journal - Continued",
+    "passages": 138
+   },
+   {
+    "title": "4. Jonathan Harker's Journal - Continued",
+    "passages": 134
+   },
+   {
+    "title": "5. Letter from Miss Mina Murray to Miss Lucy Westenra",
+    "passages": 81
+   },
+   {
+    "title": "6. Mina Murray's Journal",
+    "passages": 132
+   },
+   {
+    "title": "7. Cutting from \"The Dailygraph,\" 8 August",
+    "passages": 143
+   },
+   {
+    "title": "8. Mina Murray's Journal",
+    "passages": 147
+   },
+   {
+    "title": "9. Letter, Mina Harker to Lucy Westenra",
+    "passages": 135
+   },
+   {
+    "title": "10. Letter, Dr. Seward to Hon. Arthur Holmwood",
+    "passages": 134
+   },
+   {
+    "title": "11. Lucy Westenra's Diary",
+    "passages": 121
+   },
+   {
+    "title": "12. Dr. Seward's Diary",
+    "passages": 168
+   },
+   {
+    "title": "13. Dr. Seward's Diary - Continued",
+    "passages": 154
+   },
+   {
+    "title": "14. Mina Harker's Journal",
+    "passages": 145
+   },
+   {
+    "title": "15. Dr. Seward's Diary - Continued",
+    "passages": 134
+   },
+   {
+    "title": "16. Dr. Seward's Diary - Continued",
+    "passages": 108
+   },
+   {
+    "title": "17. Dr. Seward's Diary - Continued",
+    "passages": 135
+   },
+   {
+    "title": "18. Dr. Seward's Diary",
+    "passages": 165
+   },
+   {
+    "title": "19. Jonathan Harker's Journal",
+    "passages": 136
+   },
+   {
+    "title": "20. Jonathan Harker's Journal",
+    "passages": 139
+   },
+   {
+    "title": "21. Dr. Seward's Diary",
+    "passages": 141
+   },
+   {
+    "title": "22. Jonathan Harker's Journal",
+    "passages": 133
+   },
+   {
+    "title": "23. Dr. Seward's Diary",
+    "passages": 132
+   },
+   {
+    "title": "24. Dr. Seward's Phonograph Diary, Spoken by Van Helsing",
+    "passages": 141
+   },
+   {
+    "title": "25. Dr. Seward's Diary",
+    "passages": 149
+   },
+   {
+    "title": "26. Dr. Seward's Diary",
+    "passages": 168
+   },
+   {
+    "title": "27. Mina Harker's Journal",
+    "passages": 187
+   }
+  ]
+ },
+ {
+  "id": "the-war-of-the-worlds",
+  "title": "The War of the Worlds",
+  "author": "H. G. Wells",
+  "year": 1898,
+  "description": "Something from Mars lands in the English countryside.",
+  "chapters": [
+   {
+    "title": "1. The Eve of the War",
+    "passages": 57
+   },
+   {
+    "title": "2. The Falling Star",
+    "passages": 34
+   },
+   {
+    "title": "3. On Horsell Common",
+    "passages": 24
+   },
+   {
+    "title": "4. The Cylinder Opens",
+    "passages": 29
+   },
+   {
+    "title": "5. The Heat-Ray",
+    "passages": 38
+   },
+   {
+    "title": "6. The Heat-Ray in the Chobham Road",
+    "passages": 23
+   },
+   {
+    "title": "7. How I Reached Home",
+    "passages": 33
+   },
+   {
+    "title": "8. Friday Night",
+    "passages": 26
+   },
+   {
+    "title": "9. The Fighting Begins",
+    "passages": 50
+   },
+   {
+    "title": "10. In the Storm",
+    "passages": 60
+   },
+   {
+    "title": "11. At the Window",
+    "passages": 49
+   },
+   {
+    "title": "12. What I Saw of the Destruction of Weybridge and Shepperton",
+    "passages": 98
+   },
+   {
+    "title": "13. How I Fell in with the Curate",
+    "passages": 43
+   },
+   {
+    "title": "14. In London",
+    "passages": 102
+   },
+   {
+    "title": "15. What Had Happened in Surrey",
+    "passages": 79
+   },
+   {
+    "title": "16. The Exodus from London",
+    "passages": 113
+   },
+   {
+    "title": "17. The \"Thunder Child\"",
+    "passages": 87
+   },
+   {
+    "title": "18. Under Foot",
+    "passages": 65
+   },
+   {
+    "title": "19. What We Saw from the Ruined House",
+    "passages": 94
+   },
+   {
+    "title": "20. The Days of Imprisonment",
+    "passages": 50
+   },
+   {
+    "title": "21. The Death of the Curate",
+    "passages": 37
+   },
+   {
+    "title": "22. The Stillness",
+    "passages": 24
+   },
+   {
+    "title": "23. The Work of Fifteen Days",
+    "passages": 32
+   },
+   {
+    "title": "24. The Man on Putney Hill",
+    "passages": 126
+   },
+   {
+    "title": "25. Dead London",
+    "passages": 75
+   },
+   {
+    "title": "26. Wreckage",
+    "passages": 47
+   },
+   {
+    "title": "27. The Epilogue",
+    "passages": 37
+   }
+  ]
+ },
+ {
+  "id": "the-adventures-of-sherlock-holmes",
+  "title": "The Adventures of Sherlock Holmes",
+  "author": "Arthur Conan Doyle",
+  "year": 1892,
+  "description": "Twelve cases, each of them a story of its own.",
+  "chapters": [
+   {
+    "title": "1. A Scandal in Bohemia",
+    "passages": 196
+   },
+   {
+    "title": "2. The Red-Headed League",
+    "passages": 223
+   },
+   {
+    "title": "3. A Case of Identity",
+    "passages": 174
+   },
+   {
+    "title": "4. The Boscombe Valley Mystery",
+    "passages": 227
+   },
+   {
+    "title": "5. The Five Orange Pips",
+    "passages": 177
+   },
+   {
+    "title": "6. The Man with the Twisted Lip",
+    "passages": 216
+   },
+   {
+    "title": "7. The Adventure of the Blue Carbuncle",
+    "passages": 186
+   },
+   {
+    "title": "8. The Adventure of the Speckled Band",
+    "passages": 242
+   },
+   {
+    "title": "9. The Adventure of the Engineer's Thumb",
+    "passages": 201
+   },
+   {
+    "title": "10. The Adventure of the Noble Bachelor",
+    "passages": 197
+   },
+   {
+    "title": "11. The Adventure of the Beryl Coronet",
+    "passages": 228
+   },
+   {
+    "title": "12. The Adventure of the Copper Beeches",
+    "passages": 240
+   }
+  ]
+ },
+ {
+  "id": "alices-adventures-in-wonderland",
+  "title": "Alice's Adventures in Wonderland",
+  "author": "Lewis Carroll",
+  "year": 1865,
+  "description": "A girl follows a rabbit down a hole.",
+  "chapters": [
+   {
+    "title": "1. Down the Rabbit-Hole",
+    "passages": 52
+   },
+   {
+    "title": "2. The Pool of Tears",
+    "passages": 49
+   },
+   {
+    "title": "3. A Caucus-Race and a Long Tale",
+    "passages": 42
+   },
+   {
+    "title": "4. The Rabbit Sends in a Little Bill",
+    "passages": 62
+   },
+   {
+    "title": "5. Advice from a Caterpillar",
+    "passages": 57
+   },
+   {
+    "title": "6. Pig and Pepper",
+    "passages": 62
+   },
+   {
+    "title": "7. A Mad Tea-Party",
+    "passages": 53
+   },
+   {
+    "title": "8. The Queen's Croquet-Ground",
+    "passages": 61
+   },
+   {
+    "title": "9. The Mock Turtle's Story",
+    "passages": 56
+   },
+   {
+    "title": "10. The Lobster Quadrille",
+    "passages": 46
+   },
+   {
+    "title": "11. Who Stole the Tarts?",
+    "passages": 48
+   },
+   {
+    "title": "12. Alice's Evidence",
+    "passages": 52
+   }
+  ]
+ },
+ {
+  "id": "the-time-machine",
+  "title": "The Time Machine",
+  "author": "H. G. Wells",
+  "year": 1895,
+  "description": "A dinner guest arrives late, back from the far future.",
+  "chapters": [
+   {
+    "title": "1. Introduction",
+    "passages": 43
+   },
+   {
+    "title": "2. The Machine",
+    "passages": 34
+   },
+   {
+    "title": "3. The Time Traveller Returns",
+    "passages": 49
+   },
+   {
+    "title": "4. Time Travelling",
+    "passages": 53
+   },
+   {
+    "title": "5. In the Golden Age",
+    "passages": 44
+   },
+   {
+    "title": "6. The Sunset of Mankind",
+    "passages": 60
+   },
+   {
+    "title": "7. A Sudden Shock",
+    "passages": 57
+   },
+   {
+    "title": "8. Explanation",
+    "passages": 113
+   },
+   {
+    "title": "9. The Morlocks",
+    "passages": 56
+   },
+   {
+    "title": "10. When Night Came",
+    "passages": 63
+   },
+   {
+    "title": "11. The Palace of Green Porcelain",
+    "passages": 63
+   },
+   {
+    "title": "12. In the Darkness",
+    "passages": 63
+   },
+   {
+    "title": "13. The Trap of the White Sphinx",
+    "passages": 25
+   },
+   {
+    "title": "14. The Further Vision",
+    "passages": 53
+   },
+   {
+    "title": "15. The Time Traveller's Return",
+    "passages": 12
+   },
+   {
+    "title": "16. After the Story",
+    "passages": 40
+   }
+  ]
+ }
+]

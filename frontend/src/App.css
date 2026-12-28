@@ -1179,6 +1179,230 @@ h1 + .topics {
   }
 }
 
+/* <<<<<<<<<<< BESIDES LESSONS >>>>>>>>>>>>> */
+
+.more-practice {
+  margin-block: var(--space-l);
+}
+
+.more-practice ul, .story-list, .weak-keys, .finger-code, .hunt-letters {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Links between lines, not cards: the lessons further down stay the main thing */
+.more-practice ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 0 var(--space-l);
+}
+
+.more-practice li {
+  padding-block: var(--space-s);
+  border-top: 1px solid var(--line-color);
+}
+
+.more-practice li a:not(.small-link) {
+  font-size: var(--text-l);
+}
+
+.more-practice p {
+  margin: var(--space-2xs) 0 0;
+  color: var(--text-dim-color);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.button-row span:last-child {
+  margin-left: var(--space-xs);
+}
+
+.story-list {
+  margin-block: var(--space-m);
+}
+
+.story-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-l);
+  padding-block: var(--space-m);
+  border-top: 1px solid var(--line-color);
+}
+
+.story-list li > div {
+  flex: 1 1 20rem;
+}
+
+.story-list h2 {
+  margin-bottom: var(--space-2xs);
+  font-size: var(--text-xl);
+}
+
+.story-list p {
+  margin: 0;
+}
+
+.story-list .story-place, .next-line, .last-passage, .results-note {
+  color: var(--text-dim-color);
+}
+
+.story-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-l);
+}
+
+.story-bar > div {
+  flex: 0 1 28rem;
+  min-width: 0;
+}
+
+.story-bar p {
+  margin: 0;
+}
+
+.story-bar p span {
+  margin-left: var(--space-s);
+  color: var(--text-dim-color);
+}
+
+/* Which layout this line is on */
+.switch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-s);
+}
+
+.switch-layouts {
+  display: flex;
+  gap: var(--space-2xs);
+  font-size: var(--text-l);
+}
+
+.switch-layouts span {
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--minor-border-radius);
+  color: var(--text-dim-color);
+}
+
+.switch-layouts .current {
+  background-color: var(--primary-color);
+  color: var(--on-accent-color);
+}
+
+/* Two lines high, so that the keyboard stays where it is */
+.next-line {
+  min-height: 3em;
+}
+
+.results-note {
+  max-width: 65ch;
+  margin: var(--space-m) auto 0;
+}
+
+.weak-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-l);
+}
+
+.weak-keys kbd {
+  background-color: var(--raised-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: var(--text-l);
+}
+
+.puzzle-letters {
+  position: relative; /* the text field lies over it */
+  padding-block: var(--space-xs);
+}
+
+.puzzle-letters:focus-within {
+  outline: 2px solid var(--primary-color);
+  outline-offset: var(--space-2xs);
+}
+
+.finger-code, .hunt-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.finger-code li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 5rem;
+  padding: var(--space-xs) var(--space-2xs);
+  border-radius: var(--std-border-radius);
+  line-height: 1.3;
+}
+
+.finger-code li strong {
+  height: 1.3em;
+  font-size: var(--text-2xl);
+}
+
+.finger-code .current {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.hunt-letters li {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--std-border-radius);
+  font-size: var(--text-2xl);
+}
+
+.hunt-word {
+  min-height: 1.5em;
+  margin: var(--space-s) 0 0;
+  border-bottom: 2px solid var(--primary-hover-color);
+  font-size: var(--text-2xl);
+}
+
+/* Keeps its place while empty */
+.puzzle-message {
+  min-height: 3em;
+  margin-block: var(--space-xs);
+}
+
+.found-words {
+  margin: var(--space-s) 0 0;
+}
+
+@media (max-width: 575.98px) {
+  .finger-code li {
+    width: 3.6rem;
+    font-size: var(--text-s);
+  }
+
+  .finger-code, .hunt-letters {
+    gap: 6px;
+  }
+
+  .hunt-letters li {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
 /* <<<<<<<<<<< RESULTS >>>>>>>>>>>>> */
 
 .results-card {
