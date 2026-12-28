@@ -1,0 +1,20 @@
+import baseApi from './baseApi';
+
+const get = async (path, config) => (await baseApi().get(path, config)).data;
+
+export const getPracticeWords = () => get('/practice/words');
+export const getWeakKeys = () => get('/practice/weak-keys');
+export const getPracticeResults = (kind) => get('/practice/results', { params: { kind } });
+export const savePracticeResult = (result) => baseApi().post('/practice/results', result);
+
+/** Where the user stopped in each story, the latest first. */
+export const getStoryPlaces = () => get('/practice/stories');
+export const saveStoryPlace = (story, place) => baseApi().put(`/practice/stories/${story}`, place);
+
+/** What the server stores about something typed. */
+export const resultOf = (stats, layout) => ({
+  layout,
+  score: Math.min(400, Math.round(stats.wpm)), // the server refuses more, and a story would lose its place
+  accuracy: Math.round(stats.accuracy),
+  error_keys: stats.errorKeys,
+});

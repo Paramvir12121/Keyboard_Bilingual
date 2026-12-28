@@ -18,6 +18,7 @@ from models import User, Lesson
 from namespaces.auth import auth_ns
 from namespaces.lessons import lessons_ns
 from namespaces.payment import payment_ns
+from namespaces.practice import practice_ns
 from namespaces.settings import settings_ns
 # admin support WIP
 # from admin import admin_bp
@@ -138,6 +139,7 @@ def create_app(config_to_use):
     api.add_namespace(auth_ns)
     api.add_namespace(lessons_ns)
     api.add_namespace(payment_ns)
+    api.add_namespace(practice_ns)
     api.add_namespace(settings_ns)
     # app.register_blueprint(admin_bp)
     Migrate(app,db)

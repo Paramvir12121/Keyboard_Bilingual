@@ -4,12 +4,13 @@ const STRAIGHT_QUOTES = { '‘': "'", '’': "'", '“': '"', '”': '"' };
 
 // An invisible text field over the lesson text. Phones only open their keyboard for a text
 // field, and many of them report what was typed there instead of sending key presses.
-const TypingInput = ({ onType }) => {
+const TypingInput = ({ onType, onDelete, label = 'Type the lesson text here' }) => {
   const typedSoFar = useRef('');
 
   const handleInput = (event) => {
     const { value } = event.target;
     // Not the last character only: phone keyboards can add several at once
+    for (let i = value.length; i < typedSoFar.current.length; i++) onDelete?.();
     const added = value.slice(typedSoFar.current.length);
     typedSoFar.current = value;
     [...added].forEach((character) => onType(STRAIGHT_QUOTES[character] || character));
@@ -19,7 +20,7 @@ const TypingInput = ({ onType }) => {
     <input
       className="typing-input"
       type="text"
-      aria-label="Type the lesson text here"
+      aria-label={label}
       autoCapitalize="none"
       autoComplete="off"
       autoCorrect="off"

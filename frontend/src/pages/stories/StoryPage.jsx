@@ -1,0 +1,157 @@
+import { useEffect, useRef, useState } from 'react';
+import Button from 'react-bootstrap/Button';
+import Form from 'react-bootstrap/Form';
+import { Link, useParams } from 'react-router-dom';
+import Loading from '../../components/common/Loading';
+import LoadError from '../../components/common/LoadError';
+import SaveError from '../../components/common/SaveError';
+import TypingArea from '../../components/typing/TypingArea';
+import { getStoryPlaces, resultOf, saveStoryPlace } from '../../hooks/practice';
+import useFetchSettings from '../../hooks/useFetchSettings';
+import useLoad from '../../hooks/useLoad';
+import useSave from '../../hooks/useSave';
+import ROUTES from '../../Routes';
+import { pageTitle } from '../../utils/pageTitle';
+import NotFoundPage from '../errors/NotFoundPage';
+import STORIES from './stories.json';
+import { existing, isFinished, nextPlace, percentDone } from './storyPlace';
+
+const START = { chapter: 0, passage: 0 };
+
+/** The passages of a chapter. */
+const loadChapter = async (story, chapter) => {
+  const response = await fetch(`/story-texts/${story.id}/${chapter + 1}.json`);
+  if (!response.ok) throw new Error(`Chapter ${chapter + 1} of ${story.id}: ${response.status}`);
+  return response.json();
+};
+
+const savedPlace = async (story) => {
+  const place = (await getStoryPlaces()).find((candidate) => candidate.story === story.id);
+  return existing(story, place || START);
+};
+
+const isSame = (a, b) => a.chapter === b.chapter && a.passage === b.passage;
+
+const StoryReader = ({ story, settings, savedAt }) => {
+  const [place, setPlace] = useState(savedAt);
+  const known = useRef(savedAt); // what the server has, as far as this browser knows
+  const isTyping = useRef(false);
+  const [last, setLast] = useState(null); // the statistics of the passage before
+  const saver = useSave();
+  const layout = settings.user_learning_layout;
+  const finished = isFinished(story, place);
+
+  const { data: loaded, error, reload } = useLoad(
+    async () => ({ chapter: place.chapter, passages: finished ? [] : await loadChapter(story, place.chapter) }),
+    [place.chapter],
+  );
+
+  const goTo = (next) => {
+    isTyping.current = false;
+    setLast(null);
+    setPlace(next);
+  };
+
+  // This page may have been open here while the user went on in another browser
+  useEffect(() => {
+    const catchUp = async () => {
+      if (document.visibilityState !== 'visible' || isTyping.current || saver.isPending()) return;
+      const saved = await savedPlace(story).catch(() => null);
+      if (!saved || isTyping.current || saver.isPending() || isSame(saved, known.current)) return;
+      known.current = saved;
+      goTo(saved);
+    };
+    document.addEventListener('visibilitychange', catchUp);
+    window.addEventListener('focus', catchUp);
+    return () => {
+      document.removeEventListener('visibilitychange', catchUp);
+      window.removeEventListener('focus', catchUp);
+    };
+  }, []);
+
+  const finishPassage = (stats) => {
+    const next = nextPlace(story, place);
+    known.current = next;
+    saver.save(() => saveStoryPlace(story.id, { ...next, result: resultOf(stats, layout) }));
+    goTo(next);
+    setLast(stats);
+  };
+
+  const lastResult = last && `Last passage: ${Math.round(last.wpm)} WPM, ${Math.round(last.accuracy)}% accuracy.`;
+  const saveState = last && !saver.error && (saver.saving ? 'Saving your place...' : 'Your place is saved.');
+
+  return (
+    <div className="lesson-page">
+      <h1>{story.title}</h1>
+      <SaveError saver={saver} what="Your place wasn't saved." action="Save My Place" />
+      {finished ? (
+        <section className="appear">
+          <h2>The End</h2>
+          <p>You typed all of {story.title}. {lastResult}</p>
+          <div className="button-row">
+            <Link to={ROUTES.STORIES} className="btn btn-primary">Choose Another Story</Link>
+            <Button variant="secondary" onClick={() => goTo(START)}>Start Again</Button>
+          </div>
+        </section>
+      ) : (
+        <>
+          <div className="story-bar">
+            <Form.Group controlId="chapter">
+              <Form.Label>Chapter</Form.Label>
+              <Form.Select
+                value={place.chapter}
+                onChange={({ target }) => {
+                  target.blur(); // the next key is for the story, not for this list
+                  goTo({ chapter: Number(target.value), passage: 0 });
+                }}
+              >
+                {story.chapters.map(({ title }, index) => <option key={index} value={index}>{title}</option>)}
+              </Form.Select>
+            </Form.Group>
+            <p>
+              Passage {place.passage + 1} of {story.chapters[place.chapter].passages}
+              <span>{percentDone(story, place)}% of the story</span>
+            </p>
+          </div>
+          {error && <LoadError heading="h2" title="We couldn't load this chapter" error={error} onRetry={reload} />}
+          {!error && loaded?.chapter !== place.chapter && <Loading />}
+          {loaded?.chapter === place.chapter && (
+            <TypingArea
+              text={loaded.passages[place.passage]}
+              round={`${place.chapter}-${place.passage}`}
+              settings={settings}
+              learningLayout={layout}
+              onStart={() => { isTyping.current = true; }}
+              onFinish={finishPassage}
+              continues
+            >
+              <p className="last-passage" role="status">
+                {last ? `${lastResult} ${saveState || ''}` : 'Your place is saved after every passage.'}
+              </p>
+            </TypingArea>
+          )}
+          <Link to={ROUTES.STORIES}>All Stories</Link>
+        </>
+      )}
+    </div>
+  );
+};
+
+const LoadedStory = ({ story }) => {
+  const { fetchSettings } = useFetchSettings(false);
+  const { data, error, reload } = useLoad(() => Promise.all([fetchSettings(), savedPlace(story)]));
+
+  useEffect(() => { document.title = pageTitle(story.title); }, [story]);
+
+  if (error) return <LoadError title="We couldn't load this story" error={error} onRetry={reload} />;
+  if (!data) return <Loading />;
+  return <StoryReader story={story} settings={data[0]} savedAt={data[1]} />;
+};
+
+const StoryPage = () => {
+  const { story: id } = useParams();
+  const story = STORIES.find((candidate) => candidate.id === id);
+  return story ? <LoadedStory key={id} story={story} /> : <NotFoundPage />;
+};
+
+export default StoryPage;

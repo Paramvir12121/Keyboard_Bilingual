@@ -13,12 +13,19 @@ export const shuffled = (items) => {
   return result;
 };
 
+/** What to type. Mindful lessons are connected texts; the words of all others come in a new order each time. */
+export const lessonText = ({ words, subtopic }) => {
+  const inOrder = lessonWords(words);
+  return (subtopic === 'Mindful' ? inOrder : shuffled(inOrder)).join(' ');
+};
+
 export const newSession = (text) => ({
   text,
   cursor: 0,
   isWrong: false,
   typed: 0,
   errors: 0,
+  times: [], // when each character was typed correctly
   errorKeys: {}, // the characters that should have been typed, and how often each was missed
   startedAt: null,
   endedAt: null,
@@ -39,11 +46,11 @@ export const typeCharacter = (session, { character, time }) => {
     };
   }
   const cursor = session.cursor + 1;
-  return { ...next, isWrong: false, cursor, endedAt: cursor === session.text.length ? time : null };
+  return { ...next, isWrong: false, cursor, times: [...session.times, time], endedAt: cursor === session.text.length ? time : null };
 };
 
 /** WPM uses the standard word of five characters, so short and long words count fairly. */
-export const statsOf = ({ text, typed, errors, errorKeys, startedAt, endedAt }) => {
+export const statsOf = ({ text, typed, errors, errorKeys, times, startedAt, endedAt }) => {
   const seconds = (endedAt - startedAt) / 1000;
   return {
     wpm: seconds > 0 ? text.length / 5 / (seconds / 60) : 0,
@@ -52,5 +59,7 @@ export const statsOf = ({ text, typed, errors, errorKeys, startedAt, endedAt }) 
     typed,
     errors,
     errorKeys,
+    times,
+    length: text.length,
   };
 };

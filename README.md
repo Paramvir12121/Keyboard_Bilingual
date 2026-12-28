@@ -35,12 +35,19 @@ The application uses a relational database with the following key models:
 - **User**: Stores user information and authentication details
 - **Lesson**: Contains typing lessons with associated metadata
 - **UserLesson**: Tracks user progress on specific lessons
+- **StoryProgress**: Where a user stopped in a story
+- **PracticeResult**: Results of switch training, weak keys and stories
 - **Setting**: Stores user preferences and application settings
 - **Payment**: Records user payment transactions
 
 ## ✨ Features
 
 - **Interactive Typing Lessons** - Progress through structured lessons tailored to your chosen keyboard layout
+- **Switch Training** - Go back and forth between your new layout and your old one, and see how much a switch slows you down
+- **Weak Keys** - Words made of the keys you missed most lately
+- **Stories** - Type Dracula, The War of the Worlds and other classics, and go on from any browser
+- **Word Puzzles** - Find words from the fingers that type them, or from a few letters
+- **Mindful Lessons** - Calm texts to type slowly, with attention to breath, posture and each finger, for every layout
 - **Real-time Feedback** - Get immediate feedback on typing accuracy and speed
 - **Progress Tracking** - Monitor your improvement over time with detailed statistics
 - **User Accounts** - Save your progress and continue your learning journey across devices
@@ -104,6 +111,8 @@ cd Keyboard_Bilingual && git pull
 
 It shows what will change and asks before doing it. Then Terraform builds the images that have changed, updates the database, and switches the backend and the website over, in that order. If a step fails, everything after it stays as it was. No `.env` or other local file is needed.
 
+If the tools or the login for Google Cloud are missing, `./deploy.sh` says so and offers to update only the database, with the address from `backend/.env` or one that you paste. `./deploy.sh --no-gcp` does that on purpose. The backend and keyboardbilingual.com are not updated then.
+
 [terraform/gcp-cloud-run/README.md](terraform/gcp-cloud-run/README.md) explains how to change a password or setting and how to go back to an older version.
 
 ## 🛠️ Local Development
@@ -139,6 +148,8 @@ python run.py
 `setup_database.py` uses the database in your `.env`. It is safe to run again: run it after every change to `lesson_data.py`. It updates lessons in place and merges duplicates, so saved results are kept. It replaces the older `mock*.py` scripts, whose lessons used keys that had not been taught yet.
 
 Run the backend tests with `pip install -r requirements-dev.txt` and `pytest`. They need no AWS, Stripe or Supabase access.
+
+The stories in `frontend/public/story-texts` are made by `frontend/scripts/build_stories.py` from Project Gutenberg's text files of books whose copyright has ended. `frontend/public/words.txt` comes from the SCOWL word lists; `words-copyright.txt` next to it has to stay.
 
 On Supabase, `setup_database.py` also runs `supabase_rls.sql`, which stops the tables from being readable through Supabase's public API.
 

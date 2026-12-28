@@ -31,8 +31,9 @@ COPY public/env-config.js /usr/share/nginx/html/env-config.js
 # Copy the entrypoint script
 COPY entrypoint.sh /
 
-# Make the entrypoint script executable
-RUN chmod +x /entrypoint.sh
+# Make the entrypoint script executable. Built on Windows, it can have Windows line endings, and
+# Linux can't start it with those.
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 # Set the entrypoint
 ENTRYPOINT ["/entrypoint.sh"]
