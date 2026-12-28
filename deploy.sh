@@ -12,21 +12,14 @@
 # before Terraform can start. It is safe to run again, also after it stopped halfway.
 # The easiest place to run it is Google Cloud Shell, which has all the tools and your login.
 # On Windows, run it in Git Bash, with Docker Desktop started.
+# ./destroy.sh takes the deployment off the internet again.
 set -euo pipefail
 
-PROJECT=apis-419919
-REGION=us-east1
-STATE_BUCKET=$PROJECT-terraform-state   # also in terraform/gcp-cloud-run/provider.tf
-DATABASE_SECRET=database-uri            # also in terraform/gcp-cloud-run/variables.tf
-API=https://api.keyboardbilingual.com
-SITE=https://keyboardbilingual.com
+root=$(cd "$(dirname "$0")" && pwd)
+source "$root/terraform/gcp-cloud-run/common.sh"
 
-step() { printf '\n==> %s\n' "$*"; }
-stop() { printf '\nStopped: %s\n' "$*" >&2; exit 1; }
 # Removes the password from anything that looks like a database address
 hide_passwords() { sed -E 's#(postgres(ql)?://[^:/@"]*:)[^"]*@#\1***@#g'; }
-# On Windows, these answer with line endings that would end up in names and addresses
-gcloud() { command gcloud "$@" | tr -d '\r'; }
 # "python3" can be a shortcut to the Microsoft Store there, so try whether it runs
 PYTHON=
 for name in python3 python; do
@@ -101,10 +94,9 @@ for option in "$@"; do
   case $option in
     --yes) ask=no ;;
     --no-gcp) gcp=no ;;
-    *) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 1 ;;
+    *) sed -n '2,15s/^# \{0,1\}//p' "$0"; exit 1 ;;
   esac
 done
-root=$(cd "$(dirname "$0")" && pwd)
 [[ $gcp == yes ]] || without_gcp 'you chose --no-gcp.'
 cd "$root/terraform/gcp-cloud-run"
 
@@ -116,10 +108,8 @@ step 'Checking tools and login'
 for tool in gcloud docker terraform curl; do
   command -v $tool >/dev/null || without_gcp "$tool isn't installed. Google Cloud Shell has it."
 done
-version=$(terraform version | sed -nE '1s/^Terraform v([0-9]+\.[0-9]+).*/\1/p')
-if [[ $version =~ ^(0\..*|1\.[0-4])$ ]]; then
-  without_gcp "your Terraform is version $version, but 1.5 or newer is needed. It is at $(command -v terraform)."
-fi
+problem=$(old_terraform)
+[[ -z $problem ]] || without_gcp "$problem"
 echo 'Asking Docker (up to 30 seconds)'
 limit=; command -v timeout >/dev/null && limit='timeout 30' # Docker can hang while it starts
 $limit docker info >/dev/null 2>&1 || without_gcp "Docker isn't running. Start it to deploy."
@@ -134,7 +124,7 @@ output=$(gcloud auth configure-docker $REGION-docker.pkg.dev --quiet 2>&1) ||
   stop "Docker couldn't be connected to Google Cloud: $output"
 
 # Files from before this script. The settings are in variables.tf now, the database address is in
-# Secret Manager, and imports.tf finds the services again.
+# Secret Manager, and the services are found again below.
 for old in vars.tf terraform.tfvars terraform.tfstate; do
   if [[ -f $old ]] && { [[ $old != terraform.tfvars ]] || grep -q '^database_uri' $old; }; then
     mv $old $old.old
@@ -196,7 +186,20 @@ echo "Settings: $settings_secret, version $secret_version. Database address: $DA
 
 step 'Working out what will change'
 echo 'This can take a minute or two.'
+rm -f allow_destroy_override.tf # if destroy.sh was cut off
 terraform init -input=false -upgrade=false >/dev/null
+# Services that exist without being in Terraform's records, which would try to create them again
+known=$(terraform state list 2>/dev/null | tr -d '\r' || true)
+for service in backend-service frontend-service; do
+  resource=google_cloud_run_service.${service/-/_}
+  if ! grep -qx "$resource" <<< "$known"; then
+    case $(google GET "$(service_path $service)") in
+      200) terraform import -input=false "$resource" "$REGION/$PROJECT/$service" ;;
+      404) ;; # a new deployment
+      *) stop "Google Cloud didn't say whether $service exists. Nothing was deployed. Try again." ;;
+    esac
+  fi
+done
 plan=$(mktemp)
 trap 'rm -f "$plan"' EXIT
 changes=0
@@ -212,7 +215,26 @@ case $changes in
   *) stop "Terraform couldn't work out the changes. Nothing was deployed." ;;
 esac
 
+step 'Checking the domains'
+new_domains=
+for domain in $DOMAINS; do
+  result=$(google GET "$(domain_path $domain)")
+  if [[ $result == 404 ]]; then # the first time, and after destroy.sh
+    result=$(google POST "$(domain_path)" '{"apiVersion": "domains.cloudrun.com/v1", "kind": "DomainMapping",
+      "metadata": {"name": "'$domain'", "namespace": "'$PROJECT'"},
+      "spec": {"routeName": "'$(service_of $domain)'", "certificateMode": "AUTOMATIC"}}')
+    [[ $result != 2?? ]] || new_domains+=" $domain"
+  fi
+  if [[ $result == 2?? ]]; then echo "$domain: connected"; else echo "$domain: PROBLEM (Google answered $result)"; fi
+done
+
 step 'Checking the live site'
+backend_url=$(terraform output -raw backend_url | tr -d '\r')
+if [[ $new_domains ]]; then
+  # The domains don't work yet, so look at the services' own addresses
+  API=$backend_url
+  SITE=$(terraform output -raw frontend_url | tr -d '\r')
+fi
 status() { curl -s -o /dev/null -m 60 -w '%{http_code}' "$@" || true; }
 database=$(status -H 'Cookie: session=check' $API/auth/checklogin)
 docs=$(status $API/docs)
@@ -221,3 +243,11 @@ echo "Backend and database: $([[ $database == 401 ]] && echo OK || echo "PROBLEM
 echo "Debug mode off:       $([[ $docs == 404 ]] && echo OK || echo "PROBLEM (/docs answered $docs)")"
 echo "Website:              $([[ $site == 200 ]] && echo OK || echo "PROBLEM (answered $site)")"
 [[ $database == 401 && $docs == 404 && $site == 200 ]] || stop 'The new version is deployed, but a check failed.'
+grep -q "$backend_url/" "$root/frontend/vercel.json" ||
+  echo "The backend has a new address. Change it to $backend_url in frontend/vercel.json, or learn-colemak.vercel.app can't reach it."
+if [[ $new_domains ]]; then
+  echo
+  echo "It is online at $SITE"
+  echo "Google is making certificates for:$new_domains"
+  echo 'Until they are ready, which takes from 15 minutes to 24 hours, those addresses show an error.'
+fi

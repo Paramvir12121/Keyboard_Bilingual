@@ -111,6 +111,8 @@ cd Keyboard_Bilingual && git pull
 
 It shows what will change and asks before doing it. Then Terraform builds the images that have changed, updates the database, and switches the backend and the website over, in that order. If a step fails, everything after it stays as it was. No `.env` or other local file is needed.
 
+`./destroy.sh` takes keyboardbilingual.com and the backend offline again, after asking. The database, the logins and the secrets stay, so `./deploy.sh` can bring everything back. learn-colemak.vercel.app can't log anyone in while the backend is gone.
+
 If the tools or the login for Google Cloud are missing, `./deploy.sh` says so and offers to update only the database, with the address from `backend/.env` or one that you paste. `./deploy.sh --no-gcp` does that on purpose. The backend and keyboardbilingual.com are not updated then.
 
 [terraform/gcp-cloud-run/README.md](terraform/gcp-cloud-run/README.md) explains how to change a password or setting and how to go back to an older version.
