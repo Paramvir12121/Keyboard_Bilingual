@@ -11,6 +11,7 @@
 # Terraform does the work (terraform/gcp-cloud-run). This script takes care of what has to exist
 # before Terraform can start. It is safe to run again, also after it stopped halfway.
 # The easiest place to run it is Google Cloud Shell, which has all the tools and your login.
+# On Windows, run it in Git Bash, with Docker Desktop started.
 set -euo pipefail
 
 PROJECT=apis-419919
@@ -24,6 +25,13 @@ step() { printf '\n==> %s\n' "$*"; }
 stop() { printf '\nStopped: %s\n' "$*" >&2; exit 1; }
 # Removes the password from anything that looks like a database address
 hide_passwords() { sed -E 's#(postgres(ql)?://[^:/@"]*:)[^"]*@#\1***@#g'; }
+# On Windows, these answer with line endings that would end up in names and addresses
+gcloud() { command gcloud "$@" | tr -d '\r'; }
+# "python3" can be a shortcut to the Microsoft Store there, so try whether it runs
+PYTHON=
+for name in python3 python; do
+  if [[ $("$name" -c 'print(3)' 2>/dev/null | tr -d '\r') == 3 ]]; then PYTHON=$name; break; fi
+done
 newest_version() {
   local version
   version=$(gcloud secrets versions describe latest --secret="$1" --project=$PROJECT --format='value(name.basename())')
@@ -47,7 +55,7 @@ without_gcp() {
   echo '   Only the database can be updated from here: missing tables, and the lessons.'
 
   step 'Looking for the database address'
-  local address=${SUPABASE_URI_SECONDARY:-} python=python3 host
+  local address=${SUPABASE_URI_SECONDARY:-} python=$PYTHON host
   if [[ $address ]]; then
     echo 'Using SUPABASE_URI_SECONDARY from your terminal.'
   elif [[ -f .env ]] && address=$(sed -nE "s/^SUPABASE_URI_SECONDARY *= *[\"']?([^\"' ]+).*/\1/p" .env | tail -1) && [[ $address ]]; then
@@ -63,12 +71,13 @@ without_gcp() {
   confirm "Update the database at ${host%%[/?]*}?" 'Nothing was updated.'
 
   step 'Updating the database'
-  command -v python3 >/dev/null || stop "python3 isn't installed. Nothing was updated."
-  if ! python3 -c 'import decouple, dotenv, flask_cors, flask_jwt_extended, flask_limiter, flask_migrate, flask_restx, flask_session, psycopg2, rollbar, stripe, boto3' 2>/dev/null; then
+  [[ $PYTHON ]] || stop "Python 3 isn't installed. Nothing was updated."
+  if ! $PYTHON -c 'import decouple, dotenv, flask_cors, flask_jwt_extended, flask_limiter, flask_migrate, flask_restx, flask_session, psycopg2, rollbar, stripe, boto3' 2>/dev/null; then
     echo 'Installing the Python packages it needs in the folder venv-deploy (once)'
-    { python3 -m venv "$root/venv-deploy" && "$root/venv-deploy/bin/pip" install -q --disable-pip-version-check -r requirements.txt; } ||
-      stop "The Python packages couldn't be installed. Nothing was updated."
     python=$root/venv-deploy/bin/python
+    { $PYTHON -m venv "$root/venv-deploy" && { [[ -e $python ]] || python=$root/venv-deploy/Scripts/python.exe; } &&
+      "$python" -m pip install -q --disable-pip-version-check -r requirements.txt; } ||
+      stop "The Python packages couldn't be installed. Nothing was updated."
   fi
   # The settings of the login service have to exist for the app to start, but nothing uses them here
   env ENV_FILE= SUPABASE_URI_SECONDARY="$address" SECRET_KEY=unused ROLLBAR_TOKEN=unused COGNITO_CLIENT_SECRET=unused \
@@ -92,7 +101,7 @@ for option in "$@"; do
   case $option in
     --yes) ask=no ;;
     --no-gcp) gcp=no ;;
-    *) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 1 ;;
+    *) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 1 ;;
   esac
 done
 root=$(cd "$(dirname "$0")" && pwd)
@@ -103,7 +112,8 @@ cd "$root/terraform/gcp-cloud-run"
 trap 'printf "\nStopped: line %s of deploy.sh failed. The message above, if any, says why.\n" "$LINENO" >&2' ERR
 
 step 'Checking tools and login'
-for tool in gcloud docker terraform python3 curl; do
+[[ $PYTHON ]] || without_gcp "Python 3 isn't installed. Google Cloud Shell has it."
+for tool in gcloud docker terraform curl; do
   command -v $tool >/dev/null || without_gcp "$tool isn't installed. Google Cloud Shell has it."
 done
 echo 'Asking Docker (up to 30 seconds)'
@@ -140,10 +150,10 @@ step 'Checking the secrets'
 if ! gcloud secrets describe $DATABASE_SECRET --project=$PROJECT >/dev/null 2>&1; then
   # The first time, take the address that the running backend uses
   address=$(gcloud run services describe backend-service --project=$PROJECT --region=$REGION --format=json |
-    python3 -c '
+    $PYTHON -c '
 import json, sys
 env = json.load(sys.stdin)["spec"]["template"]["spec"]["containers"][0].get("env", [])
-print(next((e.get("value", "") for e in env if e["name"] == "SUPABASE_URI_SECONDARY"), ""))') || address=
+print(next((e.get("value", "") for e in env if e["name"] == "SUPABASE_URI_SECONDARY"), ""))' | tr -d '\r') || address=
   # Cloud Run can't reach Supabase's direct address (db.….supabase.co)
   pooler='postgres*://*:*@*.pooler.supabase.com:*'
   # shellcheck disable=SC2053
@@ -179,6 +189,12 @@ secret_version          = "$secret_version"
 database_secret_version = "$database_version"
 EOF
 echo "Settings: $settings_secret, version $secret_version. Database address: $DATABASE_SECRET, version $database_version."
+
+# Linux in the website's image can't run a script with Windows line endings
+if grep -q $'\r' "$root/frontend/entrypoint.sh"; then
+  sed -i 's/\r$//' "$root/frontend/entrypoint.sh"
+  echo 'Corrected the line endings of frontend/entrypoint.sh.'
+fi
 
 step 'Working out what will change'
 echo 'This can take a minute or two.'
