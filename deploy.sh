@@ -116,6 +116,10 @@ step 'Checking tools and login'
 for tool in gcloud docker terraform curl; do
   command -v $tool >/dev/null || without_gcp "$tool isn't installed. Google Cloud Shell has it."
 done
+version=$(terraform version | sed -nE '1s/^Terraform v([0-9]+\.[0-9]+).*/\1/p')
+if [[ $version =~ ^(0\..*|1\.[0-4])$ ]]; then
+  without_gcp "your Terraform is version $version, but 1.5 or newer is needed. It is at $(command -v terraform)."
+fi
 echo 'Asking Docker (up to 30 seconds)'
 limit=; command -v timeout >/dev/null && limit='timeout 30' # Docker can hang while it starts
 $limit docker info >/dev/null 2>&1 || without_gcp "Docker isn't running. Start it to deploy."
