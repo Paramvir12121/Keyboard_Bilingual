@@ -67,7 +67,7 @@ const LandingPage = () => (
 
 // Only what works today: see "Product Principles" in PRODUCT.md
 const features = [
-  { title: 'A Few Keys at a Time', description: 'Each layout has 33 lessons. Each one uses only the keys taught so far.' },
+  { title: 'A Few Keys at a Time', description: 'Each layout has 47 lessons. Each one uses only the keys taught so far.' },
   { title: 'Your Own Keyboard', description: 'Keep your keyboard and computer as they are. The screen shows where each letter of the new layout is.' },
   { title: 'Keep Your Old Layout', description: 'QWERTY has lessons too. Practice both layouts and switch between them in Settings.' },
   { title: 'See What You Missed', description: 'Every lesson ends with your speed, your accuracy and the keys you got wrong.' },

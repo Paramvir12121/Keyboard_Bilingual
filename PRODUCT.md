@@ -21,7 +21,7 @@ You keep both layouts. You learn a new one without losing the one you already us
 - Lessons are made for a physical keyboard. On a phone, tapping the text opens the phone's keyboard, which works but does not teach finger positions.
 
 ## Capabilities and Constraints
-- Layouts offered: QWERTY, Colemak, Colemak DH, Dvorak and Workman. Each has 33 lessons that only use keys taught so far, plus three shared speed tests.
+- Layouts offered: QWERTY, Colemak, Colemak DH, Dvorak and Workman. Each has 47 lessons that only use keys taught so far, plus three shared speed tests. 14 of the 47 are mindful lessons: calm, connected texts to type slowly (two after each row, eight in the topic Mindful Practice). Their descriptions say what to pay attention to and make no health claims.
 - Terms used in the product: "learning layout" (the one being learned) and "keyboard layout" (the one on the physical keyboard).
 - Built with React, React Bootstrap and Vite.
 - The website is a test, not a commercial product. The home and signup pages say so and ask visitors not to sign up yet (`testNotice` in `frontend/src/main.jsx`).

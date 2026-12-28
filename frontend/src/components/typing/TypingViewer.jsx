@@ -8,7 +8,7 @@ import TextDisplay from './display/TextDisplay';
 import Results from './results/Results';
 import ResultNavbar from './results/ResultNavbar';
 import { spokenName } from './spokenName';
-import { lessonWords, newSession, shuffled, statsOf, typeCharacter } from './typingSession';
+import { lessonText, newSession, statsOf, typeCharacter } from './typingSession';
 
 // Caps Lock is ignored, so it can't make a whole lesson come out wrong
 const typedCharacter = ({ key, shiftKey }) =>
@@ -16,9 +16,7 @@ const typedCharacter = ({ key, shiftKey }) =>
 
 // Give this a new `key` to start over
 const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
-  const [session, dispatch] = useReducer(typeCharacter, lesson.words, (words) =>
-    newSession(shuffled(lessonWords(words)).join(' '))
-  );
+  const [session, dispatch] = useReducer(typeCharacter, lesson, () => newSession(lessonText(lesson)));
   const [pressed, setPressed] = useState(null);
   const [seconds, setSeconds] = useState(0);
   const [unknown, setUnknown] = useState(''); // the last character, if the keyboard layout doesn't have it

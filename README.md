@@ -41,6 +41,7 @@ The application uses a relational database with the following key models:
 ## ✨ Features
 
 - **Interactive Typing Lessons** - Progress through structured lessons tailored to your chosen keyboard layout
+- **Mindful Lessons** - Calm texts to type slowly, with attention to breath, posture and each finger, for every layout
 - **Real-time Feedback** - Get immediate feedback on typing accuracy and speed
 - **Progress Tracking** - Monitor your improvement over time with detailed statistics
 - **User Accounts** - Save your progress and continue your learning journey across devices

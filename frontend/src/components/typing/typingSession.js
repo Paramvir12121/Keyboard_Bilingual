@@ -13,6 +13,12 @@ export const shuffled = (items) => {
   return result;
 };
 
+/** What to type. Mindful lessons are connected texts; the words of all others come in a new order each time. */
+export const lessonText = ({ words, subtopic }) => {
+  const inOrder = lessonWords(words);
+  return (subtopic === 'Mindful' ? inOrder : shuffled(inOrder)).join(' ');
+};
+
 export const newSession = (text) => ({
   text,
   cursor: 0,

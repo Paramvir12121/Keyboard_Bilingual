@@ -8,6 +8,7 @@ const TOPIC_HELP = {
     'Home Row': 'The middle row, where your fingers rest. Start here.',
     'Top Row': 'The row above the home row.',
     'Bottom Row': 'The row below the home row.',
+    'Mindful Practice': 'Calm texts to type slowly, with attention to your breath, your posture and each finger. Go for accuracy here, not speed.',
     'Speed Test': 'Common English words, to see how fast you are on the layout you are learning.',
 };
 

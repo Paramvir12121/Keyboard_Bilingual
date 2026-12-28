@@ -3,7 +3,10 @@
 Lessons only use keys that have been taught: a lesson's own keys, plus those of the lessons
 before it. setup_database.py writes them to the database.
 """
+import re
 from itertools import permutations
+
+from mindful_texts import BOTTOM_ROW_TEXTS, PRACTICE_TEXTS, ROW_FOCUS, ROW_TEXTS
 
 # The ten typing keys of the home, top and bottom row, from left to right.
 # The frontend has the same layouts in frontend/src/components/keyboard/keyboardLayouts.js.
@@ -19,7 +22,8 @@ LAYOUT_NAMES = {
     'dvorak': 'Dvorak', 'workman': 'Workman',
 }
 
-TOPICS = ('Home Row', 'Top Row', 'Bottom Row')
+ROWS = ('Home Row', 'Top Row', 'Bottom Row')
+TOPICS = (*ROWS, 'Mindful Practice')
 # Which of the ten keys each part of a row teaches
 PARTS = {
     'Left Side': ('Left Four Keys', (0, 1, 2, 3)),
@@ -27,6 +31,16 @@ PARTS = {
     'Middle': ('Middle Four Keys', (2, 3, 6, 7)),
     'Complete': (None, tuple(range(10))),
 }
+# The subtopic of calm, connected texts. The website doesn't shuffle the words of these lessons.
+MINDFUL = 'Mindful'
+# Which columns of keys the fingers of each hand press, from the little finger to the index finger
+FINGERS = {
+    'Left': ((0,), (1,), (2,), (3, 4)),
+    'Right': ((9,), (8,), (7,), (6, 5)),
+}
+PRACTICE_TITLES = tuple(title for title, _, _ in PRACTICE_TEXTS)
+# The order within Mindful Practice: posture first, then each hand, then attention
+MINDFUL_ORDER = (*PRACTICE_TITLES[:3], *(f'Finger by Finger, {hand} Hand' for hand in FINGERS), *PRACTICE_TITLES[3:])
 LESSON_LENGTH = 40  # words
 DIFFICULTIES = ('easy', 'medium', 'hard')
 
@@ -170,6 +184,24 @@ def real_words(focus, known, count, skip=()):
     return chosen
 
 
+def finger_words(keys, known, count):
+    """Up to `count` words that keep the finger of these keys busy, with every key in turn."""
+    def share(word):
+        return sum(character in keys for character in word) / len(word)
+    queues = [sorted((word for word in words_with(key, known) if len(word) > 2), key=share, reverse=True)
+              for key in keys]
+    chosen, used = [], set()
+    while any(queues) and len(chosen) < count:
+        for queue in queues:
+            # 'pop', 'pop;' and 'pop/pip' count as the same word
+            while queue and used & set(re.findall("[a-z']+", queue[0])):
+                queue.pop(0)
+            if queue and len(chosen) < count:
+                chosen.append(queue.pop(0))
+                used |= set(re.findall("[a-z']+", chosen[-1]))
+    return chosen
+
+
 def and_list(keys):
     names = [key.upper() for key in keys]
     return f"{' '.join(names[:-1])} and {names[-1]}"
@@ -181,8 +213,12 @@ def layout_lessons(layout):
 
     def add(topic, part, number, keys, difficulty, description, words):
         name = PARTS[part][0]
+        add_titled(f'{topic} {name} Lesson {number}' if name else f'Complete {topic} Lesson {number}',
+                   topic, part, keys, difficulty, description, words)
+
+    def add_titled(title, topic, part, keys, difficulty, description, words):
         lessons.append({
-            'title': f'{topic} {name} Lesson {number}' if name else f'Complete {topic} Lesson {number}',
+            'title': title,
             'topic': topic,
             'subtopic': part,
             'keyboard_type': layout,
@@ -192,7 +228,7 @@ def layout_lessons(layout):
             'difficulty': difficulty,
         })
 
-    for topic, row in zip(TOPICS, LAYOUTS[layout]):
+    for topic, row in zip(ROWS, LAYOUTS[layout]):
         for part in ('Left Side', 'Right Side', 'Middle'):
             keys = [row[position] for position in PARTS[part][1]]
             known |= set(keys)
@@ -217,6 +253,23 @@ def layout_lessons(layout):
         if len(second) < 30:
             second += real_words(row, known, 30 - len(second), skip=second)
         add(topic, 'Complete', 2, row, 'hard', f'Practice every key of the {topic.lower()}.', second)
+
+        texts = ROW_TEXTS[layout].get(topic, BOTTOM_ROW_TEXTS)
+        for number, (focus, text) in enumerate(zip(ROW_FOCUS[topic], texts), start=1):
+            add_titled(f'Mindful {topic} Lesson {number}', topic, MINDFUL, [key for key in row if key in text],
+                       'easy', focus, text.split())
+
+    practice = {title: ('all', focus, text.split()) for title, focus, text in PRACTICE_TEXTS}
+    for hand, fingers in FINGERS.items():
+        finger_keys = [[row[column] for row in LAYOUTS[layout] for column in columns] for columns in fingers]
+        practice[f'Finger by Finger, {hand} Hand'] = (
+            sum(finger_keys, []),
+            f'From the little finger to the index finger of your {hand.lower()} hand. '
+            'Notice which finger moves, and let the others rest.',
+            [word for keys in finger_keys for word in finger_words(keys, known, LESSON_LENGTH // 4)])
+    for title in MINDFUL_ORDER:
+        keys, focus, words = practice[title]
+        add_titled(title, 'Mindful Practice', MINDFUL, [keys] if keys == 'all' else keys, 'easy', focus, words)
     return lessons
 
 
@@ -235,5 +288,5 @@ def teaching_order(lesson):
     def place(value, known_values):
         return known_values.index(value) if value in known_values else len(known_values)
     return (lesson.keyboard_type == 'all', place(lesson.topic, TOPICS),
-            place(lesson.subtopic, tuple(PARTS)), place(lesson.difficulty, DIFFICULTIES),
-            lesson.title, lesson.id)
+            place(lesson.subtopic, tuple(PARTS)), place(lesson.title, MINDFUL_ORDER),
+            place(lesson.difficulty, DIFFICULTIES), lesson.title, lesson.id)

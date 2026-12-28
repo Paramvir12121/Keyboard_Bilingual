@@ -4,11 +4,13 @@ import pytest
 from sqlalchemy import event, inspect, text
 
 from exts import db
-from lesson_data import LAYOUTS, RUDE, TOPICS, WORDS, all_lessons, layout_lessons
+from lesson_data import FINGERS, LAYOUTS, MINDFUL, MINDFUL_ORDER, RUDE, TOPICS, WORDS, all_lessons, layout_lessons
 from models import Lesson, Payment, UserLesson
 from setup_database import create_missing, sync_lessons
 from test_security import rows, send_webhook
 
+PER_LAYOUT = 47
+ALL_LESSONS = len(LAYOUTS) * PER_LAYOUT + 3  # and three speed tests
 RESULT = {'completed': True, 'score': 45, 'completion_time': 5, 'accuracy': 95, 'attempts': 1, 'errors': 0}
 
 
@@ -31,6 +33,8 @@ def test_lessons_only_use_keys_that_were_taught(layout):
     known = set()
     for lesson in layout_lessons(layout):
         keys, words = lesson['keys'].split(), lesson['words'].split()
+        if keys == ['all']:
+            keys = []
         known |= set(keys)
         assert set(''.join(words)) <= known, lesson['title']
         assert all(key in lesson['words'] for key in keys), lesson['title']
@@ -41,6 +45,25 @@ def test_lessons_only_use_keys_that_were_taught(layout):
 
 
 @pytest.mark.parametrize('layout', LAYOUTS)
+def test_every_layout_has_mindful_lessons(layout):
+    mindful = [lesson for lesson in layout_lessons(layout) if lesson['subtopic'] == MINDFUL]
+    assert [lesson['topic'] for lesson in mindful] == [
+        'Home Row', 'Home Row', 'Top Row', 'Top Row', 'Bottom Row', 'Bottom Row'] + ['Mindful Practice'] * 8
+    assert [lesson['title'] for lesson in mindful[6:]] == list(MINDFUL_ORDER)
+    assert len({lesson['words'] for lesson in mindful}) == len(mindful) == 14
+
+    # The finger lessons go through the real columns of the layout, one finger after the other
+    for hand, fingers in FINGERS.items():
+        lesson, = (lesson for lesson in mindful if lesson['title'] == f'Finger by Finger, {hand} Hand')
+        words = lesson['words'].split()
+        for place, columns in enumerate(fingers):
+            keys = {row[column] for row in LAYOUTS[layout] for column in columns}
+            part = words[place * 10:place * 10 + 10]
+            assert len(part) == 10 and keys <= set(''.join(part)), (lesson['title'], keys, part)
+            assert all(set(word) & keys for word in part)
+
+
+@pytest.mark.parametrize('layout', LAYOUTS)
 def test_every_layout_has_the_whole_alphabet(layout):
     assert set('abcdefghijklmnopqrstuvwxyz') <= set(''.join(LAYOUTS[layout]))
     assert [len(set(row)) for row in LAYOUTS[layout]] == [10, 10, 10]
@@ -48,7 +71,7 @@ def test_every_layout_has_the_whole_alphabet(layout):
 
 def test_lessons_fit_the_database_columns():
     titles = [(lesson['keyboard_type'], lesson['title']) for lesson in all_lessons()]
-    assert len(titles) == len(set(titles)) == 5 * 33 + 3
+    assert len(titles) == len(set(titles)) == ALL_LESSONS
     for lesson in all_lessons():
         for name, limit in {'title': 100, 'topic': 100, 'subtopic': 100, 'keyboard_type': 50, 'keys': 50, 'difficulty': 20}.items():
             assert len(lesson[name]) <= limit
@@ -68,7 +91,7 @@ def test_updating_lessons_keeps_results_and_other_lessons(app, alice):
         assert alice.post(f'/lessons/user_lesson/{lesson.id}', json=RESULT).status_code == 201
 
     with app.app_context():
-        assert sync_lessons() == {'added': 5 * 33 + 3 - 1, 'updated': 1, 'merged': 1, 'left as they were': 1}
+        assert sync_lessons() == {'added': ALL_LESSONS - 1, 'updated': 1, 'merged': 1, 'left as they were': 1}
         assert sync_lessons() == {'added': 0, 'updated': 0, 'merged': 0, 'left as they were': 1}
 
     updated, = rows(app, Lesson, title=title, keyboard_type='qwerty')
@@ -82,10 +105,12 @@ def test_updating_lessons_keeps_results_and_other_lessons(app, alice):
 @pytest.mark.parametrize('layout', LAYOUTS)
 def test_learners_get_the_lessons_of_their_layout_in_order(seeded, alice, layout):
     lessons = [lesson for lesson in learn(alice, layout) if lesson['title'] != 't']
-    assert [lesson['keyboard_type'] for lesson in lessons] == [layout] * 33 + ['all'] * 3
+    assert [lesson['keyboard_type'] for lesson in lessons] == [layout] * PER_LAYOUT + ['all'] * 3
     assert list(dict.fromkeys(lesson['topic'] for lesson in lessons)) == [*TOPICS, 'Speed Test']
     assert lessons[0]['title'] == 'Home Row Left Four Keys Lesson 1'
     assert [lesson['difficulty'] for lesson in lessons[-3:]] == ['easy', 'medium', 'hard']
+    # The same order as in lesson_data.py, although the database doesn't know it
+    assert [lesson['title'] for lesson in lessons[:-3]] == [lesson['title'] for lesson in layout_lessons(layout)]
 
 
 def test_next_lesson_stays_in_the_layout(seeded, alice):
@@ -95,7 +120,7 @@ def test_next_lesson_stays_in_the_layout(seeded, alice):
         assert lesson['previous_id'] == (path[-1]['id'] if path else None)
         path.append(lesson)
         lesson_id = lesson['next_id']
-    assert [lesson['keyboard_type'] for lesson in path] == ['dvorak'] * 33
+    assert [lesson['keyboard_type'] for lesson in path] == ['dvorak'] * PER_LAYOUT
     assert alice.get('/lessons/99999').status_code == 404
 
 
