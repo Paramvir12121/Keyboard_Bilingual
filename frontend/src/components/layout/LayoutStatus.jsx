@@ -1,0 +1,44 @@
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import useFetchSettings from '../../hooks/useFetchSettings';
+import { hasSettings, useLatestSettings } from '../../hooks/settingsStore';
+import ROUTES from '../../Routes';
+import { labelOf, layoutName } from '../keyboard/keyboardLayouts';
+import { FULL } from '../keyboard/keyboardShape';
+
+// Where the eight fingers rest
+const RESTING = ['keyA', 'keyS', 'keyD', 'keyF', 'keyJ', 'keyK', 'keyL', 'keySemicolon']
+  .map((id) => FULL.keys.find((key) => key.id === id));
+
+/** The layout being learned with its resting keys, the user's own keyboard, and the goal. */
+const LayoutStatus = () => {
+  const { fetchSettings } = useFetchSettings(false);
+  const settings = useLatestSettings();
+
+  useEffect(() => {
+    // Most pages load them anyway. Without them, the header only leaves this part out.
+    if (!hasSettings()) fetchSettings().catch(() => {});
+  }, []);
+
+  if (!settings) return null;
+  const { user_learning_layout: learning, keyboard_layout: own, typing_speed_goal: goal } = settings;
+
+  return (
+    <Link to={ROUTES.SETTINGS} className="layout-status" title="Change in Settings">
+      <span className="resting-keys" aria-hidden="true">
+        {RESTING.map(({ id, finger }) => (
+          <span key={id} style={{ backgroundColor: `var(--finger-${finger})` }}>{labelOf(id, learning)}</span>
+        ))}
+      </span>
+      <span>
+        <span className="visually-hidden">Learning </span>
+        <strong>{layoutName(learning)}</strong>
+        {own !== learning && <span className="own-keyboard"> on {layoutName(own)}</span>}
+      </span>
+      <span className="header-goal">Goal: {goal} WPM</span>
+      <span className="visually-hidden">. Change in Settings</span>
+    </Link>
+  );
+};
+
+export default LayoutStatus;

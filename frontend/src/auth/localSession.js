@@ -1,4 +1,5 @@
 import Cookies from 'js-cookie';
+import { rememberSettings } from '../hooks/settingsStore';
 
 // What this browser remembers about the user, for display only. The session that actually
 // grants access is an HttpOnly cookie that only the server can create or end.
@@ -15,6 +16,7 @@ export const clearLocalSession = () => {
     USER_COOKIES.forEach((name) => Cookies.remove(name));
     localStorage.removeItem('signedIn');
     sessionStorage.clear();
+    rememberSettings(null);
 };
 
 export const startLocalSession = ({ username, email }) => {

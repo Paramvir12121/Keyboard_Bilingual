@@ -406,11 +406,11 @@ input[type="range"], input[type="radio"] {
 
 /* Comfortable to hit with a finger */
 @media (pointer: coarse) {
-  .btn, .form-control, .form-select, .dropdown-item, .navbar .nav-link {
+  .btn, .form-control, .form-select, .dropdown-item, .site-header .nav-link {
     min-height: 44px;
   }
 
-  .dropdown-item, .navbar .nav-link {
+  .dropdown-item, .site-header .nav-link {
     display: flex;
     align-items: center;
   }
@@ -454,34 +454,172 @@ input[type="range"], input[type="radio"] {
   text-wrap: balance;
 }
 
-.navbar {
-  --bs-navbar-padding-y: var(--space-2xs);
-  --bs-navbar-padding-x: 0; /* the content has the same edges as the page */
-  --bs-navbar-color: var(--text-color);
-  --bs-navbar-hover-color: var(--primary-color);
-  --bs-navbar-active-color: var(--text-color);
-  --bs-navbar-brand-padding-y: 0;
-  background-color: var(--tertiary-color); /* Dark Slate Grey */
+.site-header {
+  margin-bottom: var(--space-s);
+  background-color: var(--tertiary-color);
+  border-bottom: 1px solid var(--line-color);
 }
 
-.navbar > .container-fluid {
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
   width: var(--content-width);
-  padding-inline: 0;
+  min-height: 3rem; /* also while the part for signed-in users is loading */
+  margin-inline: auto;
 }
 
-.navbar .nav-link {
+.site-header a {
+  color: var(--text-color);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-header .btn-primary {
+  color: var(--on-accent-color);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-left: -4px; /* the picture has an empty border */
+  font-size: var(--text-l);
+}
+
+.header-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-left: auto;
+}
+
+.header-end .btn {
+  --bs-btn-padding-y: var(--space-2xs);
+  --bs-btn-padding-x: var(--space-s);
+}
+
+/* The page you are on is a key that is held down */
+.header-pages {
+  display: flex;
+  gap: var(--space-2xs);
+}
+
+.header-pages a {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  transition: var(--transition-ease);
+}
+
+.header-pages a[aria-current], .menu-pages a[aria-current] {
+  color: var(--primary-hover-color);
+}
+
+.header-pages a[aria-current] {
+  background-color: var(--background-color);
+  border-color: var(--primary-color);
+}
+
+.layout-status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem var(--space-xs);
+  border-radius: 6px;
+  transition: var(--transition-ease);
+}
+
+.layout-status strong {
+  font-weight: 700;
+}
+
+.own-keyboard, .header-goal {
+  color: var(--text-dim-color);
+}
+
+@media (hover: hover) {
+  .header-pages a:hover, .layout-status:hover {
+    background-color: var(--raised-color);
+  }
+}
+
+.header-goal {
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--line-color);
+}
+
+/* The keys under the resting fingers, in the colours of the big keyboard. The gap is between the hands. */
+.resting-keys {
+  display: flex;
+  gap: 2px;
+}
+
+.resting-keys span {
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 3px;
+  font-size: var(--text-s);
+  line-height: 1;
+}
+
+.resting-keys span:nth-child(5) {
+  margin-left: 5px;
+}
+
+.site-header .nav-link {
+  display: flex;
+  align-items: center;
   padding: var(--space-2xs) var(--space-xs);
   margin-right: calc(-1 * var(--space-xs)); /* what can be seen of it ends where the page does */
 }
 
-.navbar-brand {
-  margin-left: -5px; /* the picture has an empty border */
+/* What there is no room for: the goal first, then the pages, which move to the account menu */
+@media (max-width: 1399.98px) {
+  .header-goal {
+    display: none;
+  }
 }
 
-/* Keeps the logo and both buttons on one line */
+@media (min-width: 1200px) {
+  .menu-pages {
+    display: none;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .header-pages {
+    display: none;
+  }
+}
+
 @media (max-width: 575.98px) {
-  .navbar .btn {
-    --bs-btn-padding-x: var(--space-s);
+  .site-header-inner {
+    gap: var(--space-xs);
+  }
+
+  .resting-keys {
+    display: none;
+  }
+}
+
+/* Room for the logo and both buttons */
+@media (max-width: 479.98px) {
+  .brand span {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .brand, .header-pages a, .layout-status {
+    min-height: 44px;
+  }
+
+  .header-pages a {
+    display: flex;
+    align-items: center;
   }
 }
 
@@ -496,11 +634,6 @@ input[type="range"], input[type="radio"] {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   max-width: min(20rem, 90vw);
   animation: fade 0.12s ease-out;
-}
-
-/* Over the page. On a phone, Bootstrap makes the header taller instead. */
-.navbar-nav .dropdown-menu {
-  position: absolute;
 }
 
 .small-logout-btn {

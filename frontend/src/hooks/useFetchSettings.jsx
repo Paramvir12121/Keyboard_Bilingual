@@ -2,6 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import baseApi from './baseApi';
+import { rememberSettings } from './settingsStore';
+
+// The header and the page often ask at the same moment: one request answers both
+let loading = null;
 
 // fetchSettings and updateSettings return the settings, or throw if the request fails.
 const useFetchSettings = (shouldFetchOnMount = true) => {
@@ -15,6 +19,7 @@ const useFetchSettings = (shouldFetchOnMount = true) => {
     try {
       const { data } = await request();
       setSettings(data);
+      rememberSettings(data);
       return data;
     } catch (err) {
       setError(err);
@@ -22,7 +27,10 @@ const useFetchSettings = (shouldFetchOnMount = true) => {
     }
   };
 
-  const fetchSettings = () => run(() => api.get('/settings/all'));
+  const fetchSettings = () => run(() => {
+    loading ??= api.get('/settings/all').finally(() => { loading = null; });
+    return loading;
+  });
   const updateSettings = (newSettings) => run(() => api.put('/settings/all', newSettings));
 
   useEffect(() => {
