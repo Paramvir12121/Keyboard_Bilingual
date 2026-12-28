@@ -3,6 +3,10 @@
 #
 #     ./deploy.sh          shows what will change and asks before doing it
 #     ./deploy.sh --yes    doesn't ask
+#     ./deploy.sh --no-gcp only updates the database, without Google Cloud
+#
+# Without the tools or the login for Google Cloud, it says what is missing and offers to update only
+# the database. It then ends with code 3, because the website and the backend were not deployed.
 #
 # Terraform does the work (terraform/gcp-cloud-run). This script takes care of what has to exist
 # before Terraform can start. It is safe to run again, also after it stopped halfway.
@@ -27,22 +31,85 @@ newest_version() {
   echo "$version"
 }
 
-case "${1:-}" in
-  '' | --yes) ;;
-  *) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 1 ;;
-esac
-cd "$(dirname "$0")/terraform/gcp-cloud-run"
+# Asks before doing something, except with --yes
+confirm() {
+  [[ $ask == no ]] && return
+  local answer=
+  read -rp $'\n'"$1 Type yes: " answer || true
+  [[ $answer == yes ]] || stop "$2"
+}
+
+# Updates what can be updated without Google Cloud: the database. $1 says why.
+without_gcp() {
+  cd "$root/backend"
+  printf '\n!! NOT deploying to Google Cloud: %s\n' "$1" >&2
+  echo '   keyboardbilingual.com and the backend stay on the version they have now.'
+  echo '   Only the database can be updated from here: missing tables, and the lessons.'
+
+  step 'Looking for the database address'
+  local address=${SUPABASE_URI_SECONDARY:-} python=python3 host
+  if [[ $address ]]; then
+    echo 'Using SUPABASE_URI_SECONDARY from your terminal.'
+  elif [[ -f .env ]] && address=$(sed -nE "s/^SUPABASE_URI_SECONDARY *= *[\"']?([^\"' ]+).*/\1/p" .env | tail -1) && [[ $address ]]; then
+    echo 'Using SUPABASE_URI_SECONDARY from backend/.env.'
+  else
+    echo 'Paste the database address from Supabase (Connect > Session pooler), with the password in it.'
+    read -rsp 'It stays invisible: ' address || true
+    echo
+  fi
+  [[ $address =~ ^postgres(ql)?://[^@]+@[^@]+$ && $address != *YOUR-PASSWORD* ]] ||
+    stop 'That is not a complete database address. Nothing was updated.'
+  host=${address##*@}
+  confirm "Update the database at ${host%%[/?]*}?" 'Nothing was updated.'
+
+  step 'Updating the database'
+  command -v python3 >/dev/null || stop "python3 isn't installed. Nothing was updated."
+  if ! python3 -c 'import decouple, dotenv, flask_cors, flask_jwt_extended, flask_limiter, flask_migrate, flask_restx, flask_session, psycopg2, rollbar, stripe, boto3' 2>/dev/null; then
+    echo 'Installing the Python packages it needs in the folder venv-deploy (once)'
+    { python3 -m venv "$root/venv-deploy" && "$root/venv-deploy/bin/pip" install -q --disable-pip-version-check -r requirements.txt; } ||
+      stop "The Python packages couldn't be installed. Nothing was updated."
+    python=$root/venv-deploy/bin/python
+  fi
+  # The settings of the login service have to exist for the app to start, but nothing uses them here
+  env ENV_FILE= SUPABASE_URI_SECONDARY="$address" SECRET_KEY=unused ROLLBAR_TOKEN=unused COGNITO_CLIENT_SECRET=unused \
+    COGNITO_REGION=us-east-1 USER_POOL_ID=unused COGNITO_CLIENT_ID=unused COGNITO_DOMAIN=unused \
+    DEBUG=False SQLALCHEMY_ECHO=False "$python" setup_database.py 2>&1 | hide_passwords | tail -n 6 ||
+    stop "The database couldn't be updated completely. The message above says why. It is safe to run this again."
+
+  step 'What was updated'
+  echo 'Database:                 updated'
+  echo 'keyboardbilingual.com:    NOT updated'
+  echo 'Backend (both websites):  NOT updated. New pages can show an error until it is.'
+  echo 'learn-colemak.vercel.app: not part of this. Vercel publishes it when main changes on GitHub.'
+  echo
+  echo 'To deploy the rest, run ./deploy.sh in Google Cloud Shell: https://shell.cloud.google.com'
+  [[ $gcp == no ]] || exit 3
+  exit 0
+}
+
+ask=yes gcp=yes
+for option in "$@"; do
+  case $option in
+    --yes) ask=no ;;
+    --no-gcp) gcp=no ;;
+    *) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 1 ;;
+  esac
+done
+root=$(cd "$(dirname "$0")" && pwd)
+[[ $gcp == yes ]] || without_gcp 'you chose --no-gcp.'
+cd "$root/terraform/gcp-cloud-run"
 
 step 'Checking tools and login'
 for tool in gcloud docker terraform python3 curl; do
-  command -v $tool >/dev/null || stop "$tool isn't installed. Google Cloud Shell has it: https://shell.cloud.google.com"
+  command -v $tool >/dev/null || without_gcp "$tool isn't installed. Google Cloud Shell has it."
 done
-docker info >/dev/null 2>&1 || stop "Docker isn't running. Start it and try again."
+docker info >/dev/null 2>&1 || without_gcp "Docker isn't running. Start it to deploy."
 # Terraform uses the same login as gcloud
-GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token) || stop 'Log in with: gcloud auth login'
+GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token) || without_gcp "you aren't logged in. Log in with: gcloud auth login"
 export GOOGLE_OAUTH_ACCESS_TOKEN
 gcloud services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com \
-  secretmanager.googleapis.com storage.googleapis.com --project=$PROJECT
+  secretmanager.googleapis.com storage.googleapis.com --project=$PROJECT ||
+  without_gcp "your Google account can't use the project $PROJECT. The message above says why."
 gcloud auth configure-docker $REGION-docker.pkg.dev --quiet 2>/dev/null
 
 # Files from before this script. The settings are in variables.tf now, the database address is in
@@ -115,10 +182,7 @@ terraform plan -input=false -no-color -detailed-exitcode -out="$plan" | hide_pas
 case $changes in
   0) echo 'The live version is the same as this folder, so there is nothing to deploy.' ;;
   2)
-    if [[ ${1:-} != --yes ]]; then
-      read -rp $'\nDeploy this? Type yes: ' answer
-      [[ $answer == yes ]] || stop 'Nothing was deployed.'
-    fi
+    confirm 'Deploy this?' 'Nothing was deployed.'
     step 'Deploying (a few minutes)'
     terraform apply -input=false "$plan" ||
       stop 'The deployment failed. The message above says where. Whatever was not updated yet is still running as before.'
