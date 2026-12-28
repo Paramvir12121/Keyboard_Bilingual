@@ -99,18 +99,25 @@ root=$(cd "$(dirname "$0")" && pwd)
 [[ $gcp == yes ]] || without_gcp 'you chose --no-gcp.'
 cd "$root/terraform/gcp-cloud-run"
 
+# Never end without a word
+trap 'printf "\nStopped: line %s of deploy.sh failed. The message above, if any, says why.\n" "$LINENO" >&2' ERR
+
 step 'Checking tools and login'
 for tool in gcloud docker terraform python3 curl; do
   command -v $tool >/dev/null || without_gcp "$tool isn't installed. Google Cloud Shell has it."
 done
-docker info >/dev/null 2>&1 || without_gcp "Docker isn't running. Start it to deploy."
+echo 'Asking Docker (up to 30 seconds)'
+limit=; command -v timeout >/dev/null && limit='timeout 30' # Docker can hang while it starts
+$limit docker info >/dev/null 2>&1 || without_gcp "Docker isn't running. Start it to deploy."
 # Terraform uses the same login as gcloud
+echo 'Asking Google Cloud for your login and the project'
 GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token) || without_gcp "you aren't logged in. Log in with: gcloud auth login"
 export GOOGLE_OAUTH_ACCESS_TOKEN
 gcloud services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com \
   secretmanager.googleapis.com storage.googleapis.com --project=$PROJECT ||
   without_gcp "your Google account can't use the project $PROJECT. The message above says why."
-gcloud auth configure-docker $REGION-docker.pkg.dev --quiet 2>/dev/null
+output=$(gcloud auth configure-docker $REGION-docker.pkg.dev --quiet 2>&1) ||
+  stop "Docker couldn't be connected to Google Cloud: $output"
 
 # Files from before this script. The settings are in variables.tf now, the database address is in
 # Secret Manager, and imports.tf finds the services again.
@@ -174,6 +181,7 @@ EOF
 echo "Settings: $settings_secret, version $secret_version. Database address: $DATABASE_SECRET, version $database_version."
 
 step 'Working out what will change'
+echo 'This can take a minute or two.'
 terraform init -input=false -upgrade=false >/dev/null
 plan=$(mktemp)
 trap 'rm -f "$plan"' EXIT
