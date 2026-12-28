@@ -194,12 +194,6 @@ database_secret_version = "$database_version"
 EOF
 echo "Settings: $settings_secret, version $secret_version. Database address: $DATABASE_SECRET, version $database_version."
 
-# Linux in the website's image can't run a script with Windows line endings
-if grep -q $'\r' "$root/frontend/entrypoint.sh"; then
-  sed -i 's/\r$//' "$root/frontend/entrypoint.sh"
-  echo 'Corrected the line endings of frontend/entrypoint.sh.'
-fi
-
 step 'Working out what will change'
 echo 'This can take a minute or two.'
 terraform init -input=false -upgrade=false >/dev/null
