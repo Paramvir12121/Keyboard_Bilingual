@@ -22,8 +22,11 @@ setting_model = settings_ns.model('Setting', {
     'user_learning_layout': fields.String(default='qwerty'),
     'font_size': fields.String(default='medium'),
     'show_keyboard': fields.Boolean(default=True),
+    'show_own_letters': fields.Boolean(default=True),
+    'key_hint': fields.String(default='off'),
 
     # Audio feedback
+    'sounds_enabled': fields.Boolean(default=False),
     'key_press_sound': fields.Boolean(default=True),
     'completion_sound': fields.Boolean(default=True),
     'error_sound': fields.Boolean(default=True),
@@ -102,6 +105,9 @@ EDITABLE_SETTINGS = {
     'user_learning_layout': one_of(*LAYOUTS),
     'font_size': one_of('small', 'medium', 'large'),
     'show_keyboard': boolean,
+    'show_own_letters': boolean,
+    'key_hint': one_of('off', 'mistake', 'always'),
+    'sounds_enabled': boolean,
     'key_press_sound': boolean,
     'completion_sound': boolean,
     'error_sound': boolean,

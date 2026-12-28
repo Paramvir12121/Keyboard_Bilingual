@@ -27,7 +27,8 @@ You keep both layouts. You learn a new one without losing the one you already us
 - Built with React, React Bootstrap and Vite.
 - The website is a test, not a commercial product. The home and signup pages say so and ask visitors not to sign up yet (`testNotice` in `frontend/src/main.jsx`).
 - Everything is free. There is no premium and nothing to buy, so designs must not show prices, upgrades or locked features. The Stripe code is kept but switched off.
-- Sounds, font size, custom lessons, notifications and reminders are stored but not built. Settings does not show them.
+- Settings saves each change right away and has a place to try it. Sounds are off until the user switches them on. The on-screen keyboard can outline the next key (never, after a mistake, or always).
+- Background music, custom lessons, notifications and reminders are stored but not built. Settings does not show them.
 
 ## Brand Commitments
 - Name: Keyboard Bilingual. Website: keyboardbilingual.com.

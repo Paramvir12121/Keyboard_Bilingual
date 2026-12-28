@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useReducer, useState } from 'react';
-import SingleKeyboard from '../keyboard/SingleKeyboard';
-import { layoutName, translate } from '../keyboard/keyboardLayouts';
+import KeyboardWithLegend from '../keyboard/KeyboardWithLegend';
+import { translate } from '../keyboard/keyboardLayouts';
 import TextDisplay from './display/TextDisplay';
+import { playSound } from './sounds';
 import { spokenName } from './spokenName';
 import { newSession, statsOf, typeCharacter } from './typingSession';
 import UnknownKey from './UnknownKey';
@@ -14,9 +15,12 @@ const reducer = (session, action) => (action.newText === undefined ? typeCharact
  *
  * Another `text` or `round` starts over in the same text field, so that a phone's keyboard stays open.
  * `continues` is for texts that follow each other: it ignores the Space that people type out of habit
- * at the end of the one before. `children` go between the text and the keyboard.
+ * at the end of the one before. `children` go between the text and the keyboard. `onlyInField` leaves
+ * the keys to the rest of the page until the user clicks the text.
  */
-const TypingArea = ({ text, round, settings, learningLayout, onFinish, onStart, continues = false, children }) => {
+const TypingArea = ({
+  text, round, settings, learningLayout, onFinish, onStart, continues = false, children, onlyInField, hint, fieldLabel,
+}) => {
   const [session, dispatch] = useReducer(reducer, text, newSession);
   const [pressed, setPressed] = useState(null);
   const [seconds, setSeconds] = useState(0);
@@ -43,7 +47,12 @@ const TypingArea = ({ text, round, settings, learningLayout, onFinish, onStart, 
     return true;
   }, [keyboardLayout, learningLayout, continues, started]);
 
-  useTypedKeys({ active: !finished, started, onType: type });
+  useTypedKeys({ active: !finished, started, onType: type, onlyInField });
+
+  // `pressed` is new for every key, also when the same wrong one comes again
+  useEffect(() => {
+    if (pressed) playSound(session.isWrong ? 'wrong' : finished ? 'finished' : 'key', settings);
+  }, [pressed]);
 
   useEffect(() => {
     if (!started || finished) return undefined;
@@ -55,6 +64,8 @@ const TypingArea = ({ text, round, settings, learningLayout, onFinish, onStart, 
   useEffect(() => {
     if (finished) onFinish(statsOf(session));
   }, [finished]);
+
+  const showsNext = settings.key_hint === 'always' || (settings.key_hint === 'mistake' && session.isWrong);
 
   return (
     <>
@@ -68,24 +79,21 @@ const TypingArea = ({ text, round, settings, learningLayout, onFinish, onStart, 
         isWrongKey={session.isWrong}
         onType={type}
         seconds={seconds}
+        size={settings.font_size}
+        hint={hint}
+        fieldLabel={fieldLabel}
       />
       <UnknownKey character={unknown} keyboardLayout={keyboardLayout} />
       {children}
       {settings.show_keyboard && (
-        <div className="keyboard-container">
-          <SingleKeyboard
-            text={session.text}
-            pressed={pressed}
-            isWrong={session.isWrong}
-            userKeyboardLayout={keyboardLayout}
-            userLearningLayout={learningLayout}
-          />
-          <p className="keyboard-legend">
-            {learningLayout === keyboardLayout
-              ? 'Each color is one finger.'
-              : `Large letters: ${layoutName(learningLayout)}. Small letters: your ${layoutName(keyboardLayout)} keyboard. Each color is one finger.`}
-          </p>
-        </div>
+        <KeyboardWithLegend
+          settings={settings}
+          layout={learningLayout}
+          text={session.text}
+          pressed={pressed}
+          isWrong={session.isWrong}
+          next={showsNext ? session.text[session.cursor] : undefined}
+        />
       )}
     </>
   );

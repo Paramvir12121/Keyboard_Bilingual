@@ -43,6 +43,8 @@ const withoutShift = (character) => {
   return index >= 0 ? SYMBOLS[index] : character.toLowerCase();
 };
 
+export const needsShift = (character) => withoutShift(character) !== character;
+
 const charactersOf = (layout) => CHARACTERS[layout] || CHARACTERS.qwerty;
 
 /** The key that types `character` on `layout`, or undefined if there is none. */
@@ -59,6 +61,5 @@ export const translate = (character, keyboardLayout, learningLayout) => {
   const keyId = keyFor(character, keyboardLayout);
   if (!keyId) return null;
   const learned = charactersOf(learningLayout)[KEY_IDS.indexOf(keyId)];
-  const shifted = withoutShift(character) !== character;
-  return { keyId, character: shifted ? withShift(learned) : learned };
+  return { keyId, character: needsShift(character) ? withShift(learned) : learned };
 };

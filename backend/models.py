@@ -93,8 +93,13 @@ class Setting(db.Model):
     keyboard_layout = db.Column(db.String(50), default='qwerty')
     font_size = db.Column(db.String(50), default='medium')
     show_keyboard = db.Column(db.Boolean, default=True)
-    
-    # Audio feedback
+    # setup_database.py adds these to tables from before them, which takes a server_default
+    show_own_letters = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
+    key_hint = db.Column(db.String(20), nullable=False, default='off', server_default='off')
+
+    # Audio feedback. The switches below were always on, before there were any sounds, so this
+    # one decides whether any are played: nobody should get sounds without asking for them.
+    sounds_enabled = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     key_press_sound = db.Column(db.Boolean, default=True)
     completion_sound = db.Column(db.Boolean, default=True)
     error_sound = db.Column(db.Boolean, default=True)

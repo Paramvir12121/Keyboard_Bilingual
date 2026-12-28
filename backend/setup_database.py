@@ -1,4 +1,4 @@
-"""Creates any missing tables and indexes, brings the lessons up to date and closes the tables
+"""Creates any missing tables, columns and indexes, brings the lessons up to date and closes the tables
 to Supabase's public API. Safe to run again. deploy.sh runs it on Cloud Run before each new
 version of the backend.
 
@@ -12,6 +12,8 @@ their results move to the one that stays. No results are deleted.
 from collections import defaultdict
 from pathlib import Path
 
+from sqlalchemy.schema import CreateColumn
+
 from exts import db
 from lesson_data import all_lessons
 from models import Lesson, UserLesson
@@ -19,9 +21,22 @@ from models import Lesson, UserLesson
 
 def create_missing():
     db.create_all()  # leaves tables that exist as they are, also without a new index
+    add_missing_columns()
     for table in db.metadata.tables.values():
         for index in table.indexes:
             index.create(db.engine, checkfirst=True)
+
+
+def add_missing_columns():
+    inspector = db.inspect(db.engine)
+    name_of = db.engine.dialect.identifier_preparer.format_table
+    with db.engine.begin() as connection:
+        for table in db.metadata.tables.values():
+            existing = {column['name'] for column in inspector.get_columns(table.name)}
+            for column in table.columns:
+                if column.name not in existing:
+                    definition = CreateColumn(column).compile(dialect=db.engine.dialect)
+                    connection.execute(db.text(f'ALTER TABLE {name_of(table)} ADD COLUMN {definition}'))
 
 
 def sync_lessons():

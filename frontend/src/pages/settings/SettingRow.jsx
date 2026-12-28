@@ -6,18 +6,48 @@ import { Row, Col, Form } from 'react-bootstrap';
  */
 export const SettingRow = ({ id, label, help, error, beside, children }) => (
     <Form.Group as={Row} className="mb-3" controlId={id}>
-        <Form.Label column xs={beside ? 9 : 12} sm={5}>{label}</Form.Label>
-        <Col xs={beside ? 3 : 12} sm={7}>
+        <Form.Label column xs={beside ? 9 : 12} sm={beside ? 9 : 5}>
+            {label}
+            {beside && help && <Form.Text id={`${id}-message`} className="d-block">{help}</Form.Text>}
+        </Form.Label>
+        <Col xs={beside ? 3 : 12} sm={beside ? 3 : 7}>
             {children}
             {error
                 ? <Form.Control.Feedback type="invalid" id={`${id}-message`}>{error}</Form.Control.Feedback>
-                : help && <Form.Text id={`${id}-message`}>{help}</Form.Text>}
+                : !beside && help && <Form.Text id={`${id}-message`}>{help}</Form.Text>}
         </Col>
     </Form.Group>
 );
 
-export const SwitchRow = ({ id, label, checked, onChange }) => (
-    <SettingRow id={id} label={label} beside>
+export const SwitchRow = ({ id, label, help, checked, onChange }) => (
+    <SettingRow id={id} label={label} help={help} beside>
         <Form.Check type="switch" className="setting-switch" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+    </SettingRow>
+);
+
+/** `options` are pairs of what is saved and what it is called. */
+export const SelectRow = ({ id, label, help, options, value, onChange }) => (
+    <SettingRow id={id} label={label} help={help}>
+        <Form.Select value={value} aria-describedby={help && `${id}-message`} onChange={(event) => onChange(event.target.value)}>
+            {options.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+        </Form.Select>
+    </SettingRow>
+);
+
+/** Saved when the user is done with it: on Enter, or on leaving the field. */
+export const NumberRow = ({ id, label, min, max, value, error, onChange, onDone }) => (
+    <SettingRow id={id} label={label} error={error}>
+        <Form.Control
+            type="number"
+            min={min}
+            max={max}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            onBlur={onDone}
+            onKeyDown={(event) => event.key === 'Enter' && onDone()}
+            isInvalid={!!error}
+            aria-invalid={!!error}
+            aria-describedby={error ? `${id}-message` : undefined}
+        />
     </SettingRow>
 );

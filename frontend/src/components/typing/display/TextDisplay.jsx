@@ -3,13 +3,13 @@ import { Card } from 'react-bootstrap';
 import TypingInput from './TypingInput';
 import { keepInView } from './keepInView';
 
-const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType, seconds }) => {
+const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType, seconds, size = 'medium', hint, fieldLabel }) => {
   const textRef = useRef(null);
   const [cursorPosition, setCursorPosition] = useState({ left: 0, top: 0 });
   const [cursorWidth, setCursorWidth] = useState(0);
 
   useEffect(() => {
-    if (textRef.current) {
+    const placeCursor = () => {
       const spans = textRef.current.querySelectorAll('.character');
       const currentSpan = spans[cursorIndex];
       if (currentSpan) {
@@ -22,7 +22,12 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType, seconds }) 
         setCursorPosition({ left, top: top + height });
         setCursorWidth(width);
       }
-    }
+    };
+    placeCursor();
+    // The lines break elsewhere after the window or the text size changes
+    const observer = new ResizeObserver(placeCursor);
+    observer.observe(textRef.current);
+    return () => observer.disconnect();
   }, [cursorIndex, displayText]);
 
   // On every new line, and when a phone opens its keyboard. Not before the first letter:
@@ -66,7 +71,7 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType, seconds }) 
   ));
 
   return (
-    <Card className="text-display-card">
+    <Card className={`text-display-card text-size-${size}`}>
       <Card.Body>
         <div style={{ position: 'relative' }}>
           {/* Screen readers get whole words instead of one piece per letter */}
@@ -78,13 +83,17 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType, seconds }) 
             className={`cursor ${isWrongKey ? 'wrong' : ''}`}
             style={{ transform: `translate(${cursorPosition.left}px, ${cursorPosition.top}px)`, width: cursorWidth }}
           ></div>
-          <TypingInput onType={onType} />
+          <TypingInput onType={onType} label={fieldLabel} />
         </div>
         {/* The time takes the place of the hint, which stays, unseen, so that nothing moves */}
         <div className="typing-hint">
           <p style={{ visibility: started ? 'hidden' : 'visible' }}>
-            <span className="touch-only">Tap the text to open your keyboard. </span>
-            The clock starts with your first letter.
+            {hint || (
+              <>
+                <span className="touch-only">Tap the text to open your keyboard. </span>
+                The clock starts with your first letter.
+              </>
+            )}
           </p>
           {started && <p>Time: {seconds} sec</p>}
         </div>

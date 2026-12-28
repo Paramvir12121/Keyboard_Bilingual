@@ -189,3 +189,17 @@ def test_long_answers_are_compressed_for_browsers_that_ask(seeded, alice):
     assert gzip.decompress(small.data) == plain.data
     assert int(small.headers['Content-Length']) == len(small.data) < len(plain.data) / 5
     assert 'Content-Encoding' not in alice.get('/settings/all', headers={'Accept-Encoding': 'gzip'}).headers
+
+
+def test_setup_adds_missing_columns_and_keeps_what_was_saved(app, alice):
+    alice.put('/settings/all', json={'typing_speed_goal': 77})
+    new = ('show_own_letters', 'key_hint', 'sounds_enabled')
+    with app.app_context():
+        for name in new:
+            db.session.execute(db.text(f'ALTER TABLE settings DROP COLUMN {name}'))
+        db.session.commit()
+        create_missing()
+        create_missing()  # a second time changes nothing
+    saved = alice.get('/settings/all').get_json()
+    assert [saved[name] for name in new] == [True, 'off', False]
+    assert saved['typing_speed_goal'] == 77

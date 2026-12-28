@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
-import SingleKeyboard from '../../components/keyboard/SingleKeyboard';
-import { layoutName, translate } from '../../components/keyboard/keyboardLayouts';
+import KeyboardWithLegend from '../../components/keyboard/KeyboardWithLegend';
+import { translate } from '../../components/keyboard/keyboardLayouts';
 import TypingInput from '../../components/typing/display/TypingInput';
 import UnknownKey from '../../components/typing/UnknownKey';
 import useTypedKeys from '../../components/typing/useTypedKeys';
@@ -34,14 +34,7 @@ const LetterInput = ({ settings, layout, letters, label, onLetter, onDelete, onE
       <p className="touch-only">Tap the letters to open your keyboard.</p>
       <UnknownKey character={unknown} keyboardLayout={keyboardLayout} />
       {after}
-      <div className="keyboard-container">
-        <SingleKeyboard text={letters} pressed={pressed} userKeyboardLayout={keyboardLayout} userLearningLayout={layout} />
-        <p className="keyboard-legend">
-          {layout === keyboardLayout
-            ? 'Each color is one finger.'
-            : `Large letters: ${layoutName(layout)}. Small letters: your ${layoutName(keyboardLayout)} keyboard. Each color is one finger.`}
-        </p>
-      </div>
+      <KeyboardWithLegend settings={settings} layout={layout} text={letters} pressed={pressed} />
     </>
   );
 };

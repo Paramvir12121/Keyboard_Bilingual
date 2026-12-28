@@ -46,3 +46,7 @@ export const COMPACT = placed([
 ], 580);
 
 export const fitsCompact = (keyIds) => keyIds.every((id) => COMPACT.keys.some((key) => key.id === id));
+
+export const LEFT_HAND = new Set(
+  ['keyGrave', ...[NUMBERS, TOP, HOME, BOTTOM].flatMap((row) => row.slice(0, 5).map(({ id }) => id))],
+);
