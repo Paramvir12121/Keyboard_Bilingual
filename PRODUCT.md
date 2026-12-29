@@ -28,6 +28,7 @@ You keep both layouts. You learn a new one without losing the one you already us
 - The website is a test, not a commercial product. The home and signup pages say so and ask visitors not to sign up yet (`testNotice` in `frontend/src/main.jsx`).
 - Everything is free. There is no premium and nothing to buy, so designs must not show prices, upgrades or locked features. The Stripe code is kept but switched off.
 - Settings saves each change right away and has a place to try it. Sounds are off until the user switches them on. The on-screen keyboard can outline the next key (never, after a mistake, or always).
+- Terms of Use and Privacy Policy (`frontend/src/pages/legal`) stay hidden until `details.js` has a contact email. A new kind of data, cookie or outside service has to be added to the Privacy Policy, with a new `TERMS_VERSION`.
 - Background music, custom lessons, notifications and reminders are stored but not built. Settings does not show them.
 
 ## Brand Commitments

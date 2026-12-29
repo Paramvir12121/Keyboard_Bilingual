@@ -101,7 +101,7 @@ class FakeCognito:
         if len(Password) < 8:
             self.error('InvalidPasswordException', 'Password not long enough')
         self.add(Username, UserAttributes[0]['Value'], Password, confirmed=False)
-        return {}
+        return {'UserSub': self.users[Username.lower()]['sub']}
 
     def on_confirm_sign_up(self, Username, **_):
         self.users[Username.lower()]['confirmed'] = True

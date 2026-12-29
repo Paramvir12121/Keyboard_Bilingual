@@ -12,6 +12,7 @@ import ROUTES from '../Routes';
 import AuthCard from './AuthCard';
 import { PASSWORD_ERROR, PASSWORD_RULES, isValidPassword } from './passwordRules';
 import ErrorMessage from '../components/common/ErrorMessage';
+import { MIN_AGE, TERMS_VERSION, legalReady } from '../pages/legal/details';
 
 const FIELDS = [
     { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', maxLength: 120 },
@@ -20,7 +21,7 @@ const FIELDS = [
 ];
 
 /** The messages for the wrong fields, in the order of the form. */
-const validate = ({ email, username, password }) => {
+const validate = ({ email, username, password }, accepted) => {
     const errors = {};
     if (!/\S+@\S+\.\S+/.test(email)) {
         errors.email = 'Please enter a valid email address.';
@@ -33,6 +34,9 @@ const validate = ({ email, username, password }) => {
     if (!isValidPassword(password)) {
         errors.password = PASSWORD_ERROR;
     }
+    if (legalReady && !accepted) {
+        errors.terms = 'Please tick the box to sign up.';
+    }
     return errors;
 };
 
@@ -43,6 +47,7 @@ const Signup = () => {
         password: ''
     });
 
+    const [accepted, setAccepted] = useState(false);
     const [formErrors, showErrors] = useFormErrors();
     const [errorMessage, setErrorMessage] = useState('');
     const [loading, setLoading] = useState(false);
@@ -63,7 +68,8 @@ const Signup = () => {
         const form = e.target;
         // Phone keyboards add a space after a suggested word
         const signup = { ...formData, email: formData.email.trim(), username: formData.username.trim() };
-        if (showErrors(form, validate(signup))) return;
+        if (showErrors(form, validate(signup, accepted))) return;
+        if (legalReady) signup.acceptedTerms = TERMS_VERSION;
 
         setLoading(true);
 
@@ -96,6 +102,23 @@ const Signup = () => {
                         {...field}
                     />
                 ))}
+
+                {legalReady && (
+                    <Form.Group className="mb-3">
+                        {/* New tabs, so that the form keeps what was typed */}
+                        <Form.Check
+                            id="terms"
+                            name="terms"
+                            checked={accepted}
+                            onChange={(e) => setAccepted(e.target.checked)}
+                            isInvalid={!!formErrors.terms}
+                            aria-invalid={!!formErrors.terms}
+                            aria-describedby={formErrors.terms ? 'terms-message' : undefined}
+                            label={<>I&rsquo;m {MIN_AGE} or older, and I accept the <Link to={ROUTES.TERMS} target="_blank">Terms of Use<span className="visually-hidden"> (opens in a new tab)</span></Link> and the <Link to={ROUTES.PRIVACY} target="_blank">Privacy Policy<span className="visually-hidden"> (opens in a new tab)</span></Link>.</>}
+                        />
+                        {formErrors.terms && <div className="invalid-feedback d-block" id="terms-message">{formErrors.terms}</div>}
+                    </Form.Group>
+                )}
 
                 <ErrorMessage message={errorMessage} />
                 <SubmitButton loading={loading} loadingText="Signing up...">Sign Up</SubmitButton>

@@ -2,6 +2,8 @@ const ROUTES = {
     HOME: '/',
     LOGIN: '/login',
     SIGNUP: '/signup',
+    TERMS: '/terms',
+    PRIVACY: '/privacy',
 
     USER_PROFILE: '/user-profile',
 

@@ -14,7 +14,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from exts import db, limiter
-from models import Payment, PracticeResult, Setting, StoryProgress, User, UserLesson
+from models import Payment, PracticeResult, Setting, StoryProgress, TermsAcceptance, User, UserLesson
 
 
 
@@ -223,7 +223,7 @@ signup_model = auth_ns.model('Signup', {
     'email': fields.String(required=True, description='The user email'),
     'password': fields.String(description='The user password'),
     'username': fields.String(required=True, description='The user username'),
-    
+    'acceptedTerms': fields.String(description='The version of the Terms of Use that the user accepted'),
 })
 signup_confirmation_model = auth_ns.model('Signup_Confirmation', {
     'username': fields.String(required=True, description='The user username'),
@@ -250,7 +250,12 @@ class SignUp(Resource):
     @auth_ns.expect(signup_model)
     @rate_limited(per_account='5 per hour', per_visitor='20 per hour')
     def post(self):
-        username, email, password = required_text(json_body(), 'username', 'email', 'password')
+        data = json_body()
+        username, email, password = required_text(data, 'username', 'email', 'password')
+        accepted_terms = data.get('acceptedTerms')
+        if accepted_terms is not None and not (
+                isinstance(accepted_terms, str) and 0 < len(accepted_terms) <= TermsAcceptance.version.type.length):
+            return {'message': 'Please reload the page and try again.'}, 400
         # Cognito allows more than our columns hold; such an account could sign up but never log in
         if len(username) > User.username.type.length or len(email) > User.email.type.length:
             return {'message': 'Please use a shorter username or email address.'}, 400
@@ -265,7 +270,7 @@ class SignUp(Resource):
         secret_hash = cognito_secret_hash(username)
 
         try:
-            client.sign_up(
+            created = client.sign_up(
                 ClientId=client_id,
                 SecretHash=secret_hash,
                 Username=username,
@@ -275,6 +280,9 @@ class SignUp(Resource):
                     {'Name': 'preferred_username', 'Value': username},
                 ],
             )
+            if accepted_terms:
+                db.session.add(TermsAcceptance(cognito_id=created['UserSub'], version=accepted_terms))
+                db.session.commit()
             return {'message': 'Almost done. We have emailed you a code to confirm your address.'}, 200
         except ClientError as error:
             if error_code(error) != 'UsernameExistsException':
@@ -489,6 +497,7 @@ class DeleteProfile(Resource):
             return {"message": "User not found"}, 404
         for model in (UserLesson, Setting, Payment, StoryProgress, PracticeResult):
             model.query.filter_by(user_id=user.id).delete()
+        TermsAcceptance.query.filter_by(cognito_id=user.cognito_id).delete()
         db.session.delete(user)
         db.session.flush()
         try:

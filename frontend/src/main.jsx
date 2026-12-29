@@ -12,6 +12,7 @@ import ErrorPage from './pages/errors/ErrorPage';
 import NotFoundPage from './pages/errors/NotFoundPage';
 import LandingPage from './pages/introPages/LandingPage';
 import ROUTES from "./Routes";  // Import the routes
+import { legalReady } from './pages/legal/details';
 
 /**
  * A page that is only downloaded when someone opens it. App.jsx shows the title in the browser tab,
@@ -38,6 +39,10 @@ const router = createBrowserRouter([
           page(ROUTES.LOGIN, 'Log In', () => import('./auth/Login')),
           page(ROUTES.CONFIRM_EMAIL, 'Confirm Your Email', () => import('./auth/misc/ConfirmEmail')),
           page(ROUTES.SIGNUP, 'Sign Up', () => import('./auth/Singup'), { testNotice: true }),
+          ...(legalReady ? [
+            page(ROUTES.TERMS, 'Terms of Use', () => import('./pages/legal/TermsPage')),
+            page(ROUTES.PRIVACY, 'Privacy Policy', () => import('./pages/legal/PrivacyPage')),
+          ] : []),
           page(ROUTES.FORGOT_PASSWORD, 'Reset Your Password', () => import('./auth/resetPassword/ForgotPassoword')),
           page(ROUTES.FORGOT_PASSWORD_EMAIL, 'Reset Your Password', () => import('./auth/resetPassword/ForgotPasswordEmail')),
           page(ROUTES.RESET_PASSWORD_CONFIRM, 'Set a New Password', () => import('./auth/resetPassword/ResetPasswordConfirm')),

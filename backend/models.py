@@ -184,6 +184,16 @@ class PracticeResult(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
 
+class TermsAcceptance(db.Model):
+    """Which version of the Terms of Use and Privacy Policy someone accepted at signup, and when. The row in "user" only
+    exists after the first login, so this one belongs to the ID that Cognito gives at signup."""
+    __tablename__ = 'terms_acceptances'
+    id = db.Column(db.Integer, primary_key=True)
+    cognito_id = db.Column(db.String(64), nullable=False, index=True)
+    version = db.Column(db.String(20), nullable=False)  # TERMS_VERSION in frontend/src/pages/legal/details.js
+    accepted_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
 class Payment(db.Model):
     __tablename__ = 'payments'
     id = db.Column(db.Integer, primary_key=True)

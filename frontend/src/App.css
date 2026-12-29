@@ -193,6 +193,37 @@ footer p {
   margin: 0;
 }
 
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--space-m);
+}
+
+footer nav a {
+  padding-block: var(--space-xs);
+}
+
+/* Terms of Use and Privacy Policy */
+.legal-page {
+  padding: var(--space-m) var(--space-s) var(--space-l);
+  max-width: 65ch;
+  overflow-wrap: break-word;
+}
+
+.legal-page h2 {
+  font-size: var(--text-l);
+  margin: var(--space-l) 0 var(--space-xs);
+}
+
+.legal-page li + li {
+  margin-top: var(--space-xs);
+}
+
+.legal-page .updated {
+  color: var(--text-dim-color);
+}
+
 /* The 404 page and the page for errors */
 .message-page {
   max-width: 40rem;
