@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import Card from 'react-bootstrap/Card';
+import { resultName } from './resultName';
 import { averages, dayName } from './statistics';
 
 const MOST_RESULTS = 300; // more would run into each other
+const NARROW = 480;
 const MARGIN = { top: 8, right: 36, bottom: 28, left: 32 };
 
 /** The graph in one sentence, for people who can't see it. */
@@ -42,7 +44,7 @@ const SpeedGraph = ({ results: allResults, goal }) => {
   const y = (value) => MARGIN.top + ((max - value) / max) * (height - MARGIN.top - MARGIN.bottom);
 
   // Below the first result, the last one and some between them, each date once
-  const dates = (width < 480 ? [0, 0.5, 1] : [0, 1 / 3, 2 / 3, 1])
+  const dates = (width < NARROW ? [0, 0.5, 1] : [0, 1 / 3, 2 / 3, 1])
     .map((share) => Math.round(share * last))
     .map((index) => ({ index, name: dayName(results[index].time) }))
     .filter(({ name }, i, all) => i === all.length - 1 || name !== all[i + 1].name);
@@ -81,7 +83,7 @@ const SpeedGraph = ({ results: allResults, goal }) => {
         aria-valuemin={1}
         aria-valuemax={last + 1}
         aria-valuenow={(chosen ?? last) + 1}
-        aria-valuetext={`Result ${(chosen ?? last) + 1} of ${last + 1}: ${read.speed} WPM, ${read.name}, ${dayName(read.time)}`}
+        aria-valuetext={`Result ${(chosen ?? last) + 1} of ${last + 1}: ${read.speed} WPM, ${resultName(read).join(', ')}, ${dayName(read.time)}`}
         onPointerMove={pointAt}
         onPointerDown={pointAt}
         onPointerLeave={(event) => event.pointerType === 'mouse' && setChosen(null)}
@@ -110,7 +112,9 @@ const SpeedGraph = ({ results: allResults, goal }) => {
         )}
         {shown && (
           <div className="graph-tooltip" style={x(chosen) < width / 2 ? { left: x(chosen) + 12 } : { right: width - x(chosen) + 12 }}>
-            <strong>{shown.speed} WPM</strong> {shown.name}, {dayName(shown.time)}
+            <strong>{shown.speed} WPM</strong>
+            {resultName(shown, width < NARROW).map((line) => <div key={line}>{line}</div>)}
+            <div>{dayName(shown.time)}</div>
           </div>
         )}
       </div>

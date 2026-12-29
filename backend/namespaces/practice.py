@@ -80,6 +80,7 @@ def practice_history(user_id):
         'kind': result.kind, 'name': KINDS[result.kind], 'layout': result.layout, 'date': result.created_at,
         'speed': result.score, 'accuracy': result.accuracy, 'old_speed': result.old_score,
         'error_keys': error_keys_to_list(result.error_keys),
+        'story': result.story, 'chapter': result.chapter, 'passage': result.passage,
     } for result in PracticeResult.query.filter_by(user_id=user_id).order_by(PracticeResult.id)]
 
 

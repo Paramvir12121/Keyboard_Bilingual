@@ -18,13 +18,15 @@ export const dayName = (time, now = new Date()) => {
 };
 
 /**
- * The results on one layout: { speed, accuracy, name, time, errorKeys }. A round of Switch Training has
+ * The results on one layout: { speed, accuracy, name, time, errorKeys }, and for a story also
+ * { story, chapter, passage }. A round of Switch Training has
  * a speed for two layouts: the one being learned and `own`, that of the user's keyboard.
  */
 export const resultsOn = (history, layout, own) => history.flatMap((result) => {
   const time = new Date(result.date).getTime();
   if (result.layout === layout) {
-    return [{ speed: result.speed, accuracy: result.accuracy, name: result.name, time, errorKeys: result.error_keys }];
+    const { speed, accuracy, name, story, chapter, passage } = result;
+    return [{ speed, accuracy, name, time, errorKeys: result.error_keys, story, chapter, passage }];
   }
   if (layout === own && typeof result.old_speed === 'number') {
     return [{ speed: result.old_speed, accuracy: null, name: result.name, time, errorKeys: [] }];

@@ -22,7 +22,8 @@ def test_history_has_everything_with_its_layout(learner):  # noqa: F811
     assert learner.get('/practice/history').get_json() == []
     finish(learner, 'Home Row Left Four Keys Lesson 1', r=2)
     learner.post('/practice/results', json=SWITCH)
-    place = {'chapter': 0, 'passage': 1, 'result': {'layout': 'colemak', 'score': 25, 'accuracy': 97, 'error_keys': {}}}
+    place = {'chapter': 0, 'passage': 1, 'result': {'layout': 'colemak', 'score': 25, 'accuracy': 97, 'error_keys': {},
+                                                    'chapter': 0, 'passage': 0}}
     assert learner.put('/practice/stories/dracula', json=place).status_code == 200
     learner.post(f'/lessons/user_lesson/{speed_test(learner)}', json=LESSON)
     learn(learner, 'qwerty')
@@ -33,6 +34,8 @@ def test_history_has_everything_with_its_layout(learner):  # noqa: F811
         ('lesson', 'colemak', 30, None), ('switch', 'colemak', 21, 60), ('story', 'colemak', 25, None),
         ('lesson', 'colemak', 30, None), ('lesson', 'qwerty', 60, None)]
     assert history[0]['name'] == 'Home Row Left Four Keys Lesson 1' and history[0]['error_keys'] == ['r:2']
+    assert [history[2][name] for name in ('story', 'chapter', 'passage')] == ['dracula', 0, 0]
+    assert history[1]['story'] is None
     assert [result['date'] for result in history] == sorted(result['date'] for result in history)
     assert history[0]['date'].endswith('Z')
 
