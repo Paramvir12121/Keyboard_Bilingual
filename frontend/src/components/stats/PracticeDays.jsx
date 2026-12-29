@@ -20,7 +20,7 @@ const PracticeDays = ({ days }) => {
 
   return (
     <Card className="graph-card">
-      <div className="graph-header"><h2>Practice Days</h2></div>
+      <div className="graph-header"><h3>Practice Days</h3></div>
       <div
         className="practice-days"
         role="img"

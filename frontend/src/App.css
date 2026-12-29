@@ -96,7 +96,6 @@
   --bs-danger-rgb: 255, 138, 128; /* --error-light-color, for .text-danger */
 }
 
-
 /* <<<<<<<<<<< PAGE >>>>>>>>>>>>> */
 
 html, body {
@@ -1054,7 +1053,7 @@ input[type="range"], input[type="radio"] {
   margin-bottom: var(--space-xs);
 }
 
-.graph-header h2 {
+.graph-header h3 {
   margin: 0;
   font-size: var(--text-m);
   line-height: inherit;
@@ -1216,6 +1215,10 @@ input[type="range"], input[type="radio"] {
   outline-offset: 1px;
 }
 
+.stats {
+  margin-block: var(--space-xl);
+}
+
 .stats-header {
   display: flex;
   flex-wrap: wrap;
@@ -1225,7 +1228,7 @@ input[type="range"], input[type="radio"] {
   margin-bottom: var(--space-m);
 }
 
-.stats-header h1, .stats-header .topics {
+.stats-header h2, .stats-header .topics {
   margin: 0;
 }
 
@@ -1233,17 +1236,18 @@ input[type="range"], input[type="radio"] {
   margin-bottom: var(--space-l);
 }
 
-.layout-comparison h2, .progress-summary h2 {
-  font-size: clamp(1.4rem, 4vw, 2rem);
-  text-wrap: balance;
-}
-
-.layout-comparison h2 {
+.layout-comparison h3 {
   margin-bottom: var(--space-s);
+  font-size: clamp(1.25rem, 3.5vw, 1.6rem);
+  text-wrap: balance;
 }
 
 .stats-bar dd {
   font-size: var(--text-xl);
+}
+
+.stats-bar a {
+  font-size: var(--text-m);
 }
 
 /* The new layout and the user's own */
@@ -1277,38 +1281,6 @@ input[type="range"], input[type="radio"] {
 .speed-value {
   font-size: var(--text-l);
   text-align: right;
-}
-
-/* On the dashboard */
-.progress-summary {
-  display: grid;
-  gap: var(--space-m) var(--space-xl);
-  align-items: center;
-  margin-bottom: var(--space-l);
-  padding: var(--space-m);
-  background-color: var(--tertiary-color);
-  border-radius: var(--std-border-radius);
-  box-shadow: var(--button-shadow);
-}
-
-.progress-summary p {
-  color: var(--text-dim-color);
-}
-
-.progress-summary p:empty {
-  display: none;
-}
-
-.progress-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-}
-
-@media (min-width: 992px) {
-  .progress-summary {
-    grid-template-columns: 5fr 4fr;
-  }
 }
 
 /* <<<<<<<<<<< LESSON LIST >>>>>>>>>>>>> */

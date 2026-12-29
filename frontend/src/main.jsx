@@ -1,7 +1,7 @@
 import ReactDOM from 'react-dom/client';
 import './fonts.css';
 import './index.css';
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 // Bootstrap import
 import 'bootstrap/dist/css/bootstrap.min.css';
 
@@ -62,7 +62,7 @@ const router = createBrowserRouter([
               page(ROUTES.PUZZLES, 'Word Puzzles', () => import('./pages/puzzles/PuzzlesPage')),
               page(ROUTES.TEST1, 'Test', () => import('./testComponents/Test1')),
               page(ROUTES.SETTINGS, 'Settings', () => import('./pages/settings/Settings')),
-              page(ROUTES.STATS, 'Stats', () => import('./pages/stats/StatsPage')),
+              { path: ROUTES.STATS, element: <Navigate to={ROUTES.DASHBOARD} replace /> }, // a page of its own before
               page(ROUTES.SETUP_PAGE, 'Set Up Your Keyboard Layouts', () => import('./pages/introPages/SetupPage')),
               // Add other protected routes here
             ],

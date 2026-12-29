@@ -1,21 +1,16 @@
 import { useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import { Link } from 'react-router-dom';
-import GoalReached from '../../components/common/GoalReached';
-import Loading from '../../components/common/Loading';
-import LoadError from '../../components/common/LoadError';
-import StatList from '../../components/common/StatList';
-import { layoutName } from '../../components/keyboard/keyboardLayouts';
-import LayoutComparison, { comparisonTitle } from '../../components/stats/LayoutComparison';
-import PracticeDays from '../../components/stats/PracticeDays';
-import SpeedGraph from '../../components/stats/SpeedGraph';
+import GoalReached from '../../../components/common/GoalReached';
+import StatList from '../../../components/common/StatList';
+import { layoutName } from '../../../components/keyboard/keyboardLayouts';
+import LayoutComparison, { comparisonTitle } from '../../../components/stats/LayoutComparison';
+import PracticeDays from '../../../components/stats/PracticeDays';
+import SpeedGraph from '../../../components/stats/SpeedGraph';
 import {
-  accuracyNow, bestOf, countDays, dayName, daysPracticed, gainOf, resultsOn, speedNow,
-} from '../../components/stats/statistics';
-import { getHistory } from '../../hooks/practice';
-import useFetchSettings from '../../hooks/useFetchSettings';
-import useLoad from '../../hooks/useLoad';
-import ROUTES from '../../Routes';
+  accuracyNow, bestOf, countDays, dayName, daysPracticed, gainOf, mostMissedKey, resultsOn, speedNow,
+} from '../../../components/stats/statistics';
+import ROUTES from '../../../Routes';
 
 const gainText = (gain) => (gain === 0 ? 'Same speed' : `${Math.abs(gain)} WPM ${gain > 0 ? 'faster' : 'slower'}`);
 
@@ -26,12 +21,7 @@ const LayoutStats = ({ history, layout, settings }) => {
   const results = resultsOn(history, layout, own);
 
   if (!results.length) {
-    return (
-      <>
-        <p>You have no results on {layoutName(layout)} yet. Finish a lesson to see them here.</p>
-        <Link to={ROUTES.DASHBOARD} className="btn btn-secondary">Choose a Lesson</Link>
-      </>
-    );
+    return <p>You have no results on {layoutName(layout)} yet. Finish a lesson to see them here.</p>;
   }
 
   const speeds = {
@@ -41,11 +31,12 @@ const LayoutStats = ({ history, layout, settings }) => {
   const gain = gainOf(results);
   const accuracy = accuracyNow(results);
   const days = countDays(results);
+  const missed = isLearning ? mostMissedKey(results) : '';
 
   return (
     <>
-      <section className="layout-comparison">
-        <h2>{comparisonTitle(speeds)}</h2>
+      <div className="layout-comparison">
+        <h3>{comparisonTitle(speeds)}</h3>
         {speeds.ownSpeed > 0 && <LayoutComparison {...speeds} />}
         {isLearning && layout !== own && !speeds.ownSpeed && (
           <p>
@@ -53,7 +44,7 @@ const LayoutStats = ({ history, layout, settings }) => {
             your {layoutName(own)} speed.
           </p>
         )}
-      </section>
+      </div>
       <StatList
         className="stats-bar"
         stats={[
@@ -62,6 +53,7 @@ const LayoutStats = ({ history, layout, settings }) => {
           accuracy !== null && ['Accuracy', `${accuracy}%`,
             isLearning && <GoalReached key="goal" value={accuracy} goal={settings.accuracy_goal} unit="%" />],
           ['Days Practiced', daysPracticed(days, 30), <span key="of" className="goal">of the last 30</span>],
+          missed && ['Most Missed Key', missed, <Link key="practice" to={ROUTES.WEAK_KEYS} className="small-link">Practice</Link>],
         ]}
       />
       <div className="graphs">
@@ -72,34 +64,21 @@ const LayoutStats = ({ history, layout, settings }) => {
   );
 };
 
-const StatsPage = () => {
-  const { fetchSettings } = useFetchSettings(false);
-  const { data, error, reload } = useLoad(() => Promise.all([getHistory(), fetchSettings()]));
+/** All statistics, one layout at a time. `history` comes from getHistory; null if it couldn't be loaded. */
+const Stats = ({ history, settings }) => {
   const [chosen, setChosen] = useState(null);
-
-  if (error) return <LoadError title="We couldn't load your stats" error={error} onRetry={reload} />;
-  if (!data) return <Loading />;
-
-  const [history, settings] = data;
-  if (!history.length) {
-    return (
-      <div>
-        <h1>Stats</h1>
-        <p>Finish a lesson to see your progress here.</p>
-        <Link to={ROUTES.DASHBOARD} className="btn btn-primary">Choose a Lesson</Link>
-      </div>
-    );
-  }
+  if (history && !history.length) return null; // before the first result, there is nothing to show
 
   const { user_learning_layout: learning, keyboard_layout: own } = settings;
-  const withResults = [own, ...history.map(({ layout }) => layout)].filter((layout) => resultsOn(history, layout, own).length);
+  const withResults = [own, ...(history || []).map(({ layout }) => layout)]
+    .filter((layout) => history && resultsOn(history, layout, own).length);
   const layouts = [...new Set([learning, ...withResults])];
   const layout = chosen || learning;
 
   return (
-    <div>
+    <section className="stats" aria-labelledby="stats-title">
       <div className="stats-header">
-        <h1>Stats</h1>
+        <h2 id="stats-title">Your Stats</h2>
         {layouts.length > 1 && (
           <div className="topics" role="group" aria-label="Layout">
             {layouts.map((code) => (
@@ -116,9 +95,11 @@ const StatsPage = () => {
           </div>
         )}
       </div>
-      <LayoutStats key={layout} history={history} layout={layout} settings={settings} />
-    </div>
+      {history
+        ? <LayoutStats key={layout} history={history} layout={layout} settings={settings} />
+        : <p>We couldn&apos;t load your stats. Your results are safe. Please try again later.</p>}
+    </section>
   );
 };
 
-export default StatsPage;
+export default Stats;

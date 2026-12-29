@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import MorePractice from './components/MorePractice';
 import NextLesson from './components/NextLesson';
-import ProgressSummary from './components/ProgressSummary';
+import Stats from './components/Stats';
 import LessonLists from '../lessons/LessonLists';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
@@ -18,7 +18,7 @@ const Dashboard = () => {
   const { fetchSettings } = useFetchSettings(false);
   const { data, error, reload } = useLoad(() => Promise.all([fetchSettings(), getUserLesonData(), getLessons(),
     // The dashboard is still useful without these
-    getStoryPlaces().catch(() => []), getHistory().catch(() => [])]));
+    getStoryPlaces().catch(() => []), getHistory().catch(() => null)]));
   const [showFirstLoginModal, setShowFirstLoginModal] = useState(false);
   const [showSetupModal, setShowSetupModal] = useState(false);
   const [userSettingsData, userTypingData, lessonData, storyPlaces, history] = data || [];
@@ -40,7 +40,7 @@ const Dashboard = () => {
         )}
       </NextLesson>
       <MorePractice storyPlaces={storyPlaces} />
-      <ProgressSummary history={history} settings={userSettingsData} />
+      <Stats history={history} settings={userSettingsData} />
       <LessonLists lessonData={lessonData} userTypingData={userTypingData} />
 
       {/* FirstLoginMessage Modal */}
