@@ -28,7 +28,7 @@ def rows(app, model, **filters):
 
 @pytest.mark.parametrize('method, path', [
     ('GET', '/settings/all'), ('PUT', '/settings/all'), ('GET', '/lessons/all'), ('GET', '/lessons/1'),
-    ('POST', '/lessons/user_lesson/1'), ('GET', '/lessons/typingspeed'), ('GET', '/practice/history'), ('GET', '/auth/getuserprofile'),
+    ('POST', '/lessons/user_lesson/1'), ('GET', '/lessons/typingspeed'), ('GET', '/practice/history'), ('GET', '/practice/stories/dracula'), ('GET', '/auth/getuserprofile'),
     ('GET', '/auth/checklogin'), ('DELETE', '/auth/deleteprofile'), ('POST', '/payment/create-checkout-session'),
 ])
 def test_logged_out_visitors_get_401(browser, method, path):

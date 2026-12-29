@@ -9,10 +9,33 @@ export const existing = (story, { chapter, passage }) => {
   return { chapter, passage: Math.min(passage, story.chapters[chapter].passages - 1) };
 };
 
+export const isSame = (a, b) => a.chapter === b.chapter && a.passage === b.passage;
+
+export const previousPlace = (story, { chapter, passage }) => {
+  if (passage) return { chapter, passage: passage - 1 };
+  return chapter ? { chapter: chapter - 1, passage: story.chapters[chapter - 1].passages - 1 } : null;
+};
+
 export const nextPlace = (story, { chapter, passage }) =>
   passage + 1 < story.chapters[chapter].passages ? { chapter, passage: passage + 1 } : { chapter: chapter + 1, passage: 0 };
 
 export const chapterName = (story, chapter) => story.chapters[existing(story, { chapter, passage: 0 }).chapter].title;
+
+/**
+ * Whether the passage was typed before, while the user is further on: then their place stays where it is.
+ * `score` is the one the passage has, if any. Passages from before there were scores have none.
+ */
+export const isRetake = (place, saved, score) =>
+  !isSame(place, saved) && (Boolean(score) || (place.chapter === saved.chapter && place.passage < saved.passage));
+
+/** Best scores by passage, from the server and from this visit. */
+export const bestScores = (...lists) => {
+  const best = {};
+  lists.flat().forEach((result) => {
+    if (!best[result.passage] || result.score > best[result.passage].score) best[result.passage] = result;
+  });
+  return best;
+};
 
 const passagesIn = (chapters) => chapters.reduce((sum, { passages }) => sum + passages, 0);
 

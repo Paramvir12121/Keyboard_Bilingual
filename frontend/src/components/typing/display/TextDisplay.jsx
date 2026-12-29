@@ -1,9 +1,13 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { Card } from 'react-bootstrap';
+import { Button, Card } from 'react-bootstrap';
+import Icon from '../../common/Icon';
 import TypingInput from './TypingInput';
 import { keepInView } from './keepInView';
 
-const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType, seconds, size = 'medium', hint, fieldLabel }) => {
+/** `onTogglePause` is only there where the clock can be stopped. */
+const TextDisplay = ({
+  displayText, cursorIndex, isWrongKey, onType, seconds, size = 'medium', hint, fieldLabel, paused, onTogglePause,
+}) => {
   const textRef = useRef(null);
   const [cursorPosition, setCursorPosition] = useState({ left: 0, top: 0 });
   const [cursorWidth, setCursorWidth] = useState(0);
@@ -45,6 +49,12 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType, seconds, si
     return () => window.visualViewport?.removeEventListener('resize', showCursor);
   }, [started, line]);
 
+  const handlePauseButton = () => {
+    onTogglePause();
+    // So that a phone opens its keyboard again
+    if (paused) textRef.current.parentElement.querySelector('.typing-input').focus();
+  };
+
   let charIndex = 0; // Keeps track of the global character index
 
   // Each word keeps the space after it, so that a new line never starts with a space
@@ -71,7 +81,7 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType, seconds, si
   ));
 
   return (
-    <Card className={`text-display-card text-size-${size}`}>
+    <Card className={`text-display-card text-size-${size} ${paused ? 'paused' : ''}`}>
       <Card.Body>
         <div style={{ position: 'relative' }}>
           {/* Screen readers get whole words instead of one piece per letter */}
@@ -95,7 +105,18 @@ const TextDisplay = ({ displayText, cursorIndex, isWrongKey, onType, seconds, si
               </>
             )}
           </p>
-          {started && <p>Time: {seconds} sec</p>}
+          {started && <p>{paused ? `Paused at ${seconds} sec. Type on or press Play.` : `Time: ${seconds} sec`}</p>}
+          {onTogglePause && (
+            <Button
+              variant="secondary"
+              className="pause-button"
+              title={`${paused ? 'Play' : 'Pause'} (Esc)`}
+              style={{ visibility: started ? 'visible' : 'hidden' }}
+              onClick={handlePauseButton}
+            >
+              <Icon name={paused ? 'play' : 'pause'} /> {paused ? 'Play' : 'Pause'}
+            </Button>
+          )}
         </div>
       </Card.Body>
     </Card>

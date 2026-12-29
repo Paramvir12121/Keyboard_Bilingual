@@ -12,9 +12,9 @@ const isButton = (target) => Boolean(target.closest?.('button, a, [role="button"
  * { code, shift, afterDead }, and returns whether it could be used. A dead key waits for the next letter
  * to put an accent on it, like ' on US International. We don't wait, and `afterDead` marks that next key.
  * `started` is false while Space can still press a button that has the focus.
- * `onDelete` and `onEnter` are optional. With `onlyInField`, only what is typed in the text counts.
+ * `onDelete`, `onEnter` and `onEscape` are optional. With `onlyInField`, only what is typed in the text counts.
  */
-const useTypedKeys = ({ active, started, onType, onDelete, onEnter, onlyInField }) => {
+const useTypedKeys = ({ active, started, onType, onDelete, onEnter, onEscape, onlyInField }) => {
   const wasDead = useRef(false);
 
   useEffect(() => {
@@ -29,7 +29,7 @@ const useTypedKeys = ({ active, started, onType, onDelete, onEnter, onlyInField 
       if (event.isComposing && !hasPlace) return; // a phone, which uses the text field
       if (onlyInField && !target.closest?.('.typing-input')) return;
       if (target.closest?.('input:not(.typing-input), textarea, select, [role="dialog"], [role="menu"]')) return;
-      const special = { Backspace: onDelete, Enter: isButton(target) ? null : onEnter }[key];
+      const special = { Backspace: onDelete, Enter: isButton(target) ? null : onEnter, Escape: onEscape }[key];
       if (special) {
         event.preventDefault();
         special();
@@ -52,7 +52,7 @@ const useTypedKeys = ({ active, started, onType, onDelete, onEnter, onlyInField 
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [active, started, onType, onDelete, onEnter, onlyInField]);
+  }, [active, started, onType, onDelete, onEnter, onEscape, onlyInField]);
 };
 
 export default useTypedKeys;

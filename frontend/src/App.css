@@ -1422,6 +1422,21 @@ h1 + .topics {
   margin: 0;
 }
 
+.typing-hint:has(.pause-button) {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.pause-button {
+  grid-area: 1 / 2;
+  min-width: 8rem; /* Play and Pause are the same size */
+}
+
+.paused .word {
+  opacity: 0.45;
+}
+
 /* Only where there is no mouse, so most likely no real keyboard either */
 .touch-only {
   display: none;
@@ -1647,13 +1662,20 @@ h1 + .topics {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  justify-content: space-between;
-  gap: var(--space-xs) var(--space-l);
+  gap: var(--space-s) var(--space-m);
 }
 
-.story-bar > div {
-  flex: 0 1 28rem;
+.story-bar > div:not(.button-row) {
+  flex: 1 1 16rem;
+  max-width: 28rem;
   min-width: 0;
+}
+
+.story-bar .story-progress {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 0 var(--space-m);
 }
 
 .story-bar p {
@@ -1661,7 +1683,6 @@ h1 + .topics {
 }
 
 .story-bar p span {
-  margin-left: var(--space-s);
   color: var(--text-dim-color);
 }
 

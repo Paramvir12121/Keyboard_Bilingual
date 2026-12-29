@@ -14,6 +14,9 @@ export const savePracticeResult = (result) => baseApi().post('/practice/results'
 export const getStoryPlaces = () => get('/practice/stories');
 export const saveStoryPlace = (story, place) => baseApi().put(`/practice/stories/${story}`, place);
 
+/** The best result for each passage of a chapter that has one. */
+export const getPassageScores = (story, chapter) => get(`/practice/stories/${story}`, { params: { chapter } });
+
 /** What the server stores about something typed. */
 export const resultOf = (stats, layout) => ({
   layout,

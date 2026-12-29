@@ -6,7 +6,7 @@ import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import SaveError from '../../components/common/SaveError';
 import TypingArea from '../../components/typing/TypingArea';
-import { getStoryPlaces, resultOf, saveStoryPlace } from '../../hooks/practice';
+import { getPassageScores, getStoryPlaces, resultOf, savePracticeResult, saveStoryPlace } from '../../hooks/practice';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
 import useSave from '../../hooks/useSave';
@@ -14,7 +14,9 @@ import ROUTES from '../../Routes';
 import { pageTitle } from '../../utils/pageTitle';
 import NotFoundPage from '../errors/NotFoundPage';
 import STORIES from './stories.json';
-import { existing, isFinished, nextPlace, percentDone } from './storyPlace';
+import {
+  bestScores, chapterName, existing, isFinished, isRetake, isSame, nextPlace, percentDone, previousPlace,
+} from './storyPlace';
 
 const START = { chapter: 0, passage: 0 };
 
@@ -30,7 +32,9 @@ const savedPlace = async (story) => {
   return existing(story, place || START);
 };
 
-const isSame = (a, b) => a.chapter === b.chapter && a.passage === b.passage;
+const scoreText = ({ score, accuracy }) => `${score} WPM, ${accuracy}%`;
+
+const averageOf = (scores, name) => Math.round(scores.reduce((sum, score) => sum + score[name], 0) / scores.length);
 
 const StoryReader = ({ story, settings, savedAt }) => {
   const [place, setPlace] = useState(savedAt);
@@ -45,6 +49,15 @@ const StoryReader = ({ story, settings, savedAt }) => {
     async () => ({ chapter: place.chapter, passages: finished ? [] : await loadChapter(story, place.chapter) }),
     [place.chapter],
   );
+
+  // The story can be typed without the scores, so an error only leaves them out
+  const { data: savedScores, error: scoreError } = useLoad(
+    async () => (finished ? [] : getPassageScores(story.id, place.chapter)),
+    [place.chapter],
+  );
+  const [newScores, setNewScores] = useState([]); // typed since this page was opened
+  const scores = bestScores(savedScores || [], newScores.filter(({ chapter }) => chapter === place.chapter));
+  const allScores = Object.values(scores);
 
   const goTo = (next) => {
     isTyping.current = false;
@@ -71,12 +84,27 @@ const StoryReader = ({ story, settings, savedAt }) => {
 
   const finishPassage = (stats) => {
     const next = nextPlace(story, place);
-    known.current = next;
-    saver.save(() => saveStoryPlace(story.id, { ...next, result: resultOf(stats, layout) }));
+    const result = { ...resultOf(stats, layout), ...place };
+    if (isRetake(place, known.current, scores[place.passage])) {
+      saver.save(() => savePracticeResult({ ...result, kind: 'story', story: story.id }));
+    } else {
+      known.current = next;
+      saver.save(() => saveStoryPlace(story.id, { ...next, result }));
+    }
+    setNewScores((previous) => [...previous, result]);
     goTo(next);
     setLast(stats);
   };
 
+  const startAgain = () => {
+    known.current = START;
+    saver.save(() => saveStoryPlace(story.id, START));
+    goTo(START);
+  };
+
+  const previous = !finished && previousPlace(story, place);
+  const following = !finished && nextPlace(story, place);
+  const saved = known.current;
   const lastResult = last && `Last passage: ${Math.round(last.wpm)} WPM, ${Math.round(last.accuracy)}% accuracy.`;
   const saveState = last && !saver.error && (saver.saving ? 'Saving your place...' : 'Your place is saved.');
 
@@ -90,7 +118,7 @@ const StoryReader = ({ story, settings, savedAt }) => {
           <p>You typed all of {story.title}. {lastResult}</p>
           <div className="button-row">
             <Link to={ROUTES.STORIES} className="btn btn-primary">Choose Another Story</Link>
-            <Button variant="secondary" onClick={() => goTo(START)}>Start Again</Button>
+            <Button variant="secondary" onClick={startAgain}>Start Again</Button>
           </div>
         </section>
       ) : (
@@ -108,10 +136,44 @@ const StoryReader = ({ story, settings, savedAt }) => {
                 {story.chapters.map(({ title }, index) => <option key={index} value={index}>{title}</option>)}
               </Form.Select>
             </Form.Group>
-            <p>
+            <Form.Group controlId="passage">
+              <Form.Label>Passage and Best Score</Form.Label>
+              <Form.Select
+                value={place.passage}
+                onChange={({ target }) => {
+                  target.blur();
+                  goTo({ ...place, passage: Number(target.value) });
+                }}
+              >
+                {Array.from({ length: story.chapters[place.chapter].passages }, (_, index) => (
+                  <option key={index} value={index}>
+                    {index + 1}{scores[index] && ` (${scoreText(scores[index])})`}
+                  </option>
+                ))}
+              </Form.Select>
+            </Form.Group>
+            <div className="button-row">
+              <Button variant="secondary" disabled={!previous} onClick={() => goTo(previous)}>Previous</Button>
+              <Button variant="secondary" disabled={isFinished(story, following)} onClick={() => goTo(following)}>Next</Button>
+            </div>
+            <p className="story-progress">
               Passage {place.passage + 1} of {story.chapters[place.chapter].passages}
-              <span>{percentDone(story, place)}% of the story</span>
+              <span>{percentDone(story, isFinished(story, saved) ? place : saved)}% of the story</span>
+              {allScores.length > 0 && (
+                <span>
+                  Chapter average: {averageOf(allScores, 'score')} WPM, {averageOf(allScores, 'accuracy')}% accuracy
+                  {' '}({allScores.length} {allScores.length === 1 ? 'passage' : 'passages'})
+                </span>
+              )}
+              {scoreError && <span>We couldn&apos;t load your scores for this chapter.</span>}
             </p>
+            {/* Below the other buttons, so that they stay where they are */}
+            {!isSame(place, saved) && !isFinished(story, saved) && (
+              <Button variant="secondary" onClick={() => goTo(saved)}>
+                Back to {saved.chapter !== place.chapter && `Chapter ${chapterName(story, saved.chapter).split('.')[0]}, `}
+                Passage {saved.passage + 1}
+              </Button>
+            )}
           </div>
           {error && <LoadError heading="h2" title="We couldn't load this chapter" error={error} onRetry={reload} />}
           {!error && loaded?.chapter !== place.chapter && <Loading />}
@@ -124,6 +186,7 @@ const StoryReader = ({ story, settings, savedAt }) => {
               onStart={() => { isTyping.current = true; }}
               onFinish={finishPassage}
               continues
+              canPause
             >
               <p className="last-passage" role="status">
                 {last ? `${lastResult} ${saveState || ''}` : 'Your place is saved after every passage.'}

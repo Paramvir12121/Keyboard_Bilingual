@@ -181,6 +181,10 @@ class PracticeResult(db.Model):
     old_score = db.Column(db.Integer)  # switch training: words per minute on the old layout
     slowdown = db.Column(db.Integer)  # switch training: percent slower just after a switch
     error_keys = db.Column(db.String(200), nullable=False, default='')  # as in user_lessons
+    # Which passage of which story it was. Empty for everything else, and for stories typed before these existed.
+    story = db.Column(db.String(50))
+    chapter = db.Column(db.Integer)
+    passage = db.Column(db.Integer)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
 

@@ -28,8 +28,19 @@ export const newSession = (text) => ({
   times: [], // when each character was typed correctly
   errorKeys: {}, // the characters that should have been typed, and how often each was missed
   startedAt: null,
+  pausedAt: null,
   endedAt: null,
 });
+
+export const pause = (session, time) =>
+  (session.startedAt === null || session.endedAt !== null || session.pausedAt !== null ? session : { ...session, pausedAt: time });
+
+/** Moves everything before the pause forward, as if it had just happened: so the pause counts nowhere. */
+export const resume = (session, time) => {
+  if (session.pausedAt === null) return session;
+  const paused = time - session.pausedAt;
+  return { ...session, pausedAt: null, startedAt: session.startedAt + paused, times: session.times.map((at) => at + paused) };
+};
 
 /** Called for each typed character. The clock starts with the first and stops with the last. */
 export const typeCharacter = (session, { character, time }) => {

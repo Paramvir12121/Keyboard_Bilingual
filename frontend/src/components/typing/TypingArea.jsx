@@ -4,11 +4,16 @@ import { translate } from '../keyboard/keyboardLayouts';
 import TextDisplay from './display/TextDisplay';
 import { playSound } from './sounds';
 import { spokenName } from './spokenName';
-import { newSession, statsOf, typeCharacter } from './typingSession';
+import { newSession, pause, resume, statsOf, typeCharacter } from './typingSession';
 import UnknownKey from './UnknownKey';
 import useTypedKeys from './useTypedKeys';
 
-const reducer = (session, action) => (action.newText === undefined ? typeCharacter(session, action) : newSession(action.newText));
+const reducer = (session, { newText, isPaused, character, time }) => {
+  if (newText !== undefined) return newSession(newText);
+  if (isPaused) return pause(session, time);
+  const running = resume(session, time);
+  return character === undefined ? running : typeCharacter(running, { character, time });
+};
 
 /**
  * A text to type, with the on-screen keyboard. Calls `onFinish` with the statistics.
@@ -16,19 +21,21 @@ const reducer = (session, action) => (action.newText === undefined ? typeCharact
  * Another `text` or `round` starts over in the same text field, so that a phone's keyboard stays open.
  * `continues` is for texts that follow each other: it ignores the Space that people type out of habit
  * at the end of the one before. `children` go between the text and the keyboard. `onlyInField` leaves
- * the keys to the rest of the page until the user clicks the text.
+ * the keys to the rest of the page until the user clicks the text. `canPause` adds a button that stops the
+ * clock, also with Esc. Typing on starts it again.
  */
 const TypingArea = ({
-  text, round, settings, learningLayout, onFinish, onStart, continues = false, children, onlyInField, hint, fieldLabel,
+  text, round, settings, learningLayout, onFinish, onStart, continues = false, children, onlyInField, hint, fieldLabel, canPause = false,
 }) => {
   const [session, dispatch] = useReducer(reducer, text, newSession);
   const [pressed, setPressed] = useState(null);
   const [seconds, setSeconds] = useState(0);
   const [unknown, setUnknown] = useState(''); // the last character, if the keyboard layout doesn't have it
 
-  const { startedAt, endedAt } = session;
+  const { startedAt, endedAt, pausedAt } = session;
   const started = startedAt !== null;
   const finished = endedAt !== null;
+  const paused = pausedAt !== null;
   const keyboardLayout = settings.keyboard_layout;
 
   useLayoutEffect(() => {
@@ -47,12 +54,25 @@ const TypingArea = ({
     // Out of habit: elsewhere, a dead key needs Space to type itself
     if (press?.afterDead && key.character === ' ' && wanted.current !== ' ') return true;
     if (continues && !started && key.character === ' ') return true;
+    // Space starts videos too, so it is no mistake here
+    if (paused && key.character === ' ' && wanted.current !== ' ') {
+      dispatch({ time: Date.now() });
+      return true;
+    }
     setPressed((previous) => ({ keyId: key.keyId, count: (previous?.count || 0) + 1 }));
     dispatch({ character: key.character, time: Date.now() });
     return true;
-  }, [keyboardLayout, learningLayout, continues, started]);
+  }, [keyboardLayout, learningLayout, continues, started, paused]);
 
-  useTypedKeys({ active: !finished, started, onType: type, onlyInField });
+  const togglePause = useCallback(() => dispatch({ isPaused: !paused, time: Date.now() }), [paused]);
+
+  useTypedKeys({
+    active: !finished,
+    started: started && !paused, // while paused, Space presses the Play button
+    onType: type,
+    onEscape: canPause && started ? togglePause : undefined,
+    onlyInField,
+  });
 
   // `pressed` is new for every key, also when the same wrong one comes again
   useEffect(() => {
@@ -60,11 +80,11 @@ const TypingArea = ({
   }, [pressed]);
 
   useEffect(() => {
-    if (!started || finished) return undefined;
+    if (!started || finished || paused) return undefined;
     onStart?.();
     const timer = setInterval(() => setSeconds(Math.floor((Date.now() - startedAt) / 1000)), 250);
     return () => clearInterval(timer);
-  }, [started, startedAt, finished]);
+  }, [started, startedAt, finished, paused]);
 
   useEffect(() => {
     if (finished) onFinish(statsOf(session));
@@ -87,6 +107,8 @@ const TypingArea = ({
         size={settings.font_size}
         hint={hint}
         fieldLabel={fieldLabel}
+        paused={paused}
+        onTogglePause={canPause ? togglePause : undefined}
       />
       <UnknownKey character={unknown} keyboardLayout={keyboardLayout} />
       {children}

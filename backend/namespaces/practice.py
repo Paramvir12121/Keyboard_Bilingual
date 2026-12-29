@@ -90,7 +90,19 @@ def json_object():
     return data
 
 
-def new_result(data, kind):
+def is_place(story, chapter, passage):
+    return (isinstance(story, str) and len(story) <= 50 and story.isascii() and story.replace('-', '').isalnum()
+            and all(type(number) is int and 0 <= number < 10000 for number in (chapter, passage)))
+
+
+def new_result(data, kind, story=None):
+    story = story or data.get('story')
+    place = [story, data.get('chapter'), data.get('passage')]
+    if kind != 'story' or place[1:] == [None, None]:  # older versions of the website don't say which passage
+        place = [None, None, None]
+    elif not is_place(*place):
+        practice_ns.abort(400, 'This place in the story does not exist.')
+
     def optional(name, high):
         return None if data.get(name) is None else round(bounded_number(data, name, high))
     layout = data.get('layout')
@@ -102,6 +114,7 @@ def new_result(data, kind):
         accuracy=round(bounded_number(data, 'accuracy', 100)),
         old_score=optional('old_score', 400), slowdown=optional('slowdown', 10000),
         error_keys=error_keys_to_text(data.get('error_keys')),
+        story=place[0], chapter=place[1], passage=place[2],
     )
 
 
@@ -188,12 +201,26 @@ class Stories(Resource):
 @practice_ns.route('/stories/<string:story>')
 class StoryPlace(Resource):
     @login_required
+    def get(self, story):
+        """The best result for each passage of a chapter, on the layout being learned."""
+        chapter = request.args.get('chapter', type=int)
+        if not is_place(story, chapter, 0):
+            practice_ns.abort(400, 'This place in the story does not exist.')
+        results = (PracticeResult.query
+                   .filter_by(user_id=session['user_id'], kind='story', story=story, chapter=chapter,
+                              layout=learning_layout(session['user_id']))
+                   .order_by(PracticeResult.score, PracticeResult.accuracy))
+        best = {result.passage: result for result in results}  # the fastest comes last
+        return [{'passage': passage, 'score': result.score, 'accuracy': result.accuracy}
+                for passage, result in sorted(best.items())]
+
+    @login_required
     def put(self, story):
-        """Remembers the next passage to type. `result` is about the one just finished, if any."""
+        """Remembers the next passage to type. `result` is about the one just finished, if any, and says
+        which one that was."""
         data = json_object()
         place = [data.get('chapter'), data.get('passage')]
-        if (len(story) > 50 or not story.replace('-', '').isalnum() or not story.isascii()
-                or not all(type(number) is int and 0 <= number < 10000 for number in place)):
+        if not is_place(story, *place):
             practice_ns.abort(400, 'This place in the story does not exist.')
         result = data.get('result')
         for attempt in range(2):
@@ -204,7 +231,7 @@ class StoryPlace(Resource):
             progress.chapter, progress.passage = place
             progress.updated_at = datetime.utcnow()
             if isinstance(result, dict):
-                db.session.add(new_result(result, 'story'))
+                db.session.add(new_result(result, 'story', story))
             try:
                 db.session.commit()
                 break

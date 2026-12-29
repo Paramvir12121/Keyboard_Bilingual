@@ -23,7 +23,7 @@ You keep both layouts. You learn a new one without losing the one you already us
 
 ## Capabilities and Constraints
 - Layouts offered: QWERTY, Colemak, Colemak DH, Dvorak and Workman. Each has 47 lessons that only use keys taught so far, plus three shared speed tests. 14 of the 47 are mindful lessons: calm, connected texts to type slowly (two after each row, eight in the topic Mindful Practice). Their descriptions say what to pay attention to and make no health claims.
-- Besides lessons: Switch Training (lines that take turns between the new and the old layout), Weak Keys (words with the keys missed most in the last 30 results), Stories (five books whose copyright has ended; the place is saved after every passage and works in every browser) and Word Puzzles (Finger Code and Word Hunt, without a clock; nothing about them is stored).
+- Besides lessons: Switch Training (lines that take turns between the new and the old layout), Weak Keys (words with the keys missed most in the last 30 results), Stories (five books whose copyright has ended; the place and the score are saved after every passage and work in every browser; the clock can be paused; any passage can be typed again without losing the place) and Word Puzzles (Finger Code and Word Hunt, without a clock; nothing about them is stored).
 - Terms used in the product: "learning layout" (the one being learned) and "keyboard layout" (the one on the physical keyboard).
 - Typing goes by the place of the key, so UK, US International and other national keyboards count as QWERTY. The on-screen keyboard shows the US characters. People who practise the layout they already have are judged by the character instead: what is printed on their keys is right.
 - Built with React, React Bootstrap and Vite.
