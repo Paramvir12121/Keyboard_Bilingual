@@ -5,7 +5,7 @@ from flask import request, session
 from flask_restx import Resource, Namespace, fields
 
 from exts import db
-from lesson_data import LANGUAGES, LAYOUTS
+from lesson_data import LANGUAGES, LAYOUTS, TOPICS
 from models import Setting
 from namespaces.auth import login_required
 
@@ -28,6 +28,7 @@ setting_model = settings_ns.model('Setting', {
     'passage_length': fields.String(default='medium'),
     'language': fields.String(default='en'),
     'accents_required': fields.Boolean(default=True),
+    'placement': fields.String(default=''),
 
     # Audio feedback
     'sounds_enabled': fields.Boolean(default=False),
@@ -93,6 +94,12 @@ def text(max_length, pattern=r'.*'):
         return value
     return check
 
+def placement(value):
+    layout, _, topic = str(value).partition(':')
+    if value != '-' and not (layout in LAYOUTS and topic in TOPICS):
+        raise ValueError
+    return value
+
 def list_of_text(max_items, max_length):
     def check(value):
         if not isinstance(value, list) or len(value) > max_items:
@@ -112,6 +119,7 @@ EDITABLE_SETTINGS = {
     'passage_length': one_of('short', 'medium', 'long'),
     'language': one_of(*LANGUAGES),
     'accents_required': boolean,
+    'placement': placement,
     'sounds_enabled': boolean,
     'key_press_sound': boolean,
     'completion_sound': boolean,

@@ -1,31 +1,11 @@
 // The rules of the word puzzles, kept apart from the screen.
-import { keyFor, withoutAccent } from '../../components/keyboard/keyboardLayouts';
-import { FULL } from '../../components/keyboard/keyboardShape';
-import { t } from '../../i18n/language';
-
-const KEYS = Object.fromEntries(FULL.keys.map((key) => [key.id, key]));
-const FINGER_NAMES = { pinky: 'little', ring: 'ring', middle: 'middle', 'left-index': 'index', 'right-index': 'index' };
-// The first key of the right hand on each row
-const RIGHT_HAND_STARTS = ['keyY', 'keyH', 'keyN'];
+import { withoutAccent } from '../../components/keyboard/keyboardLayouts';
 
 const ENOUGH_WORDS = 12;
 
 const pick = (items) => items[Math.floor(Math.random() * items.length)];
 
-/** { hand: 'left', finger: 'ring', color } for a letter on a layout. */
-export const fingerFor = (letter, layout) => {
-  const key = KEYS[keyFor(letter, layout)];
-  const firstOnTheRight = FULL.keys.find(({ id, y }) => y === key.y && RIGHT_HAND_STARTS.includes(id));
-  return {
-    hand: key.x >= firstOnTheRight.x ? 'right' : 'left',
-    finger: FINGER_NAMES[key.finger],
-    color: `var(--finger-${key.finger})`,
-  };
-};
-
 export const sameFinger = (a, b) => a.hand === b.hand && a.finger === b.finger;
-
-export const fingerName = ({ hand, finger }) => t(`${hand} ${finger} finger`);
 
 /**
  * Words without their accents, as in a crossword: the puzzles are about fingers, not spelling. Only those

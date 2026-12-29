@@ -11,23 +11,31 @@ from flask_restx import Namespace, Resource
 from sqlalchemy.exc import IntegrityError
 
 from exts import db
-from lesson_data import LAYOUTS, MORE_KEYS, finger_words, keys_in_order, words_of
-from models import Lesson, PracticeResult, StoryProgress, UserLesson
+from lesson_data import LAYOUTS, MORE_KEYS, ROWS, TOPICS, finger_words, keys_in_order, words_of
+from models import Lesson, PracticeResult, Setting, StoryProgress, UserLesson
 from namespaces.auth import login_required
-from namespaces.lessons import bounded_number, error_keys_to_list, error_keys_to_text, layout_and_language, learning_layout
+from namespaces.lessons import bounded_number, error_keys_to_list, error_keys_to_text, layout_and_language, learning_layout, placed_topic
 
 practice_ns = Namespace('practice', description='Practice besides lessons.')
 
 KINDS = {'switch': 'Switch Training', 'weak': 'Weak Keys', 'story': 'Story'}
 RECENT_RESULTS = 30  # weak keys come from these, so a key you have learned drops out again
 WEAK_KEYS = 4
+DIGITS = '0123456789'
+SIGNS = "?!:-'.,"  # those that can be practiced after a word
 FEWEST_WORDS = 12  # AZERTY's home row has no vowels, so nobody can practice words with it alone
 
 
 def known_keys(user_id, layout):
-    """The keys of the lessons that were completed, and at least the home row."""
+    """The keys of the lessons that were completed or that the placement test skipped, and at least the home row."""
     keys_of_layout = set(keys_in_order(layout))
     known = set(LAYOUTS[layout][0] + MORE_KEYS.get(layout, ('',))[0])
+    topic = placed_topic(Setting.query.filter_by(user_id=user_id).first(), layout)
+    if topic and topic not in (*ROWS, 'Accents'):
+        return keys_of_layout
+    for row, keys, more in zip(ROWS, LAYOUTS[layout], MORE_KEYS.get(layout, ('', '', ''))):
+        if topic and TOPICS.index(row) < TOPICS.index(topic):
+            known |= set(keys + more)
     lessons = (db.session.query(Lesson.keys).join(UserLesson, UserLesson.lesson_id == Lesson.id)
                .filter(UserLesson.user_id == user_id, UserLesson.completed.is_(True),
                        Lesson.keyboard_type == layout).distinct())
@@ -148,14 +156,18 @@ class PracticeWords(Resource):
 class WeakKeys(Resource):
     @login_required
     def get(self):
-        """The keys missed most in recent results, and words to practice them."""
+        """The keys missed most in recent results, or those in ?keys=, and words to practice them."""
         layout, language = layout_and_language(session['user_id'])
-        missed = missed_keys(session['user_id'], layout)[:WEAK_KEYS]
+        missed = missed_keys(session['user_id'], layout)
+        possible = {*keys_in_order(layout), *DIGITS, *SIGNS}
+        chosen = [key for key in dict.fromkeys(request.args.get('keys', '').lower()) if key in possible]
+        missed = [(key, dict(missed).get(key, 0)) for key in chosen] if chosen else missed
+        missed = missed[:WEAK_KEYS]
         keys = [key for key, _ in missed]
         known = known_keys(session['user_id'], layout) | set(keys)
-        words = finger_words(keys, known, 32, words_of(language))
+        words = finger_words([key for key in keys if key not in DIGITS], known, 32, words_of(language))
         # Too few words have Q, or J before its row is learned: fill up with the key next to others
-        others = sorted(known - set(keys)) or keys
+        others = sorted((known if words else set(DIGITS)) - set(keys)) or keys
         for number in range(max(0, 24 - len(words)) if keys else 0):
             key, other = keys[number % len(keys)], others[number * 7 % len(others)]
             words.append((key * 3, key + other + key, other + key + other)[number // len(keys) % 3])

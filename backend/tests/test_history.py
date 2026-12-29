@@ -20,7 +20,7 @@ def learn(client, layout):
 
 def test_history_has_everything_with_its_layout(learner):  # noqa: F811
     assert learner.get('/practice/history').get_json() == []
-    finish(learner, 'Home Row Left Four Keys Lesson 1', r=2)
+    finish(learner, 'First Steps: A R S T', r=2)
     learner.post('/practice/results', json=SWITCH)
     place = {'chapter': 0, 'passage': 1, 'result': {'layout': 'colemak', 'score': 25, 'accuracy': 97, 'error_keys': {},
                                                     'chapter': 0, 'passage': 0}}
@@ -33,7 +33,7 @@ def test_history_has_everything_with_its_layout(learner):  # noqa: F811
     assert [(result['kind'], result['layout'], result['speed'], result['old_speed']) for result in history] == [
         ('lesson', 'colemak', 30, None), ('switch', 'colemak', 21, 60), ('story', 'colemak', 25, None),
         ('lesson', 'colemak', 30, None), ('lesson', 'qwerty', 60, None)]
-    assert history[0]['name'] == 'Home Row Left Four Keys Lesson 1' and history[0]['error_keys'] == ['r:2']
+    assert history[0]['name'] == 'First Steps: A R S T' and history[0]['error_keys'] == ['r:2']
     assert [history[2][name] for name in ('story', 'chapter', 'passage')] == ['dracula', 0, 0]
     assert history[1]['story'] is None
     assert [result['date'] for result in history] == sorted(result['date'] for result in history)
@@ -41,7 +41,7 @@ def test_history_has_everything_with_its_layout(learner):  # noqa: F811
 
 
 def test_history_is_private(learner, app):  # noqa: F811
-    finish(learner, 'Home Row Left Four Keys Lesson 1')
+    finish(learner, 'First Steps: A R S T')
     other = app.test_client()
     assert other.get('/practice/history').status_code == 401
 
@@ -49,7 +49,7 @@ def test_history_is_private(learner, app):  # noqa: F811
 def test_old_speed_tests_count_for_the_layout_of_the_lesson_before(learner, app):  # noqa: F811
     test = speed_test(learner)
     learner.post(f'/lessons/user_lesson/{test}', json=LESSON)
-    finish(learner, 'Home Row Left Four Keys Lesson 1')
+    finish(learner, 'First Steps: A R S T')
     learner.post(f'/lessons/user_lesson/{test}', json=LESSON)
     with app.app_context():
         UserLesson.query.update({'user_learning_layout': None})
@@ -59,8 +59,8 @@ def test_old_speed_tests_count_for_the_layout_of_the_lesson_before(learner, app)
 
 
 def test_history_survives_incomplete_old_results(learner, app):  # noqa: F811
-    finish(learner, 'Home Row Left Four Keys Lesson 1')
-    finish(learner, 'Home Row Left Four Keys Lesson 1')
+    finish(learner, 'First Steps: A R S T')
+    finish(learner, 'First Steps: A R S T')
     with app.app_context():
         first, second = UserLesson.query.order_by(UserLesson.id)
         first.score = None
@@ -72,7 +72,7 @@ def test_history_survives_incomplete_old_results(learner, app):  # noqa: F811
 
 
 def test_a_lesson_knows_the_latest_speeds(learner):  # noqa: F811
-    lesson = lesson_id(learner, 'Home Row Left Four Keys Lesson 1')
+    lesson = lesson_id(learner, 'First Steps: A R S T')
     assert learner.get(f'/lessons/{lesson}').get_json()['earlier_speeds'] == []
     for score in range(20, 26):
         learner.post(f'/lessons/user_lesson/{lesson}', json={**LESSON, 'score': score})

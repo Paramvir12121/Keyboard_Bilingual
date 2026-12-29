@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import SaveError from '../../components/common/SaveError';
+import FocusButton, { useFocusMode } from '../../components/typing/FocusButton';
 import TypingArea from '../../components/typing/TypingArea';
 import { statsOfPiece, statsTogether } from '../../components/typing/typingSession';
 import { getPassageScores, getStoryPlaces, resultOf, savePracticeResult, saveStoryPlace } from '../../hooks/practice';
@@ -91,11 +92,7 @@ const StoryReader = ({ story, settings, savedAt }) => {
     };
   }, []);
 
-  // The header and the footer belong to App
-  useEffect(() => {
-    document.body.classList.toggle('focus-mode', isFocused && !finished);
-    return () => document.body.classList.remove('focus-mode');
-  }, [isFocused, finished]);
+  useFocusMode(isFocused && !finished);
 
   const changeLength = (value) => {
     isTyping.current = false;
@@ -158,12 +155,10 @@ const StoryReader = ({ story, settings, savedAt }) => {
 
   return (
     <div className="lesson-page">
-      <div className="story-title">
+      <div className="title-row">
         <h1>{story.title}</h1>
         {!finished && (
-          <Button variant="secondary" aria-pressed={isFocused} onClick={() => setIsFocused(!isFocused)}>
-            {isFocused ? t('Leave Focus Mode') : t('Focus Mode')}
-          </Button>
+          <FocusButton isFocused={isFocused} onChange={setIsFocused} />
         )}
       </div>
       <SaveError saver={saver} what={t("Your place wasn't saved.")} action={t('Save My Place')} />

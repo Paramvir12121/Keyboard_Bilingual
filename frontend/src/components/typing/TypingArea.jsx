@@ -4,14 +4,15 @@ import { translate } from '../keyboard/keyboardLayouts';
 import TextDisplay from './display/TextDisplay';
 import { playSound } from './sounds';
 import { spokenName } from './spokenName';
-import { newSession, pause, resume, statsOf, typeCharacter, wantedCharacter } from './typingSession';
+import { newSession, pause, resume, statsOf, stop, typeCharacter, wantedCharacter } from './typingSession';
 import AccentHint from './AccentHint';
 import UnknownKey from './UnknownKey';
 import useTypedKeys from './useTypedKeys';
 import { t } from '../../i18n/language';
 
-const reducer = (session, { start, isPaused, character, isDead, time }) => {
+const reducer = (session, { start, isPaused, isOver, character, isDead, time }) => {
   if (start) return newSession(start);
+  if (isOver) return stop(session, time);
   if (isPaused) return pause(session, time);
   const running = resume(session, time);
   return character === undefined ? running : typeCharacter(running, { character, isDead, time });
@@ -27,10 +28,11 @@ const IDLE = 10000; // this long without a key means that the user is away
  * at the end of the one before. `children` go between the text and the keyboard. `onlyInField` leaves
  * the keys to the rest of the page until the user clicks the text. `canPause` adds a button that stops the
  * clock, also with Esc. It also stops when the user goes to another tab or types nothing for a while.
- * Typing on starts it again.
+ * Typing on starts it again. After `limit` seconds it is over. `children` can also be a function of the session.
  */
 const TypingArea = ({
   text, round, settings, learningLayout, onFinish, onStart, continues = false, children, onlyInField, hint, fieldLabel, canPause = false,
+  limit, showsClock = true,
 }) => {
   const accentsRequired = settings.accents_required !== false;
   const start = { text, layout: learningLayout, accentsRequired };
@@ -94,7 +96,11 @@ const TypingArea = ({
   useEffect(() => {
     if (!started || finished || paused) return undefined;
     onStart?.();
-    const showTime = () => setSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    const showTime = () => {
+      const time = Date.now();
+      setSeconds(Math.floor((time - startedAt) / 1000));
+      if (limit && time - startedAt >= limit * 1000) dispatch({ isOver: true, time: startedAt + limit * 1000 });
+    };
     showTime(); // after a pause, the time from before it would still be there
     const timer = setInterval(showTime, 250);
     return () => clearInterval(timer);
@@ -135,11 +141,13 @@ const TypingArea = ({
         hint={hint}
         fieldLabel={fieldLabel}
         paused={paused}
+        limit={limit}
+        showsClock={showsClock}
         onTogglePause={canPause ? togglePause : undefined}
       />
       <AccentHint session={session} />
       <UnknownKey character={unknown} keyboardLayout={keyboardLayout} />
-      {children}
+      {typeof children === 'function' ? children(session) : children}
       {settings.show_keyboard && (
         <KeyboardWithLegend
           settings={settings}

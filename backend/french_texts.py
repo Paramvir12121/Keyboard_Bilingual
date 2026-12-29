@@ -102,15 +102,15 @@ HANDS = {'Left': 'gauche', 'Right': 'droite'}
 FINGER_FOCUS = ("De l'auriculaire à l'index de la main {hand}. Remarquez quel doigt bouge, et laissez les autres au repos.")
 
 SPEED_TESTS = [
-    ('Test de vitesse, mots courants (débutant)', 'easy',
+    ('Mots courants\u00a0: débutant', 'easy',
      'Mesurez votre vitesse sur les mots les plus courants du français. Idéal pour débuter.',
      'le de un et la les des en du une que est pour qui dans ce il au sur se '
      'pas plus par je avec tout faire son mettre autre on mais nous comme ou si leur'),
-    ('Test de vitesse, mots courants (intermédiaire)', 'medium',
+    ('Mots courants\u00a0: intermédiaire', 'medium',
      'Mesurez votre vitesse sur des mots courants un peu plus longs.',
      'aussi bien voir temps même homme jour très prendre donner petit vouloir année monde '
      'dire notre deux premier après nouveau grand entre trouver passer heure venir parler encore toujours chose'),
-    ('Test de vitesse, mots courants (avancé)', 'hard',
+    ('Mots courants\u00a0: avancé', 'hard',
      'Mesurez votre vitesse sur des mots courants plus longs, avec leurs accents.',
      'pendant plusieurs différent important comprendre travailler regarder problème question '
      'quelque histoire ensemble connaître musique lumière montagne écouter bibliothèque lentement '

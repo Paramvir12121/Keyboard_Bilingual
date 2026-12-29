@@ -8,7 +8,7 @@ import { t } from '../../../i18n/language';
 
 /** `onTogglePause` is only there where the clock can be stopped. */
 const TextDisplay = ({
-  displayText, cursorIndex, isWrongKey, onType, seconds, size = 'medium', hint, fieldLabel, paused, onTogglePause,
+  displayText, cursorIndex, isWrongKey, onType, seconds, size = 'medium', hint, fieldLabel, paused, onTogglePause, limit, showsClock = true,
 }) => {
   const capsLock = useCapsLock();
   const textRef = useRef(null);
@@ -100,7 +100,7 @@ const TextDisplay = ({
         </div>
         {/* The time takes the place of the hint, which stays, unseen, so that nothing moves */}
         <div className="typing-hint">
-          <p style={{ visibility: started ? 'hidden' : 'visible' }}>
+          <p style={{ visibility: started && showsClock ? 'hidden' : 'visible' }}>
             {hint || (
               <>
                 <span className="touch-only">{t('Tap the text to open your keyboard.')} </span>
@@ -108,7 +108,8 @@ const TextDisplay = ({
               </>
             )}
           </p>
-          {started && <p>{t(paused ? 'Paused at {seconds} sec. Type on or press Play.' : 'Time: {seconds} sec', { seconds })}</p>}
+          {started && showsClock && limit && <p>{t('Time left: {seconds} sec', { seconds: Math.max(0, limit - seconds) })}</p>}
+          {started && showsClock && !limit && <p>{t(paused ? 'Paused at {seconds} sec. Type on or press Play.' : 'Time: {seconds} sec', { seconds })}</p>}
           <p className={`caps-lock ${capsLock ? 'on' : ''}`} role="status">{capsLock ? t('Caps Lock is on') : t('Caps Lock is off')}</p>
           {onTogglePause && (
             <Button

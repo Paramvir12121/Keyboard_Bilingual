@@ -1,4 +1,5 @@
 import math
+import random
 import re
 from functools import wraps
 
@@ -8,7 +9,7 @@ from sqlalchemy.orm import joinedload
 from werkzeug.exceptions import HTTPException, NotFound, Unauthorized, Forbidden, BadRequest, InternalServerError
 
 from exts import db
-from lesson_data import LAYOUTS, teaching_order
+from lesson_data import LAYOUTS, ROWS, TOPICS, fresh_words, layout_lessons, new_keys, teaching_order
 from models import Lesson, UserLesson, Setting
 from namespaces.auth import login_required
 
@@ -40,6 +41,7 @@ lesson_model = lessons_ns.model('Lesson', {
     # The lessons before and after it for the same layout, if any
     'previous_id': fields.Integer,
     'next_id': fields.Integer,
+    'new_keys': fields.List(fields.String),  # those that no lesson before it had
     'earlier_speeds': fields.List(fields.Integer),  # the user's latest results in it, oldest first
 })
 
@@ -136,9 +138,22 @@ def learning_layout(user_id):
 
 def layout_and_language(user_id):
     """The layout that someone learns, and the language of the website for them."""
-    settings = Setting.query.filter_by(user_id=user_id).first()
+    return layout_and_language_in(Setting.query.filter_by(user_id=user_id).first())
+
+def layout_and_language_in(settings):
     layout = settings.user_learning_layout if settings else 'qwerty'
     return layout if layout in LAYOUTS else 'qwerty', settings.language if settings else 'en'
+
+def placed_topic(settings, layout):
+    """The topic that the placement test chose for this layout, or None."""
+    placed_layout, _, topic = (settings.placement if settings else '').partition(':')
+    return topic if placed_layout == layout and topic in TOPICS else None
+
+def next_lesson(lessons, completed, topic):
+    """The first lesson that isn't completed, from `topic` on. The ones before it come last."""
+    start = next((place for place, lesson in enumerate(lessons)
+                  if topic and lesson.topic in TOPICS and TOPICS.index(lesson.topic) >= TOPICS.index(topic)), 0)
+    return next((lesson for lesson in lessons[start:] + lessons[:start] if lesson.id not in completed), None)
 
 def earlier_speeds(user_id, lesson):
     """Speed tests are the same for every layout, so only those on the current one can be compared."""
@@ -179,16 +194,20 @@ class LessonList(Resource):
         if not user_id:
             return {"message": "Unauthorized"}, 401
 
-        layout, language = layout_and_language(user_id)
+        settings = Setting.query.filter_by(user_id=user_id).first()
+        layout, language = layout_and_language_in(settings)
 
         # Get all lessons for the user's learning layout or for 'all'
         lessons = sorted(Lesson.query.filter(
             Lesson.keyboard_type.in_([layout, 'all']), Lesson.language == language
         ).all(), key=teaching_order)
 
-        # The IDs of those that the user has completed, however often
-        completed_ids = {lesson_id for (lesson_id,) in db.session.query(UserLesson.lesson_id)
-                         .filter_by(user_id=user_id, completed=True).distinct()}
+        # The IDs of those that the user has completed, however often, with the best accuracy
+        best_accuracy = dict(db.session.query(UserLesson.lesson_id, db.func.max(UserLesson.accuracy))
+                             .filter_by(user_id=user_id, completed=True).group_by(UserLesson.lesson_id).all())
+        completed_ids = set(best_accuracy)
+        goal = settings.accuracy_goal if settings and settings.accuracy_goal is not None else 90
+        upcoming = next_lesson(lessons, completed_ids, placed_topic(settings, layout))
         completed_lessons = sorted(lesson.id for lesson in lessons if lesson.id in completed_ids)
         # Calculate the completion percentage
         total_lessons = len(lessons)
@@ -199,8 +218,31 @@ class LessonList(Resource):
         # Without the text to type, which is most of a lesson and only needed on its own page
         lessons_data = [{name: value for name, value in lesson_to_dict(lesson).items() if name != 'words'}
                         for lesson in lessons]
-        data = {"lessons": lessons_data, "completed_lessons": completed_lessons, "completion_percentage": complete_percent}
+        data = {"lessons": lessons_data, "completed_lessons": completed_lessons, "completion_percentage": complete_percent,
+                # Completed with the accuracy that the user aims for
+                "mastered_lessons": [id for id in completed_lessons if (best_accuracy[id] or 0) >= goal],
+                "accuracy_goal": goal, "next_id": upcoming.id if upcoming else None}
         return data, 200
+
+
+@lessons_ns.route('/placement')
+class Placement(Resource):
+    @login_required
+    @handle_errors
+    def get(self):
+        """A piece of text for each topic, in the order of the lessons. The website stops where it gets too hard."""
+        layout, language = layout_and_language(session['user_id'])
+        by_topic = {}
+        for lesson in layout_lessons(layout, language, seed=random.randrange(1, 10 ** 9)):
+            # The last lesson of each that has loose words from all of the topic
+            if (lesson['topic'] in ROWS and lesson['subtopic'] == 'Complete') or lesson['subtopic'] == lesson['topic']:
+                by_topic[lesson['topic']] = lesson['words']
+        stages = [topic for topic in (*ROWS, 'Accents', 'Capital Letters', 'Numbers') if topic in by_topic]
+        def after(topic):
+            """Where someone starts who can type this topic. Punctuation isn't tested, so it comes up in any case."""
+            following = [other for other in TOPICS[TOPICS.index(topic) + 1:] if other != 'Accents' or other in by_topic]
+            return 'Speed Test' if topic == stages[-1] else following[0]
+        return {'layout': layout, 'stages': [{'topic': topic, 'words': by_topic[topic], 'next': after(topic)} for topic in stages]}, 200
 
 
 @lessons_ns.route('/<int:id>')
@@ -216,6 +258,8 @@ class LessonDetail(Resource):
         position = same_layout.index(lesson)
         return {
             **lesson_to_dict(lesson),
+            'words': fresh_words(lesson) or lesson.words,
+            'new_keys': new_keys(lesson, same_layout[:position]),
             'previous_id': same_layout[position - 1].id if position > 0 else None,
             'next_id': same_layout[position + 1].id if position + 1 < len(same_layout) else None,
             'earlier_speeds': earlier_speeds(session['user_id'], lesson),

@@ -46,7 +46,9 @@ def sync_lessons():
 
     added = updated = merged = 0
     for data in all_lessons():
-        matches = existing.pop((data['language'], data['keyboard_type'], data['title']), [])
+        # A lesson with a new name keeps its results
+        matches = [lesson for title in (data['title'], data.pop('former_title')) if title
+                   for lesson in existing.pop((data['language'], data['keyboard_type'], title), [])]
         if not matches:
             db.session.add(Lesson(**data))
             added += 1

@@ -14,10 +14,12 @@ export const shuffled = (items) => {
   return result;
 };
 
-/** What to type. Mindful lessons are connected texts; the words of all others come in a new order each time. */
+const CONNECTED = ['Mindful', 'Sentences'];
+
+/** What to type. Some lessons are connected texts; the words of all others come in a new order each time. */
 export const lessonText = ({ words, subtopic }) => {
   const inOrder = lessonWords(words);
-  return (subtopic === 'Mindful' ? inOrder : shuffled(inOrder)).join(' ');
+  return (CONNECTED.includes(subtopic) ? inOrder : shuffled(inOrder)).join(' ');
 };
 
 /** A text for a layout. Without `accentsRequired`, e counts for é, as it always does where there is no é. */
@@ -47,6 +49,10 @@ export const resume = (session, time) => {
   const paused = time - session.pausedAt;
   return { ...session, pausedAt: null, startedAt: session.startedAt + paused, times: session.times.map((at) => at + paused) };
 };
+
+/** Stops at a time limit, wherever the user is. */
+export const stop = (session, time) =>
+  (session.startedAt === null || session.endedAt !== null ? session : { ...session, endedAt: time });
 
 /** What the user has to type now: e for é, if the accent isn't required or the layout doesn't have it. */
 export const wantedCharacter = ({ text, cursor, layout, accentsRequired }) => {
@@ -101,9 +107,10 @@ const measured = ({ length, seconds, typed, errors, ...rest }) => ({
   ...rest,
 });
 
+/** About what was typed, which is all of it unless the time ran out. */
 export const statsOf = (session) => {
   const { typed, errors, errorKeys, mistakes, times, startedAt, endedAt } = session;
-  const text = [...session.text].map((_, cursor) => wantedCharacter({ ...session, cursor })).join('');
+  const text = [...session.text].slice(0, session.cursor).map((_, cursor) => wantedCharacter({ ...session, cursor })).join('');
   return measured({ length: text.length, seconds: (endedAt - startedAt) / 1000, typed, errors, errorKeys, mistakes, times, startedAt, text });
 };
 

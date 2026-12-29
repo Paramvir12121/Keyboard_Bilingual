@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import SaveError from '../../components/common/SaveError';
@@ -18,7 +18,7 @@ import { percent, t, wpm } from '../../i18n/language';
 
 const WORDS = 24;
 
-const WeakKeysResults = ({ stats, keys, onAgain }) => {
+const WeakKeysResults = ({ stats, keys, lessonId, onAgain }) => {
   const headingRef = useRef(null);
   useEffect(() => headingRef.current?.focus(), []);
 
@@ -35,14 +35,15 @@ const WeakKeysResults = ({ stats, keys, onAgain }) => {
         </Card.Body>
       </Card>
       <nav className="result-navbar" aria-label={t('Practice')}>
-        <Button onClick={onAgain}>{t('Practice Again')}</Button>
+        {lessonId && <Link to={ROUTES.LESSON_PAGE(lessonId)} className="btn btn-primary">{t('Retake Lesson')}</Link>}
+        <Button variant={lessonId ? 'secondary' : 'primary'} onClick={onAgain}>{t('Practice Again')}</Button>
         <Link to={ROUTES.DASHBOARD} className="btn btn-secondary">{t('Back to Dashboard')}</Link>
       </nav>
     </>
   );
 };
 
-const Practice = ({ weak, settings, onAgain }) => {
+const Practice = ({ weak, settings, lessonId, onAgain }) => {
   const [text] = useState(() => shuffled(weak.words.slice(0, WORDS)).join(' '));
   const [stats, setStats] = useState(null);
   const saver = useSave();
@@ -56,7 +57,7 @@ const Practice = ({ weak, settings, onAgain }) => {
     <>
       <SaveError saver={saver} what={t("Your result wasn't saved.")} />
       {stats
-        ? <WeakKeysResults stats={stats} keys={weak.keys} onAgain={onAgain} />
+        ? <WeakKeysResults stats={stats} keys={weak.keys} lessonId={lessonId} onAgain={onAgain} />
         : <TypingArea text={text} settings={settings} learningLayout={weak.layout} onFinish={finish} />}
     </>
   );
@@ -64,7 +65,11 @@ const Practice = ({ weak, settings, onAgain }) => {
 
 const WeakKeysPage = () => {
   const { fetchSettings } = useFetchSettings(false);
-  const { data, error, reload } = useLoad(() => Promise.all([getWeakKeys(), fetchSettings()]));
+  // After a lesson with many mistakes: ?keys=er&lesson=12
+  const [query] = useSearchParams();
+  const chosen = query.get('keys') || undefined;
+  const lessonId = /^\d+$/.test(query.get('lesson')) ? query.get('lesson') : null;
+  const { data, error, reload } = useLoad(() => Promise.all([getWeakKeys(chosen), fetchSettings()]), [chosen]);
 
   if (error) return <LoadError title={t("We couldn't load your weak keys")} error={error} onRetry={reload} />;
   if (!data) return <Loading />;
@@ -75,15 +80,19 @@ const WeakKeysPage = () => {
       <h1>{t('Weak Keys')}</h1>
       {weak.keys.length ? (
         <>
-          <p>{t('The keys you missed most in your latest results on {layout}. As you get them right, others take their place.', { layout: layoutName(weak.layout) })}</p>
+          <p>
+            {chosen
+              ? t('Words with the keys you missed most in the lesson.')
+              : t('The keys you missed most in your latest results on {layout}. As you get them right, others take their place.', { layout: layoutName(weak.layout) })}
+          </p>
           <ul className="weak-keys">
             {weak.keys.map(({ key, missed }) => (
               <li key={key}>
-                <kbd>{key.toUpperCase()}</kbd> {missed === 1 ? t('missed once') : t('missed {count} times', { count: missed })}
+                <kbd>{key.toUpperCase()}</kbd> {missed > 0 && (missed === 1 ? t('missed once') : t('missed {count} times', { count: missed }))}
               </li>
             ))}
           </ul>
-          <Practice weak={weak} settings={settings} onAgain={reload} />
+          <Practice weak={weak} settings={settings} lessonId={lessonId} onAgain={reload} />
         </>
       ) : (
         <>

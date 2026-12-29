@@ -5,12 +5,13 @@ from sqlalchemy import event, inspect, text
 
 from exts import db
 from lesson_data import (ACCENT_KEYS, FINGERS, LANGUAGES, LAYOUTS, MINDFUL, MORE_KEYS, RUDE, TEXTS, TOPICS, all_lessons,
-                         keys_in_order, layout_lessons)
+                         fresh_words, keys_in_order, layout_lessons)
 from models import Lesson, Payment, UserLesson
 from setup_database import create_missing, sync_lessons
 from test_security import rows, send_webhook
 
-PER_LAYOUT = 47
+PER_LAYOUT = 63
+EXTRA_TOPICS = ('Letter Groups', 'Capital Letters', 'Punctuation', 'Numbers')  # after the rows, four lessons each
 FRENCH_ACCENTS = {'azerty': 7, 'bepo': 4, 'canada': 7, 'canadamulti': 7}  # lessons of the topic Accents
 # Both languages have three speed tests
 ALL_LESSONS = 2 * (len(LAYOUTS) * PER_LAYOUT + 3) + sum(FRENCH_ACCENTS.values())
@@ -36,6 +37,8 @@ def learn(client, layout):
 def test_lessons_only_use_keys_that_were_taught(layout, language):
     known = set()
     for lesson in layout_lessons(layout, language):
+        if lesson['topic'] in EXTRA_TOPICS:
+            continue  # see below
         keys, words = lesson['keys'].split(), lesson['words'].split()
         accents = set()
         if keys == ['all']:
@@ -52,6 +55,118 @@ def test_lessons_only_use_keys_that_were_taught(layout, language):
         assert not [word for word in drills if '/' not in word and any(rude in word for rude in RUDE)]
     taught = set(keys_in_order(layout))
     assert known == (taught if language == 'fr' else taught - set(ACCENT_KEYS.get(layout, '')))
+
+
+@pytest.mark.parametrize('language', LANGUAGES)
+@pytest.mark.parametrize('layout', LAYOUTS)
+def test_capitals_punctuation_and_numbers_come_after_the_rows(layout, language):
+    lessons = [lesson for lesson in layout_lessons(layout, language) if lesson['topic'] in EXTRA_TOPICS]
+    assert [lesson['topic'] for lesson in lessons] == [topic for topic in EXTRA_TOPICS for _ in range(4)]
+    letters = set('abcdefghijklmnopqrstuvwxyz')
+    accents = set("éèêàçùâîôûëï") if language == 'fr' else set()  # only in sentences, or on layouts that have them
+    known = letters | accents
+    for lesson in lessons:
+        words, keys = lesson['words'].split(), lesson['keys'].split()
+        if lesson['topic'] == 'Capital Letters':
+            known |= {letter.upper() for letter in letters} | set('.,')
+        if lesson['title'].startswith(('Numbers: Sentences', 'Chiffres\u00a0: phrases')):
+            known |= set(':')
+        known |= set(keys) if keys != ['all'] else set()
+        assert set(''.join(words)) <= known, lesson['title']
+        assert keys == ['all'] or all(key in lesson['words'] for key in keys), lesson['title']
+        assert len(words) >= 20, lesson['title']
+        if lesson['topic'] in ('Letter Groups', 'Numbers'):
+            assert not [word for word in words if any(rude in word for rude in ('69', '88', '666', '1488'))]
+    # Each hand's capitals are those that the other Shift key is for
+    left, right = lessons[4:6]
+    for lesson, start in ((left, 0), (right, 5)):
+        hand = {key for row in LAYOUTS[layout] for key in row[start:start + 5]} | set(''.join(MORE_KEYS.get(layout, ())) if start else '')
+        assert {word[0].lower() for word in lesson['words'].split()} <= hand
+    names = {word[0] for word in ' '.join((left['words'], right['words'])).split()}
+    assert {letter.upper() for letter in letters} <= names
+
+
+def test_a_lesson_has_other_words_each_time_that_follow_the_same_rules(seeded, alice):
+    lessons = {lesson['title']: lesson['id'] for lesson in learn(alice, 'colemak')}
+    def words(title):
+        return alice.get(f'/lessons/{lessons[title]}').get_json()['words'].split()
+    for title in ('Words: L U Y ;', 'Whole Top Row: Review', 'Capitals: Names and Places', 'Numbers: Mixed'):
+        first, second = words(title), words(title)
+        assert first != second and len(second) >= 30
+    assert set(''.join(words('Words: A R S T'))) == set('arst')
+    for title in ('Mindful Home Row 1', 'Periods and Commas', 'Common Words: Beginner', 'First Steps: A R S T'):
+        assert words(title) == words(title)
+
+
+def test_new_keys_are_those_that_no_lesson_had_before(seeded, alice):
+    new = {}
+    for lesson in learn(alice, 'colemak'):
+        if lesson['keyboard_type'] == 'colemak':
+            new[lesson['title']] = ''.join(alice.get(f"/lessons/{lesson['id']}").get_json()['new_keys'])
+    assert {title: keys for title, keys in new.items() if keys} == {
+        'First Steps: A R S T': 'arst', 'First Steps: N E I O': 'neio', 'Whole Home Row: D H': 'dh',
+        'First Steps: Q W F P': 'qwfp', 'First Steps: L U Y ;': 'luy;', 'Whole Top Row: G J': 'gj',
+        'First Steps: Z X C V': 'zxcv', 'First Steps: M , . /': 'm,./', 'Whole Bottom Row: B K': 'bk',
+        'Capitals: Left Hand': 'ARST', 'Capitals: Right Hand': 'HNEI', 'Question and Exclamation Marks': '?!',
+        'Apostrophes and Hyphens': "'-", 'Quotation Marks, Colons and Parentheses': '":()',
+        'Numbers: 1 to 5': '12345', 'Numbers: 6 to 0': '67890',
+    }
+
+
+# --- Mastery and the placement test ---
+
+def test_a_lesson_is_mastered_with_the_accuracy_that_the_user_aims_for(seeded, alice):
+    first, second, *_ = learn(alice, 'colemak')
+    alice.post(f"/lessons/user_lesson/{first['id']}", json={**RESULT, 'accuracy': 89})
+    alice.post(f"/lessons/user_lesson/{second['id']}", json={**RESULT, 'accuracy': 90})
+    alice.post(f"/lessons/user_lesson/{second['id']}", json={**RESULT, 'accuracy': 20})  # it stays mastered
+    data = alice.get('/lessons/all').get_json()
+    assert (data['completed_lessons'], data['mastered_lessons']) == ([first['id'], second['id']], [second['id']])
+    alice.put('/settings/all', json={'accuracy_goal': 80})
+    assert alice.get('/lessons/all').get_json()['mastered_lessons'] == [first['id'], second['id']]
+
+
+@pytest.mark.parametrize('language', LANGUAGES)
+@pytest.mark.parametrize('layout', LAYOUTS)
+def test_the_placement_test_goes_through_the_topics(seeded, alice, layout, language):
+    alice.put('/settings/all', json={'language': language, 'user_learning_layout': layout})
+    placement = alice.get('/lessons/placement').get_json()
+    assert placement['layout'] == layout
+    accents = ['Accents'] if language == 'fr' and layout in FRENCH_ACCENTS else []
+    assert [stage['topic'] for stage in placement['stages']] == [
+        'Home Row', 'Top Row', 'Bottom Row', *accents, 'Capital Letters', 'Numbers']
+    assert all(len(stage['words']) > 100 for stage in placement['stages'])
+    assert [stage['next'] for stage in placement['stages']] == [
+        'Top Row', 'Bottom Row', *(accents or ['Letter Groups']), *(['Letter Groups'] if accents else []), 'Punctuation', 'Speed Test']
+
+
+def test_lessons_start_where_the_placement_test_says(seeded, alice):
+    lessons = learn(alice, 'colemak')
+    def upcoming():
+        next_id = alice.get('/lessons/all').get_json()['next_id']
+        return next(lesson for lesson in lessons if lesson['id'] == next_id)
+    assert alice.get('/settings/all').get_json()['placement'] == ''
+    assert upcoming() == lessons[0]
+    assert alice.put('/settings/all', json={'placement': 'colemak:Top Row'}).status_code == 200
+    assert upcoming()['title'] == 'First Steps: Q W F P'
+    words = alice.get('/practice/words').get_json()
+    assert set(words['keys']) == set(LAYOUTS['colemak'][0])
+    alice.put('/settings/all', json={'placement': 'colemak:Bottom Row'})
+    assert set(alice.get('/practice/words').get_json()['keys']) == set(''.join(LAYOUTS['colemak'][:2]))
+    alice.put('/settings/all', json={'placement': 'colemak:Numbers'})
+    assert set(alice.get('/practice/words').get_json()['keys']) == set(keys_in_order('colemak'))
+    for wrong in ('colemak', 'colemak:Nothing', 'xx:Top Row', ':'):
+        assert alice.put('/settings/all', json={'placement': wrong}).status_code == 400
+    # The earlier ones come after the last one
+    alice.put('/settings/all', json={'placement': 'colemak:Speed Test'})
+    for lesson in lessons[-3:]:
+        assert upcoming() == lesson
+        alice.post(f"/lessons/user_lesson/{lesson['id']}", json=RESULT)
+    assert upcoming() == lessons[0]
+    # It says nothing about another layout
+    learn(alice, 'dvorak')
+    alice.put('/settings/all', json={'placement': 'colemak:Numbers'})
+    assert alice.get('/lessons/all').get_json()['next_id'] == learn(alice, 'dvorak')[0]['id']
 
 
 def test_french_lessons_teach_the_accents_of_a_layout():
@@ -99,13 +214,13 @@ def test_lessons_fit_the_database_columns():
 # --- Putting them in the database ---
 
 def test_updating_lessons_keeps_results_and_other_lessons(app, alice):
-    title = 'Home Row Left Four Keys Lesson 1'
+    former, title = 'Home Row Left Four Keys Lesson 1', 'First Steps: A S D F'
     with app.app_context():
         for _ in range(2):  # two of the old scripts added the same lesson
-            db.session.add(Lesson(title=title, topic='Home Row', subtopic='Left Side',
+            db.session.add(Lesson(title=former, topic='Home Row', subtopic='Left Side',
                                   keyboard_type='qwerty', keys='a s d f', words='safe,fast,daisy'))
         db.session.commit()
-    old, copy = sorted(rows(app, Lesson, title=title), key=lambda lesson: lesson.id)
+    old, copy = sorted(rows(app, Lesson, title=former), key=lambda lesson: lesson.id)
     for lesson in (old, copy):
         assert alice.post(f'/lessons/user_lesson/{lesson.id}', json=RESULT).status_code == 201
 
@@ -113,7 +228,8 @@ def test_updating_lessons_keeps_results_and_other_lessons(app, alice):
         assert sync_lessons() == {'added': ALL_LESSONS - 1, 'updated': 1, 'merged': 1, 'left as they were': 1}
         assert sync_lessons() == {'added': 0, 'updated': 0, 'merged': 0, 'left as they were': 1}
 
-    updated, = rows(app, Lesson, title=title, keyboard_type='qwerty')
+    updated, = rows(app, Lesson, title=title, keyboard_type='qwerty', language='en')
+    assert not rows(app, Lesson, title=former)
     assert (updated.id, 'safe' in updated.words) == (old.id, False)
     assert [result.lesson_id for result in rows(app, UserLesson)] == [old.id, old.id]
     assert len(rows(app, Lesson, title='t')) == 1
@@ -125,8 +241,8 @@ def test_updating_lessons_keeps_results_and_other_lessons(app, alice):
 def test_learners_get_the_lessons_of_their_layout_in_order(seeded, alice, layout):
     lessons = [lesson for lesson in learn(alice, layout) if lesson['title'] != 't']
     assert [lesson['keyboard_type'] for lesson in lessons] == [layout] * PER_LAYOUT + ['all'] * 3
-    assert list(dict.fromkeys(lesson['topic'] for lesson in lessons)) == [topic for topic in TOPICS if topic != 'Accents'] + ['Speed Test']
-    assert lessons[0]['title'] == 'Home Row Left Four Keys Lesson 1'
+    assert list(dict.fromkeys(lesson['topic'] for lesson in lessons)) == [topic for topic in TOPICS if topic != 'Accents']
+    assert lessons[0]['title'] == f"First Steps: {' '.join(LAYOUTS[layout][0][:4]).upper()}"
     assert [lesson['difficulty'] for lesson in lessons[-3:]] == ['easy', 'medium', 'hard']
     # The same order as in lesson_data.py, although the database doesn't know it
     assert [lesson['title'] for lesson in lessons[:-3]] == [lesson['title'] for lesson in layout_lessons(layout)]
@@ -224,7 +340,7 @@ def test_long_answers_are_compressed_for_browsers_that_ask(seeded, alice):
 
 def test_setup_adds_missing_columns_and_keeps_what_was_saved(app, alice):
     alice.put('/settings/all', json={'typing_speed_goal': 77})
-    new = ('show_own_letters', 'key_hint', 'sounds_enabled', 'passage_length', 'language', 'accents_required')
+    new = ('show_own_letters', 'key_hint', 'sounds_enabled', 'passage_length', 'language', 'accents_required', 'placement')
     with app.app_context():
         for name in new:
             db.session.execute(db.text(f'ALTER TABLE settings DROP COLUMN {name}'))
@@ -232,5 +348,5 @@ def test_setup_adds_missing_columns_and_keeps_what_was_saved(app, alice):
         create_missing()
         create_missing()  # a second time changes nothing
     saved = alice.get('/settings/all').get_json()
-    assert [saved[name] for name in new] == [True, 'off', False, 'medium', 'en', True]
+    assert [saved[name] for name in new] == [True, 'off', False, 'medium', 'en', True, '']
     assert saved['typing_speed_goal'] == 77

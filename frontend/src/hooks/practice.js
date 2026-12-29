@@ -6,7 +6,8 @@ const get = async (path, config) => (await baseApi().get(path, config)).data;
 export const getHistory = () => get('/practice/history');
 
 export const getPracticeWords = () => get('/practice/words');
-export const getWeakKeys = () => get('/practice/weak-keys');
+/** Those missed most, or the ones in `keys`. */
+export const getWeakKeys = (keys) => get('/practice/weak-keys', { params: { keys } });
 export const getPracticeResults = (kind) => get('/practice/results', { params: { kind } });
 export const savePracticeResult = (result) => baseApi().post('/practice/results', result);
 

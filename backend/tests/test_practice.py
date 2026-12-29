@@ -29,7 +29,7 @@ def test_words_only_use_keys_from_completed_lessons(learner):
     first = learner.get('/practice/words').get_json()
     assert (first['layout'], first['keys']) == ('colemak', LAYOUTS['colemak'][0])
     assert len(first['words']) >= 30 and set(''.join(first['words'])) <= set(first['keys'])
-    finish(learner, 'Top Row Left Four Keys Lesson 1')
+    finish(learner, 'First Steps: Q W F P')
     second = learner.get('/practice/words').get_json()
     assert second['keys'] == LAYOUTS['colemak'][0] + 'qwfp'
     assert len(second['words']) > len(first['words'])
@@ -55,9 +55,20 @@ def test_weak_accents_come_with_words_that_have_them(learner):
     assert weak['keys'] == [{'key': 'é', 'missed': 4}] and all('é' in word for word in weak['words'])
 
 
+def test_chosen_keys_can_be_practiced(learner):
+    def weak(keys):
+        return learner.get('/practice/weak-keys', query_string={'keys': keys}).get_json()
+    result = weak('Er')
+    assert [key['key'] for key in result['keys']] == ['e', 'r'] and all(set(word) & set('er') for word in result['words'])
+    assert set(''.join(weak('57')['words'])) <= set('0123456789') and len(weak('5')['words']) >= 24
+    assert all('?' in word for word in weak('?')['words'][:10])
+    assert len(weak('abcdefgh')['keys']) == 4
+    assert weak('€ ')['keys'] == []  # nothing to practice, so what was missed: nothing yet
+
+
 def test_weak_keys_come_from_recent_results_and_drop_out_again(learner):
     assert learner.get('/practice/weak-keys').get_json() == {'layout': 'colemak', 'words': [], 'keys': []}
-    finish(learner, 'Home Row Left Four Keys Lesson 1', a=1, r=5, **{' ': 9})
+    finish(learner, 'First Steps: A R S T', a=1, r=5, **{' ': 9})
     learner.post('/practice/results', json={**SWITCH, 'error_keys': {'R': 1, 't': 3, '"': 8}})
     weak = learner.get('/practice/weak-keys').get_json()
     assert weak['keys'] == [{'key': 'r', 'missed': 6}, {'key': 't', 'missed': 3}, {'key': 'a', 'missed': 1}]

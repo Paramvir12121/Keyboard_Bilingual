@@ -47,6 +47,10 @@ The application uses a relational database with the following key models:
 - **Weak Keys** - Words made of the keys you missed most lately
 - **Stories** - Type 17 classics, from The Gift of the Magi to Dracula, and go on from any browser
 - **Word Puzzles** - Find words from the fingers that type them, or from a few letters
+- **Placement Test** - Up to a minute of typing at the first login finds the lesson to start with; it can be skipped
+- **Capitals, Numbers, Punctuation and Letter Groups** - Lessons after the three rows, on every layout
+- **New Keys First** - Before a lesson with new keys, each one is shown with its finger and pressed a few times
+- **Mastered Lessons** - A lesson is mastered at your accuracy goal; after many mistakes, the results suggest what to practice
 - **Mindful Lessons** - Calm texts to type slowly, with attention to breath, posture and each finger, for every layout
 - **Real-time Feedback** - Get immediate feedback on typing accuracy and speed
 - **Progress Tracking** - Monitor your improvement over time with detailed statistics

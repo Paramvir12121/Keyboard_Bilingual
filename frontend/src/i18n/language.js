@@ -84,4 +84,8 @@ export const wpm = (speed) => t('{speed} WPM', { speed });
 export const percent = (number) => t('{number}%', { number });
 
 /** A date in the user's language. `options` as for toLocaleDateString. */
+/** 'E', 'E and R' or 'E, R and T'. */
+export const listOf = (names) =>
+  (names.length > 1 ? t('{first} and {last}', { first: names.slice(0, -1).join(', '), last: names.at(-1) }) : names[0]);
+
 export const dateText = (date, options) => new Date(date).toLocaleDateString(language === 'fr' ? 'fr' : 'en-US', options);

@@ -139,7 +139,7 @@ const fingerColor = (letter, layout) =>
 
 // Only what works today: see "Product Principles" in PRODUCT.md
 const features = [
-  ['A Few Keys at a Time', 'Each layout has 47 lessons. Each one uses only the keys taught so far.'],
+  ['A Few Keys at a Time', 'Each layout has 63 lessons. Each one uses only the keys taught so far.'],
   ['Your Own Keyboard', 'Keep your keyboard and computer as they are. The screen shows where each letter of the new layout is.'],
   ['Keep Your Old Layout', 'QWERTY has lessons too. Practice both layouts and switch between them in Settings.'],
   ['See What You Missed', 'Every lesson ends with your speed, your accuracy and the keys you got wrong.'],

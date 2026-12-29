@@ -2,7 +2,8 @@ import { useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import LetterInput from './LetterInput';
 import useLetters from './useLetters';
-import { fingerFor, newHunt } from './puzzles';
+import { fingerFor } from '../../components/keyboard/fingers';
+import { newHunt } from './puzzles';
 import { getLanguage, t } from '../../i18n/language';
 
 /** Find words made of a few letters. */

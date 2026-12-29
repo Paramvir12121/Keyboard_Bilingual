@@ -15,6 +15,9 @@ const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
   const { id } = useParams();
   const { fetchSettings } = useFetchSettings(false);
   const [attempt, setAttempt] = useState(1);
+  const [isFocused, setIsFocused] = useState(false);
+  const [otherWords, setOtherWords] = useState({}); // for the next try, by lesson
+  const [isBusy, setIsBusy] = useState(false);
   const [retakes, setRetakes] = useState({}); // the speeds since the page was loaded, by lesson
   const { data: loaded, error, reload } = useLoad(async () => {
     const [{ data: lesson }, settings] = await Promise.all([baseApi().get(`/lessons/${id}`), fetchSettings()]);
@@ -39,20 +42,30 @@ const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
 
   const { lesson, settings } = loaded;
   const retaken = retakes[lesson.id] || [];
+  const retake = async (speed) => {
+    setIsBusy(true);
+    try {
+      const { data: { words } } = await baseApi().get(`/lessons/${lesson.id}`);
+      setOtherWords({ ...otherWords, [lesson.id]: { words } });
+    } catch (problem) {
+      console.error('Could not load other words:', problem); // the same ones will do
+    }
+    setIsBusy(false);
+    setRetakes({ ...retakes, [lesson.id]: [...retaken, speed] });
+    setAttempt(attempt + 1);
+  };
   return (
     <div className="lesson-page">
-      <h1>{lesson.title}</h1>
-      <p>{lesson.description}</p>
       <TypingViewer
         key={`${lesson.id}-${attempt}`}
-        lesson={lesson}
+        lesson={{ ...lesson, ...otherWords[lesson.id] }}
         settings={settings}
         pathFor={pathFor}
         earlierSpeeds={[...(lesson.earlier_speeds || []), ...retaken]}
-        onRetake={(speed) => {
-          setRetakes({ ...retakes, [lesson.id]: [...retaken, speed] });
-          setAttempt(attempt + 1);
-        }}
+        onRetake={retake}
+        isBusy={isBusy}
+        isFocused={isFocused}
+        onFocus={setIsFocused}
       />
     </div>
   );

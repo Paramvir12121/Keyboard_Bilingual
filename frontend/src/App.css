@@ -824,12 +824,30 @@ input[type="range"], input[type="radio"] {
 
 /* <<<<<<<<<<< SETUP >>>>>>>>>>>>> */
 
-.first-login-message, .setup {
+.setup {
   padding: var(--space-s);
   text-align: center;
 }
 
-.first-login-message p {
+.setup > .setup-help {
+  margin: 0 0 var(--space-s);
+}
+
+.setup-skip {
+  margin-bottom: var(--space-l);
+}
+
+.suggested-lesson {
+  max-width: 36rem;
+  margin: var(--space-m) auto;
+  padding: var(--space-m);
+  border: 2px solid var(--primary-color);
+  border-radius: var(--std-border-radius);
+  background-color: var(--primary-tint-color);
+}
+
+.suggested-lesson p {
+  margin: 0;
   text-wrap: balance;
 }
 
@@ -894,6 +912,10 @@ input[type="range"], input[type="radio"] {
   margin-bottom: var(--space-s);
 }
 
+.speed-goal span {
+  flex: none;
+}
+
 .speed-goal input {
   flex: 0 1 350px;
   min-width: 0;
@@ -901,7 +923,7 @@ input[type="range"], input[type="radio"] {
 }
 
 @media (max-width: 575.98px) {
-  .first-login-message, .setup {
+  .setup {
     padding: 0;
   }
 
@@ -1415,6 +1437,18 @@ h1 + .topics {
   font-size: var(--text-s);
 }
 
+.lesson-best strong {
+  width: 100%;
+}
+
+.lesson-best .mastered {
+  color: var(--success-color);
+}
+
+.mastery-help, .advice {
+  color: var(--text-dim-color);
+}
+
 /* <<<<<<<<<<< TYPING >>>>>>>>>>>>> */
 
 .text-display-card {
@@ -1805,7 +1839,7 @@ h1 + .topics {
   flex-basis: 100%;
 }
 
-.story-title {
+.title-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1814,7 +1848,7 @@ h1 + .topics {
   margin-bottom: var(--space-s);
 }
 
-.story-title h1 {
+.title-row h1 {
   margin: 0;
 }
 
@@ -1838,11 +1872,12 @@ h1 + .topics {
 }
 
 /* Nothing but the text, and the beginning of what comes after it */
-.focus-mode .site-header, .focus-mode footer, .focus-mode .story-bar, .focus-mode .lesson-page > a, .focus-mode .story-title h1 {
+.focus-mode .site-header, .focus-mode footer, .focus-mode .story-bar, .focus-mode .lesson-page > a, .focus-mode .title-row h1,
+.focus-mode .lesson-description {
   display: none;
 }
 
-.focus-mode .story-title {
+.focus-mode .title-row {
   justify-content: flex-end;
   padding-top: var(--space-m);
 }
@@ -2056,6 +2091,36 @@ h1 + .topics {
 
 .tries .now span {
   background-color: var(--primary-color);
+}
+
+.advice {
+  margin: var(--space-m) auto 0;
+  max-width: 40rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Before a lesson: where a new key is */
+.new-keys h2:focus-visible {
+  outline: none;
+}
+
+.key-help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+  min-height: 4.5rem; /* so that nothing moves */
+  margin: var(--space-s) 0;
+}
+
+.key-help kbd {
+  min-width: 3.5rem;
+  padding: var(--space-xs);
+  color: var(--key-text-color);
+  font-family: inherit;
+  font-size: var(--text-xl);
+  text-align: center;
 }
 
 .result-navbar {

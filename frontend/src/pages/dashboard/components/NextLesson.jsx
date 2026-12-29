@@ -1,10 +1,20 @@
 import { Link } from 'react-router-dom';
 import ROUTES from '../../../Routes';
+import { nextLesson } from '../../../hooks/getLessons';
 import { t } from '../../../i18n/language';
 
+const progress = (completed, mastered, total) => {
+  if (!completed) return t('0 of {total} lessons completed', { total });
+  const text = completed > 1
+    ? t('{count} of {total} lessons completed', { count: completed, total })
+    : t('1 of {total} lessons completed', { total });
+  return `${text}, ${mastered === 1 ? t('1 mastered') : t('{count} mastered', { count: mastered })}`;
+};
+
 /** The first thing on the dashboard: where to go on. `children` are further buttons. */
-const NextLesson = ({ lessonData: { lessons, completed_lessons: completed }, children }) => {
-  const next = lessons.find((lesson) => !completed.includes(lesson.id));
+const NextLesson = ({ lessonData, children }) => {
+  const { lessons, completed_lessons: completed, mastered_lessons: mastered = [] } = lessonData;
+  const next = nextLesson(lessonData);
   if (!lessons.length) return null;
 
   return (
@@ -12,9 +22,7 @@ const NextLesson = ({ lessonData: { lessons, completed_lessons: completed }, chi
       <div className="next-lesson-text">
         <h2 id="next-lesson-title">{next ? next.title : t('You Completed Every Lesson')}</h2>
         <p>{next ? next.description : t('Repeat any of them below, or choose another layout in Settings.')}</p>
-        <p>{completed.length > 1
-          ? t('{count} of {total} lessons completed', { count: completed.length, total: lessons.length })
-          : t(completed.length ? '1 of {total} lessons completed' : '0 of {total} lessons completed', { total: lessons.length })}</p>
+        <p>{progress(completed.length, mastered.length, lessons.length)}</p>
       </div>
       <div className="next-lesson-buttons">
         {next

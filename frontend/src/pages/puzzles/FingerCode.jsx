@@ -2,7 +2,8 @@ import { useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import LetterInput from './LetterInput';
 import useLetters from './useLetters';
-import { fingerFor, fingerName, newCodeWord, sameFinger } from './puzzles';
+import { fingerFor, fingerName } from '../../components/keyboard/fingers';
+import { newCodeWord, sameFinger } from './puzzles';
 import { getLanguage, t } from '../../i18n/language';
 
 /** Find a word from the fingers that type it. */
