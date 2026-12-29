@@ -3,7 +3,7 @@ import Button from 'react-bootstrap/Button';
 import { Link } from 'react-router-dom';
 import { Context } from "../../App";
 import ROUTES from '../../Routes';
-import logo from '/logo-small.webp';
+import logo from '/logo.svg';
 
 const HeaderUnavailable = () => (
     <div className="header-end"><Button onClick={() => window.location.reload()}>Reload Page</Button></div>
