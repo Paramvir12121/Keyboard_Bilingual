@@ -5,13 +5,13 @@ import Icon from '../../components/common/Icon';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import SaveError from '../../components/common/SaveError';
+import DetectLayout from '../../components/keyboard/DetectLayout';
 import { LAYOUTS, layoutName } from '../../components/keyboard/keyboardLayouts';
 import { playSound } from '../../components/typing/sounds';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
 import useSave from '../../hooks/useSave';
 import ROUTES from '../../Routes';
-import DetectLayout from './DetectLayout';
 import { NumberRow, SelectRow, SwitchRow } from './SettingRow';
 import TryIt from './TryIt';
 

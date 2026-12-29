@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Button from 'react-bootstrap/Button';
-import { closestLayout, layoutFromKeys, layoutName } from '../../components/keyboard/keyboardLayouts';
+import { closestLayout, layoutFromKeys, layoutName } from './keyboardLayouts';
 
 const KEYS = 5; // the left hand's keys on the middle row are different on every layout
 
@@ -51,7 +51,10 @@ const DetectLayout = ({ current, onDetect }) => {
     if (typed === null) return undefined;
     const handleKey = (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.key === 'Tab') return;
-      if (event.key === 'Escape') setTyped(null);
+      if (event.key === 'Escape') {
+        event.stopPropagation(); // the setup can be in a dialog, which would close
+        setTyped(null);
+      }
       if (event.key.length !== 1 || event.key === ' ') return;
       event.preventDefault();
       const keys = typed + event.key.toLowerCase();
@@ -62,8 +65,8 @@ const DetectLayout = ({ current, onDetect }) => {
       setTyped(null);
       show(layoutFromKeys(keys));
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    window.addEventListener('keydown', handleKey, true); // before the dialog gets it
+    return () => window.removeEventListener('keydown', handleKey, true);
   }, [typed]);
 
   return (

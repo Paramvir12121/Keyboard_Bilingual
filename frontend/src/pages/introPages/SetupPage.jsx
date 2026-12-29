@@ -5,14 +5,16 @@ import { useNavigate } from 'react-router-dom';
 import { getLessons } from '../../hooks/getLessons';
 import { errorText } from '../../hooks/errorText';
 import ROUTES from '../../Routes';
+import DetectLayout from '../../components/keyboard/DetectLayout';
 import { LAYOUTS } from '../../components/keyboard/keyboardLayouts';
 import SubmitButton from '../../components/common/SubmitButton';
 import ErrorMessage from '../../components/common/ErrorMessage';
 
-const LayoutChoices = ({ name, question, help, value, onChange, showDescriptions }) => (
+const LayoutChoices = ({ name, question, help, value, onChange, showDescriptions, children }) => (
   <fieldset className={`layout-choices ${showDescriptions ? '' : 'names-only appear'}`}>
     <legend>{question}</legend>
     <p className="setup-help">{help}</p>
+    {children}
     {LAYOUTS.map((layout) => (
       <label key={layout.code} className={`layout-choice ${value === layout.code ? 'selected' : ''}`}>
         <span className="layout-choice-name">
@@ -102,7 +104,9 @@ const SetupPage = ({ closeOverlay }) => {
           help="If the top row of letters starts with Q W E R T Y, choose QWERTY. You keep this keyboard as it is."
           value={currentLayout}
           onChange={setCurrentLayout}
-        />
+        >
+          <DetectLayout current={currentLayout} onDetect={setCurrentLayout} />
+        </LayoutChoices>
       )}
 
       {/* Step 3: Enter Typing Speed Goal */}
