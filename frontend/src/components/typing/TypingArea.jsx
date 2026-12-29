@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import KeyboardWithLegend from '../keyboard/KeyboardWithLegend';
 import { translate } from '../keyboard/keyboardLayouts';
 import TextDisplay from './display/TextDisplay';
@@ -36,11 +36,16 @@ const TypingArea = ({
     setSeconds(0);
   }, [text, round]);
 
+  const wanted = useRef();
+  wanted.current = session.text[session.cursor];
+
   /** Returns whether it was a character we can use. */
-  const type = useCallback((typed) => {
-    const key = translate(typed, keyboardLayout, learningLayout);
+  const type = useCallback((typed, press) => {
+    const key = translate(typed, keyboardLayout, learningLayout, press);
     setUnknown(key ? '' : typed);
     if (!key) return false;
+    // Out of habit: elsewhere, a dead key needs Space to type itself
+    if (press?.afterDead && key.character === ' ' && wanted.current !== ' ') return true;
     if (continues && !started && key.character === ' ') return true;
     setPressed((previous) => ({ keyId: key.keyId, count: (previous?.count || 0) + 1 }));
     dispatch({ character: key.character, time: Date.now() });

@@ -115,7 +115,7 @@ const Settings = () => {
                     <SelectRow
                         {...bind('keyboard_layout', 'keyboard-layout', 'Keyboard Layout')}
                         options={LAYOUT_OPTIONS}
-                        help="What your keyboard types now. Lessons work without changing it."
+                        help="What your keyboard types now. Choose QWERTY for UK and international keyboards too."
                     />
                 </Group>
 

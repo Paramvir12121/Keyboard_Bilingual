@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import SingleKeyboard from './SingleKeyboard';
-import { keyFor, labelOf, layoutName } from './keyboardLayouts';
+import { COMPACT } from './keyboardShape';
+import { keyAt, keyFor, labelOf, layoutName } from './keyboardLayouts';
 
 const WORD = 'hello';
 const TURNS = ['colemak', 'dvorak', 'workman', 'colemakdh'];
@@ -37,8 +38,8 @@ const HelloDemo = () => {
     const onKeyDown = (event) => {
       if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
       if (event.target.closest?.('input, textarea, select')) return;
-      const keyId = `key${event.code.replace(/^Key/, '')}`;
-      if (/^key([A-Z]|Semicolon|Comma|Period|Slash)$/.test(keyId)) latest.current(keyId);
+      const keyId = keyAt(event.code);
+      if (COMPACT.keys.some(({ id }) => id === keyId)) latest.current(keyId);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);

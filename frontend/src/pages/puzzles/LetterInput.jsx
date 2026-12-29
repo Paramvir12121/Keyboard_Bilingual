@@ -14,8 +14,8 @@ const LetterInput = ({ settings, layout, letters, label, onLetter, onDelete, onE
   const [unknown, setUnknown] = useState('');
   const { keyboard_layout: keyboardLayout } = settings;
 
-  const type = useCallback((typed) => {
-    const key = translate(typed, keyboardLayout, layout);
+  const type = useCallback((typed, press) => {
+    const key = translate(typed, keyboardLayout, layout, press);
     setUnknown(key ? '' : typed);
     if (!key) return false;
     setPressed((previous) => ({ keyId: key.keyId, count: (previous?.count || 0) + 1 }));

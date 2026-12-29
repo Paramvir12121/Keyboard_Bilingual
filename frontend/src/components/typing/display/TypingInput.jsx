@@ -8,7 +8,11 @@ const TypingInput = ({ onType, onDelete, label = 'Type the lesson text here' }) 
   const typedSoFar = useRef('');
 
   const handleInput = (event) => {
-    const { value } = event.target;
+    const { value, dataset } = event.target;
+    if (dataset.done === 'true') { // the key press was enough, see useTypedKeys
+      typedSoFar.current = value;
+      return;
+    }
     // Not the last character only: phone keyboards can add several at once
     for (let i = value.length; i < typedSoFar.current.length; i++) onDelete?.();
     const added = value.slice(typedSoFar.current.length);

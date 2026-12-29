@@ -53,13 +53,41 @@ export const keyFor = (character, layout) => KEY_IDS[charactersOf(layout).indexO
 /** What is printed on a key, such as 'A'. Empty for keys like Tab. */
 export const labelOf = (keyId, layout) => (charactersOf(layout)[KEY_IDS.indexOf(keyId)] || '').toUpperCase();
 
+/** The key at a place on the keyboard, from the `code` of a key press. That is the same whatever the key types. */
+export const keyAt = (code = '') => {
+  const id = `key${code === 'Backquote' ? 'Grave' : code.replace(/^(Key|Digit)/, '')}`;
+  return KEY_IDS.includes(id) ? id : undefined;
+};
+
+/** What `character` means to someone who practises the layout they already have: what their keys say. */
+const characterOnOwnKeys = (character, { code, afterDead } = {}) => {
+  if (code === 'Space') return ' ';
+  if (!afterDead) return character;
+  // ' and then e gives "é", ' and then t can give "'t"
+  return [...character.normalize('NFD').replace(/[\u0300-\u036f]/g, '')].at(-1);
+};
+
 /**
- * The computer reports `character` because it uses `keyboardLayout`. Returns which key was
- * pressed and what that key types on `learningLayout`, or null for characters of other layouts.
+ * Returns which key was pressed and what that key types on `learningLayout`, or null if we can't tell.
+ *
+ * `character` is what the computer made of it, and `keyboardLayout` is what the user says their keyboard
+ * types. Keyboards in other countries have the same keys but type other characters, so the place of the
+ * key (`press`, see useTypedKeys) goes first. The character decides
+ * - on phones, which don't say which key it was
+ * - when both layouts are the same: a British user finds " on the 2, not where Americans have it
+ * - for keyboards that change the layout themselves: the computer then sees another key than was pressed
  */
-export const translate = (character, keyboardLayout, learningLayout) => {
-  const keyId = keyFor(character, keyboardLayout);
+export const translate = (character, keyboardLayout, learningLayout, press) => {
+  const isOwn = keyboardLayout === learningLayout;
+  const typed = isOwn ? characterOnOwnKeys(character, press) : character;
+  const typedKey = keyFor(typed, keyboardLayout);
+  const place = keyAt(press?.code);
+  const changesItself = keyboardLayout !== 'qwerty' && place === keyFor(character, 'qwerty');
+
+  const goByCharacter = typedKey && (!place || isOwn || changesItself);
+  const keyId = goByCharacter ? typedKey : place;
   if (!keyId) return null;
   const learned = charactersOf(learningLayout)[KEY_IDS.indexOf(keyId)];
-  return { keyId, character: needsShift(character) ? withShift(learned) : learned };
+  const shifted = goByCharacter ? needsShift(typed) : press.shift;
+  return { keyId, character: shifted ? withShift(learned) : learned };
 };
