@@ -19,6 +19,27 @@ stop() { printf '\nStopped: %s\n' "$*" >&2; exit 1; }
 # On Windows, these answer with line endings that would end up in names and addresses
 gcloud() { command gcloud "$@" | tr -d '\r'; }
 
+# On Windows, gcloud can pick up a Python that is too new for it ("No module named 'imp'"). Google
+# installs a matching one next to gcloud, so look for that. Fails if gcloud can't start at all.
+start_gcloud() {
+  command gcloud --version >/dev/null 2>&1 && return
+  local sdk python folders=("$(dirname "$(dirname "$(type -P gcloud)")")")
+  if command -v cygpath >/dev/null; then
+    folders+=("$(cygpath -u "${LOCALAPPDATA:-}")/Google/Cloud SDK/google-cloud-sdk"
+      '/c/Program Files (x86)/Google/Cloud SDK/google-cloud-sdk')
+  fi
+  for sdk in "${folders[@]}"; do
+    python=$sdk/platform/bundledpython/python.exe
+    if [[ -x $python ]] && CLOUDSDK_PYTHON=$python "$sdk/bin/gcloud" --version >/dev/null 2>&1; then
+      export CLOUDSDK_PYTHON=$python PATH="$sdk/bin:$PATH"
+      hash -r
+      return
+    fi
+  done
+  return 1
+}
+GCLOUD_BROKEN='the gcloud tool on this computer is too old to start. Install the current one with "winget install --id Google.CloudSDK -e" (Windows) or from https://cloud.google.com/sdk/docs/install, then open a new terminal.'
+
 old_terraform() {
   local version
   version=$(terraform version | sed -nE '1s/^Terraform v([0-9]+\.[0-9]+).*/\1/p')

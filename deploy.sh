@@ -61,6 +61,9 @@ without_gcp() {
   [[ $address =~ ^postgres(ql)?://[^@]+@[^@]+$ && $address != *YOUR-PASSWORD* ]] ||
     stop 'That is not a complete database address. Nothing was updated.'
   host=${address##*@}
+  # Supabase's direct address only works on networks with IPv6, which few homes have
+  [[ $host != db.*.supabase.co[:/]* ]] ||
+    stop "That is the direct address, which most networks can't reach. Copy the one under Session pooler, with pooler.supabase.com in it. Nothing was updated."
   confirm "Update the database at ${host%%[/?]*}?" 'Nothing was updated.'
 
   step 'Updating the database'
@@ -115,6 +118,7 @@ limit=; command -v timeout >/dev/null && limit='timeout 30' # Docker can hang wh
 $limit docker info >/dev/null 2>&1 || without_gcp "Docker isn't running. Start it to deploy."
 # Terraform uses the same login as gcloud
 echo 'Asking Google Cloud for your login and the project'
+start_gcloud || without_gcp "$GCLOUD_BROKEN"
 GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token) || without_gcp "you aren't logged in. Log in with: gcloud auth login"
 export GOOGLE_OAUTH_ACCESS_TOKEN
 gcloud services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com \

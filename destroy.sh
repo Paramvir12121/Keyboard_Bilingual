@@ -23,6 +23,7 @@ for tool in gcloud terraform curl; do
 done
 problem=$(old_terraform)
 [[ -z $problem ]] || stop "$problem"
+start_gcloud || stop "$GCLOUD_BROKEN"
 GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token) || stop "You aren't logged in. Log in with: gcloud auth login"
 export GOOGLE_OAUTH_ACCESS_TOKEN
 gcloud storage buckets describe gs://$STATE_BUCKET --project=$PROJECT >/dev/null ||
