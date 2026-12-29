@@ -47,6 +47,27 @@ export const needsShift = (character) => withoutShift(character) !== character;
 
 const charactersOf = (layout) => CHARACTERS[layout] || CHARACTERS.qwerty;
 
+const HOME_ROW = KEY_IDS.indexOf('keyA');
+
+/** The layout with the most hits, or null if none fits. Then it isn't a keyboard with Latin letters. */
+const bestLayout = (countHits, count) => {
+  const [best] = LAYOUTS.map(({ code }) => ({ layout: code, hits: countHits(charactersOf(code)) })).sort((a, b) => b.hits - a.hits);
+  return best.hits > count / 2 ? { layout: best.layout, isExact: best.hits === count } : null;
+};
+
+/**
+ * What a keyboard types, from its first keys on the middle row, left to right. Goes by the characters
+ * alone, so it also works for keyboards that change the layout themselves.
+ */
+export const layoutFromKeys = (typed) =>
+  bestLayout((characters) => [...typed].filter((character, i) => characters[HOME_ROW + i] === character).length, typed.length);
+
+/** The same from what the browser says about the letter keys, such as { KeyQ: 'q' }. */
+export const closestLayout = (characterAt) => {
+  const keys = KEY_IDS.map((id, index) => [characterAt[id.replace('key', 'Key')], index]).filter(([, index]) => /^key[A-Z]$/.test(KEY_IDS[index]));
+  return bestLayout((characters) => keys.filter(([character, index]) => characters[index] === character).length, keys.length);
+};
+
 /** The key that types `character` on `layout`, or undefined if there is none. */
 export const keyFor = (character, layout) => KEY_IDS[charactersOf(layout).indexOf(withoutShift(character))];
 

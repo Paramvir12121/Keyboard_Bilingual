@@ -26,6 +26,7 @@ export const newSession = (text) => ({
   typed: 0,
   errors: 0,
   times: [], // when each character was typed correctly
+  mistakes: [], // the place in the text of each error
   errorKeys: {}, // the characters that should have been typed, and how often each was missed
   startedAt: null,
   pausedAt: null,
@@ -53,6 +54,7 @@ export const typeCharacter = (session, { character, time }) => {
       ...next,
       isWrong: true,
       errors: session.errors + 1,
+      mistakes: [...session.mistakes, session.cursor],
       errorKeys: { ...session.errorKeys, [expected]: (session.errorKeys[expected] || 0) + 1 },
     };
   }
@@ -61,16 +63,37 @@ export const typeCharacter = (session, { character, time }) => {
 };
 
 /** WPM uses the standard word of five characters, so short and long words count fairly. */
-export const statsOf = ({ text, typed, errors, errorKeys, times, startedAt, endedAt }) => {
-  const seconds = (endedAt - startedAt) / 1000;
-  return {
-    wpm: seconds > 0 ? text.length / 5 / (seconds / 60) : 0,
-    accuracy: typed > 0 ? ((typed - errors) / typed) * 100 : 0,
-    seconds,
-    typed,
-    errors,
-    errorKeys,
-    times,
-    length: text.length,
-  };
+const measured = ({ length, seconds, typed, errors, ...rest }) => ({
+  wpm: seconds > 0 ? length / 5 / (seconds / 60) : 0,
+  accuracy: typed > 0 ? ((typed - errors) / typed) * 100 : 0,
+  length,
+  seconds,
+  typed,
+  errors,
+  ...rest,
+});
+
+export const statsOf = ({ text, typed, errors, errorKeys, mistakes, times, startedAt, endedAt }) =>
+  measured({ length: text.length, seconds: (endedAt - startedAt) / 1000, typed, errors, errorKeys, mistakes, times, startedAt, text });
+
+const countKeys = (keys) => keys.reduce((counts, key) => ({ ...counts, [key]: (counts[key] || 0) + 1 }), {});
+
+/** The statistics of a piece of the text, from the character `from` to the one before `to`. */
+export const statsOfPiece = ({ text, mistakes, times, startedAt }, from, to) => {
+  const missed = mistakes.filter((index) => index >= from && index < to);
+  return measured({
+    length: to - from,
+    seconds: (times[to - 1] - (from ? times[from - 1] : startedAt)) / 1000,
+    typed: to - from + missed.length,
+    errors: missed.length,
+    errorKeys: countKeys(missed.map((index) => text[index])),
+  });
+};
+
+/** The statistics of two texts typed one after the other, as if they were one. */
+export const statsTogether = (first, second) => {
+  const errorKeys = { ...first.errorKeys };
+  Object.entries(second.errorKeys).forEach(([key, count]) => { errorKeys[key] = (errorKeys[key] || 0) + count; });
+  const sum = (name) => first[name] + second[name];
+  return measured({ length: sum('length'), seconds: sum('seconds'), typed: sum('typed'), errors: sum('errors'), errorKeys });
 };

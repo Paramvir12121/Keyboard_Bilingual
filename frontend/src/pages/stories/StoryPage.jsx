@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from 'react-bootstrap/Button';
-import Form from 'react-bootstrap/Form';
 import { Link, useParams } from 'react-router-dom';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import SaveError from '../../components/common/SaveError';
 import TypingArea from '../../components/typing/TypingArea';
+import { statsOfPiece, statsTogether } from '../../components/typing/typingSession';
 import { getPassageScores, getStoryPlaces, resultOf, savePracticeResult, saveStoryPlace } from '../../hooks/practice';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
@@ -13,10 +13,11 @@ import useSave from '../../hooks/useSave';
 import ROUTES from '../../Routes';
 import { pageTitle } from '../../utils/pageTitle';
 import NotFoundPage from '../errors/NotFoundPage';
+import ChapterSummary from './ChapterSummary';
+import StoryBar from './StoryBar';
+import { passagesAtOnce, textsAt } from './passageLength';
 import STORIES from './stories.json';
-import {
-  bestScores, chapterName, existing, isFinished, isRetake, isSame, nextPlace, percentDone, previousPlace,
-} from './storyPlace';
+import { bestScores, existing, isFinished, isRetake, isSame, nextPlace } from './storyPlace';
 
 const START = { chapter: 0, passage: 0 };
 
@@ -32,9 +33,10 @@ const savedPlace = async (story) => {
   return existing(story, place || START);
 };
 
-const scoreText = ({ score, accuracy }) => `${score} WPM, ${accuracy}%`;
+const PREVIEW = 160; // letters of the next passage in focus mode
 
-const averageOf = (scores, name) => Math.round(scores.reduce((sum, score) => sum + score[name], 0) / scores.length);
+/** The beginning of a text, up to a whole word. */
+const beginningOf = (text) => (text.length <= PREVIEW ? text : `${text.slice(0, text.lastIndexOf(' ', PREVIEW))}...`);
 
 const StoryReader = ({ story, settings, savedAt }) => {
   const [place, setPlace] = useState(savedAt);
@@ -43,6 +45,11 @@ const StoryReader = ({ story, settings, savedAt }) => {
   const [last, setLast] = useState(null); // the statistics of the passage before
   const saver = useSave();
   const layout = settings.user_learning_layout;
+  const { updateSettings } = useFetchSettings(false);
+  const [length, setLength] = useState(settings.passage_length || 'medium'); // an older backend doesn't have it
+  const [firstHalf, setFirstHalf] = useState(null); // its statistics, while the second half is typed
+  const [summary, setSummary] = useState(null); // of the chapter that was just finished
+  const [isFocused, setIsFocused] = useState(false); // nothing but the text
   const finished = isFinished(story, place);
 
   const { data: loaded, error, reload } = useLoad(
@@ -57,11 +64,12 @@ const StoryReader = ({ story, settings, savedAt }) => {
   );
   const [newScores, setNewScores] = useState([]); // typed since this page was opened
   const scores = bestScores(savedScores || [], newScores.filter(({ chapter }) => chapter === place.chapter));
-  const allScores = Object.values(scores);
 
   const goTo = (next) => {
     isTyping.current = false;
     setLast(null);
+    setFirstHalf(null);
+    setSummary(null);
     setPlace(next);
   };
 
@@ -82,18 +90,57 @@ const StoryReader = ({ story, settings, savedAt }) => {
     };
   }, []);
 
-  const finishPassage = (stats) => {
-    const next = nextPlace(story, place);
-    const result = { ...resultOf(stats, layout), ...place };
-    if (isRetake(place, known.current, scores[place.passage])) {
-      saver.save(() => savePracticeResult({ ...result, kind: 'story', story: story.id }));
-    } else {
-      known.current = next;
-      saver.save(() => saveStoryPlace(story.id, { ...next, result }));
+  // The header and the footer belong to App
+  useEffect(() => {
+    document.body.classList.toggle('focus-mode', isFocused && !finished);
+    return () => document.body.classList.remove('focus-mode');
+  }, [isFocused, finished]);
+
+  const changeLength = (value) => {
+    isTyping.current = false;
+    setFirstHalf(null);
+    setLength(value);
+    // Not worth an error message: it works here all the same, and is only forgotten
+    updateSettings({ passage_length: value }).catch((problem) => console.error('Could not save the length:', problem));
+  };
+
+  const passages = loaded?.chapter === place.chapter ? loaded.passages : null;
+  const texts = passages && !finished ? textsAt(passages, place.passage, length) : [];
+  const part = firstHalf ? 1 : 0;
+
+  const finishText = (stats) => {
+    if (part + 1 < texts.length) {
+      setFirstHalf(stats);
+      setLast(stats);
+      return;
     }
-    setNewScores((previous) => [...previous, result]);
+    // One result for each passage, also when several were typed at once
+    const count = passagesAtOnce(length, place.passage, passages.length);
+    let start = 0;
+    let next = place;
+    const results = passages.slice(place.passage, place.passage + count).map((text) => {
+      const end = start + text.length;
+      const own = count > 1 ? statsOfPiece(stats, start, end) : firstHalf ? statsTogether(firstHalf, stats) : stats;
+      start = end; // with the space before the next passage
+      const result = { ...resultOf(own, layout), ...next };
+      const isAgain = isRetake(next, known.current, scores[next.passage]);
+      next = nextPlace(story, next);
+      if (isAgain) {
+        saver.save(() => savePracticeResult({ ...result, kind: 'story', story: story.id }));
+      } else {
+        const nextSaved = next;
+        known.current = nextSaved;
+        saver.save(() => saveStoryPlace(story.id, { ...nextSaved, result }));
+      }
+      return { ...result, error_keys: Object.entries(result.error_keys).map(([key, times]) => `${key}:${times}`) };
+    });
+    setNewScores((previous) => [...previous, ...results]);
     goTo(next);
-    setLast(stats);
+    setLast(firstHalf ? statsTogether(firstHalf, stats) : stats);
+    if (next.chapter !== place.chapter) {
+      const chapterScores = Object.values(bestScores(Object.values(scores), results));
+      setSummary({ chapter: place.chapter, scores: chapterScores, passages });
+    }
   };
 
   const startAgain = () => {
@@ -102,92 +149,65 @@ const StoryReader = ({ story, settings, savedAt }) => {
     goTo(START);
   };
 
-  const previous = !finished && previousPlace(story, place);
-  const following = !finished && nextPlace(story, place);
-  const saved = known.current;
-  const lastResult = last && `Last passage: ${Math.round(last.wpm)} WPM, ${Math.round(last.accuracy)}% accuracy.`;
-  const saveState = last && !saver.error && (saver.saving ? 'Saving your place...' : 'Your place is saved.');
+  const upcoming = passages && (texts[part + 1] || passages[place.passage + passagesAtOnce(length, place.passage, passages.length)]);
+  const lastResult = last && `${firstHalf ? 'First part' : 'Last passage'}: ${Math.round(last.wpm)} WPM, ${Math.round(last.accuracy)}% accuracy.`;
+  const saveState = last && !firstHalf && !saver.error && (saver.saving ? 'Saving your place...' : 'Your place is saved.');
 
   return (
     <div className="lesson-page">
-      <h1>{story.title}</h1>
+      <div className="story-title">
+        <h1>{story.title}</h1>
+        {!finished && (
+          <Button variant="secondary" aria-pressed={isFocused} onClick={() => setIsFocused(!isFocused)}>
+            {isFocused ? 'Leave Focus Mode' : 'Focus Mode'}
+          </Button>
+        )}
+      </div>
       <SaveError saver={saver} what="Your place wasn't saved." action="Save My Place" />
       {finished ? (
         <section className="appear">
           <h2>The End</h2>
           <p>You typed all of {story.title}. {lastResult}</p>
+          {summary && <ChapterSummary {...summary} />}
           <div className="button-row">
             <Link to={ROUTES.STORIES} className="btn btn-primary">Choose Another Story</Link>
             <Button variant="secondary" onClick={startAgain}>Start Again</Button>
           </div>
         </section>
+      ) : summary ? (
+        <section className="appear">
+          <h2>You Finished {story.chapters[summary.chapter].title}</h2>
+          <ChapterSummary {...summary} />
+          <p role="status">{saveState}</p>
+          <Button onClick={() => goTo(place)}>Start {story.chapters[place.chapter].title}</Button>
+        </section>
       ) : (
         <>
-          <div className="story-bar">
-            <Form.Group controlId="chapter">
-              <Form.Label>Chapter</Form.Label>
-              <Form.Select
-                value={place.chapter}
-                onChange={({ target }) => {
-                  target.blur(); // the next key is for the story, not for this list
-                  goTo({ chapter: Number(target.value), passage: 0 });
-                }}
-              >
-                {story.chapters.map(({ title }, index) => <option key={index} value={index}>{title}</option>)}
-              </Form.Select>
-            </Form.Group>
-            <Form.Group controlId="passage">
-              <Form.Label>Passage and Best Score</Form.Label>
-              <Form.Select
-                value={place.passage}
-                onChange={({ target }) => {
-                  target.blur();
-                  goTo({ ...place, passage: Number(target.value) });
-                }}
-              >
-                {Array.from({ length: story.chapters[place.chapter].passages }, (_, index) => (
-                  <option key={index} value={index}>
-                    {index + 1}{scores[index] && ` (${scoreText(scores[index])})`}
-                  </option>
-                ))}
-              </Form.Select>
-            </Form.Group>
-            <div className="button-row">
-              <Button variant="secondary" disabled={!previous} onClick={() => goTo(previous)}>Previous</Button>
-              <Button variant="secondary" disabled={isFinished(story, following)} onClick={() => goTo(following)}>Next</Button>
-            </div>
-            <p className="story-progress">
-              Passage {place.passage + 1} of {story.chapters[place.chapter].passages}
-              <span>{percentDone(story, isFinished(story, saved) ? place : saved)}% of the story</span>
-              {allScores.length > 0 && (
-                <span>
-                  Chapter average: {averageOf(allScores, 'score')} WPM, {averageOf(allScores, 'accuracy')}% accuracy
-                  {' '}({allScores.length} {allScores.length === 1 ? 'passage' : 'passages'})
-                </span>
-              )}
-              {scoreError && <span>We couldn&apos;t load your scores for this chapter.</span>}
-            </p>
-            {/* Below the other buttons, so that they stay where they are */}
-            {!isSame(place, saved) && !isFinished(story, saved) && (
-              <Button variant="secondary" onClick={() => goTo(saved)}>
-                Back to {saved.chapter !== place.chapter && `Chapter ${chapterName(story, saved.chapter).split('.')[0]}, `}
-                Passage {saved.passage + 1}
-              </Button>
-            )}
-          </div>
+          <StoryBar
+            story={story}
+            place={place}
+            saved={known.current}
+            scores={scores}
+            scoreError={scoreError}
+            length={length}
+            part={[part + 1, texts.length]}
+            onGoTo={goTo}
+            onLength={changeLength}
+          />
           {error && <LoadError heading="h2" title="We couldn't load this chapter" error={error} onRetry={reload} />}
-          {!error && loaded?.chapter !== place.chapter && <Loading />}
-          {loaded?.chapter === place.chapter && (
+          {!error && !passages && <Loading />}
+          {passages && (
             <TypingArea
-              text={loaded.passages[place.passage]}
-              round={`${place.chapter}-${place.passage}`}
-              settings={settings}
+              text={texts[part]}
+              round={`${place.chapter}-${place.passage}-${length}-${part}`}
+              settings={isFocused ? { ...settings, show_keyboard: false } : settings}
               learningLayout={layout}
               onStart={() => { isTyping.current = true; }}
-              onFinish={finishPassage}
+              onFinish={finishText}
               continues
               canPause
             >
+              {isFocused && upcoming && <p className="upcoming">{beginningOf(upcoming)}</p>}
               <p className="last-passage" role="status">
                 {last ? `${lastResult} ${saveState || ''}` : 'Your place is saved after every passage.'}
               </p>

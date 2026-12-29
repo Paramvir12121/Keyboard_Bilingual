@@ -21,19 +21,49 @@ LIST = FRONTEND / 'src' / 'pages' / 'stories' / 'stories.json'
 
 SHORTEST, LONGEST = 120, 280  # letters in a passage: about a minute for a beginner
 
-# id, number at Project Gutenberg, title, author, year, description, what a chapter heading looks like,
-# how many chapters there are
+# id, number at Project Gutenberg, title, author, year, genre, description, what a chapter heading looks
+# like, how many chapters there are. A story without chapters has the words it begins with instead, and 1.
+JEKYLL = ('STORY OF THE DOOR', 'SEARCH FOR MR. HYDE', 'DR. JEKYLL WAS QUITE AT EASE', 'THE CAREW MURDER CASE',
+          'INCIDENT OF THE LETTER', 'INCIDENT OF DR. LANYON', 'INCIDENT AT THE WINDOW', 'THE LAST NIGHT',
+          'DR. LANYON’S NARRATIVE', 'HENRY JEKYLL’S FULL STATEMENT OF THE CASE')
+WILDE = ('The Happy Prince', 'The Nightingale and the Rose', 'The Selfish Giant', 'The Devoted Friend',
+         'The Remarkable Rocket')
 BOOKS = [
-    ('dracula', 345, 'Dracula', 'Bram Stoker', 1897,
+    ('dracula', 345, 'Dracula', 'Bram Stoker', 1897, 'Horror',
      'Letters and diaries about a count in Transylvania who never eats.', r'CHAPTER [IVXL]+', 27),
-    ('the-war-of-the-worlds', 36, 'The War of the Worlds', 'H. G. Wells', 1898,
+    ('the-war-of-the-worlds', 36, 'The War of the Worlds', 'H. G. Wells', 1898, 'Science Fiction',
      'Something from Mars lands in the English countryside.', r'[IVX]+\.', 27),
-    ('the-adventures-of-sherlock-holmes', 1661, 'The Adventures of Sherlock Holmes', 'Arthur Conan Doyle', 1892,
+    ('the-adventures-of-sherlock-holmes', 1661, 'The Adventures of Sherlock Holmes', 'Arthur Conan Doyle', 1892, 'Mystery',
      'Twelve cases, each of them a story of its own.', r'[IVX]+\. [A-Z].+', 12),
-    ('alices-adventures-in-wonderland', 11, "Alice's Adventures in Wonderland", 'Lewis Carroll', 1865,
+    ('alices-adventures-in-wonderland', 11, "Alice's Adventures in Wonderland", 'Lewis Carroll', 1865, 'Fantasy',
      'A girl follows a rabbit down a hole.', r'CHAPTER [IVX]+\.', 12),
-    ('the-time-machine', 35, 'The Time Machine', 'H. G. Wells', 1895,
+    ('the-time-machine', 35, 'The Time Machine', 'H. G. Wells', 1895, 'Science Fiction',
      'A dinner guest arrives late, back from the far future.', r'[IVX]+\.', 16),
+    ('frankenstein', 84, 'Frankenstein', 'Mary Shelley', 1818, 'Horror',
+     'A student makes a living being, and runs away from it.', r'(Letter|Chapter) \d+', 28),
+    ('the-strange-case-of-dr-jekyll-and-mr-hyde', 43, 'The Strange Case of Dr. Jekyll and Mr. Hyde',
+     'Robert Louis Stevenson', 1886, 'Horror',
+     'A lawyer wonders why his friend trusts such an unpleasant man.', '|'.join(map(re.escape, JEKYLL)), 10),
+    ('the-wonderful-wizard-of-oz', 55, 'The Wonderful Wizard of Oz', 'L. Frank Baum', 1900, 'Fantasy',
+     'A storm carries a girl and her dog to a strange country.', r'Chapter [IVX]+', 24),
+    ('a-christmas-carol', 46, 'A Christmas Carol', 'Charles Dickens', 1843, 'Ghost Story',
+     'Three spirits visit a man who hates Christmas.', r'STAVE [IVX]+: .+', 5),
+    ('the-happy-prince', 902, 'The Happy Prince and Other Tales', 'Oscar Wilde', 1888, 'Fairy Tales',
+     'Five fairy tales, each of them a story of its own.', '|'.join(name + r'\.' for name in WILDE), 5),
+    ('the-gift-of-the-magi', 7256, 'The Gift of the Magi', 'O. Henry', 1905, 'Romance',
+     'Two people with no money look for Christmas presents.', 'One dollar and eighty-seven', 1),
+    ('the-cask-of-amontillado', 1063, 'The Cask of Amontillado', 'Edgar Allan Poe', 1846, 'Horror',
+     'A man leads his enemy to a rare wine.', 'The thousand injuries', 1),
+    ('the-masque-of-the-red-death', 1064, 'The Masque of the Red Death', 'Edgar Allan Poe', 1842, 'Horror',
+     'A prince gives a ball while a plague waits outside.', 'The “Red Death”', 1),
+    ('the-monkeys-paw', 12122, "The Monkey's Paw", 'W. W. Jacobs', 1902, 'Horror',
+     'Three wishes, and what they cost.', r'[IVX]+\.', 3),
+    ('an-occurrence-at-owl-creek-bridge', 375, 'An Occurrence at Owl Creek Bridge', 'Ambrose Bierce', 1890, 'War',
+     'A man is about to be hanged from a railroad bridge.', r'[IVX]+', 3),
+    ('the-yellow-wallpaper', 1952, 'The Yellow Wallpaper', 'Charlotte Perkins Gilman', 1892, 'Horror',
+     'A woman told to rest has only the wallpaper to look at.', 'It is very seldom', 1),
+    ('the-velveteen-rabbit', 11757, 'The Velveteen Rabbit', 'Margery Williams', 1922, "Children's",
+     'A toy rabbit wants to become real.', 'There was once', 1),
 ]
 
 REPLACEMENTS = {'“': '"', '”': '"', '‘': "'", '’': "'", '—': ' - ', '–': '-', '…': '...', '£': 'L', '½': ' 1/2',
@@ -47,7 +77,7 @@ def typeable(text):
         text = text.replace(old, new)
     text = unicodedata.normalize('NFKD', text)
     text = ''.join(character for character in text if not unicodedata.combining(character))
-    text = re.sub(r'\[Illustration[^\]]*\]', '', text).replace('_', '')
+    text = re.sub(r'\[(Illustration|Picture|The moon|Wordsworth|Coleridge)[^\]]*\]', '', text).replace('_', '')
     text = re.sub(r'\s+', ' ', text).strip()
     text = re.sub(r'\.( \.)+', '...', text)
     strange = {character for character in text if not ' ' <= character <= '~'}
@@ -87,6 +117,7 @@ def passages(paragraphs):
 def body(text):
     """The book without what Project Gutenberg adds before and after it."""
     text = text.replace('\r\n', '\n')
+    text = text.replace('\nHERE was once', '\nThere was once')  # the first letter was a picture
     start = re.search(r'\*\*\* ?START OF TH.*?\*\*\*', text, re.S)
     end = re.search(r'\*\*\* ?END OF TH', text)
     if not start or not end:
@@ -111,30 +142,34 @@ def title_case(text):
 
 
 # Between chapters, or after the last one: numbers of sections, parts of the book, notes on editions
-NOT_THE_STORY = r'[IVX]+\.|BOOK [A-Z ]+\.?|\[later editions.*'
+NOT_THE_STORY = r'[IVX]+\.|BOOK [A-Z ]+\.?|\[later editions.*|(\* ?)+|Printed by BALLANTYNE.*'
 
 
-def chapters(text, heading):
+def chapters(text, heading, count):
     """[title, paragraphs] for each chapter. The table of contents looks like chapters without text."""
     found = []
     blocks = [block.strip('\n') for block in re.split(r'\n\s*\n', body(text)) if block.strip()]
+    if count == 1:
+        start = next(index for index, block in enumerate(blocks) if block.strip().startswith(heading))
+        # Lines in the middle of the page are captions of pictures
+        blocks, found = [block for block in blocks[start:] if not block.startswith(' ' * 10)], [[[''], []]]
     for block in blocks:
         lines = [line.strip() for line in block.split('\n')]
         if found and re.fullmatch(r'_?THE END_?\.?', ' '.join(lines)):
             break  # advertisements come after it
-        if re.fullmatch(heading, lines[0]) and len(lines) <= 3:
+        if count > 1 and re.fullmatch(heading, lines[0]) and len(lines) <= 3:
             found.append([lines, []])
         elif found and not re.fullmatch(NOT_THE_STORY, ' '.join(lines)):
             found[-1][1].append(block)
-    return [chapter for chapter in found if len(' '.join(chapter[1])) > 2000]
+    return [chapter for chapter in found if len(' '.join(chapter[1])) > 300]
 
 
 def main(folder):
     if TEXTS.exists():
         shutil.rmtree(TEXTS)
     listing = []
-    for story, number, title, author, year, description, heading, count in BOOKS:
-        found = chapters((folder / f'pg{number}.txt').read_text(encoding='utf-8'), heading)
+    for story, number, title, author, year, genre, description, heading, count in BOOKS:
+        found = chapters((folder / f'pg{number}.txt').read_text(encoding='utf-8'), heading, count)
         if len(found) != count:
             sys.exit(f'{title}: found {len(found)} chapters instead of {count}: {[lines for lines, _ in found]}')
         (TEXTS / story).mkdir(parents=True)
@@ -145,11 +180,20 @@ def main(folder):
                 name, blocks = blocks[0], blocks[1:]
             if story == 'the-adventures-of-sherlock-holmes':
                 name = lines[0].split('. ', 1)[1]
+            elif story in ('the-strange-case-of-dr-jekyll-and-mr-hyde', 'the-happy-prince'):
+                name = lines[0]
+            elif story == 'a-christmas-carol':
+                name = lines[0].split(':', 1)[1]
             name = title_case(typeable(name)).rstrip('.')
+            title_of_chapter = f'{index}. {name}'
+            if story == 'frankenstein':  # it counts letters and chapters apart
+                title_of_chapter = lines[0]
+            elif not name:
+                title_of_chapter = title if count == 1 else f'Part {index}'
             texts = passages([typeable(block) for block in blocks if typeable(block)])
             (TEXTS / story / f'{index}.json').write_text(json.dumps(texts, indent=0) + '\n')
-            entries.append({'title': f'{index}. {name}', 'passages': len(texts)})
-        listing.append({'id': story, 'title': title, 'author': author, 'year': year, 'description': description,
+            entries.append({'title': title_of_chapter, 'passages': len(texts)})
+        listing.append({'id': story, 'title': title, 'author': author, 'year': year, 'genre': genre, 'description': description,
                         'chapters': entries})
         print(f'{title}: {len(entries)} chapters, {sum(entry["passages"] for entry in entries)} passages')
     LIST.write_text(json.dumps(listing, indent=1) + '\n')

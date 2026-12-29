@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import ROUTES from '../../../Routes';
 import STORIES from '../../stories/stories.json';
-import { chapterName, isFinished } from '../../stories/storyPlace';
+import { chapterLabel, isFinished } from '../../stories/storyPlace';
 
 /** What there is besides lessons. `storyPlaces` holds the story that was typed last first. */
 const MorePractice = ({ storyPlaces }) => {
@@ -13,7 +13,7 @@ const MorePractice = ({ storyPlaces }) => {
     [ROUTES.SWITCH_TRAINING, 'Switch Training', 'Go back and forth between your new layout and your old one, to keep both.'],
     [ROUTES.WEAK_KEYS, 'Weak Keys', 'Words made of the keys you missed most lately.'],
     isOpen
-      ? [ROUTES.STORY_PAGE(story.id), `Continue ${story.title}`, `You stopped in chapter ${chapterName(story, place.chapter).replace('.', ',')}.`]
+      ? [ROUTES.STORY_PAGE(story.id), `Continue ${story.title}`, story.chapters.length > 1 ? `You stopped in ${chapterLabel(story, place.chapter)}.` : 'You have started it.']
       : [ROUTES.STORIES, 'Stories', 'Type a classic, a few sentences at a time.'],
     [ROUTES.PUZZLES, 'Word Puzzles', 'Find words from their fingers or their letters. No clock.'],
   ];

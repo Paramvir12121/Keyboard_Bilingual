@@ -11,6 +11,7 @@ import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
 import useSave from '../../hooks/useSave';
 import ROUTES from '../../Routes';
+import DetectLayout from './DetectLayout';
 import { NumberRow, SelectRow, SwitchRow } from './SettingRow';
 import TryIt from './TryIt';
 
@@ -116,7 +117,9 @@ const Settings = () => {
                         {...bind('keyboard_layout', 'keyboard-layout', 'Keyboard Layout')}
                         options={LAYOUT_OPTIONS}
                         help="What your keyboard types now. Choose QWERTY for UK and international keyboards too."
-                    />
+                    >
+                        <DetectLayout current={own} onDetect={bind('keyboard_layout', 'keyboard-layout', 'Keyboard Layout').onChange} />
+                    </SelectRow>
                 </Group>
 
                 <Group title="While You Type">

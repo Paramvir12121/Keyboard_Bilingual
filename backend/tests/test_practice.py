@@ -118,10 +118,11 @@ def test_the_best_score_of_each_passage(app, learner):
     learner.put(url, json={'chapter': 1, 'passage': 1, 'result': result(0, 30)})
     learner.put(url, json={'chapter': 1, 'passage': 2, 'result': result(1, 25)})
     learner.put(url, json={'chapter': 1, 'passage': 3, 'result': {'layout': 'colemak', 'score': 99, 'accuracy': 9}})
-    for again in (result(0, 34, accuracy=97), result(0, 20), result(1, 80, layout='dvorak'), result(0, 90, story='emma')):
+    for again in (result(0, 34, accuracy=97, error_keys={'e': 2}), result(0, 20), result(1, 80, layout='dvorak'), result(0, 90, story='emma')):
         assert learner.post('/practice/results', json={'kind': 'story', 'story': 'dracula', **again}).status_code == 201
     assert learner.get(f'{url}?chapter=1').get_json() == [
-        {'passage': 0, 'score': 34, 'accuracy': 97}, {'passage': 1, 'score': 25, 'accuracy': 90}]
+        {'passage': 0, 'score': 34, 'accuracy': 97, 'error_keys': ['e:2']},
+        {'passage': 1, 'score': 25, 'accuracy': 90, 'error_keys': []}]
     assert learner.get(f'{url}?chapter=0').get_json() == []
     assert learner.get('/practice/stories').get_json()[0]['passage'] == 3  # typing one again doesn't move the place
 

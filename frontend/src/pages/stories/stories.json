@@ -4,6 +4,7 @@
   "title": "Dracula",
   "author": "Bram Stoker",
   "year": 1897,
+  "genre": "Horror",
   "description": "Letters and diaries about a count in Transylvania who never eats.",
   "chapters": [
    {
@@ -121,6 +122,7 @@
   "title": "The War of the Worlds",
   "author": "H. G. Wells",
   "year": 1898,
+  "genre": "Science Fiction",
   "description": "Something from Mars lands in the English countryside.",
   "chapters": [
    {
@@ -238,6 +240,7 @@
   "title": "The Adventures of Sherlock Holmes",
   "author": "Arthur Conan Doyle",
   "year": 1892,
+  "genre": "Mystery",
   "description": "Twelve cases, each of them a story of its own.",
   "chapters": [
    {
@@ -295,6 +298,7 @@
   "title": "Alice's Adventures in Wonderland",
   "author": "Lewis Carroll",
   "year": 1865,
+  "genre": "Fantasy",
   "description": "A girl follows a rabbit down a hole.",
   "chapters": [
    {
@@ -352,6 +356,7 @@
   "title": "The Time Machine",
   "author": "H. G. Wells",
   "year": 1895,
+  "genre": "Science Fiction",
   "description": "A dinner guest arrives late, back from the far future.",
   "chapters": [
    {
@@ -417,6 +422,458 @@
    {
     "title": "16. After the Story",
     "passages": 40
+   }
+  ]
+ },
+ {
+  "id": "frankenstein",
+  "title": "Frankenstein",
+  "author": "Mary Shelley",
+  "year": 1818,
+  "genre": "Horror",
+  "description": "A student makes a living being, and runs away from it.",
+  "chapters": [
+   {
+    "title": "Letter 1",
+    "passages": 34
+   },
+   {
+    "title": "Letter 2",
+    "passages": 37
+   },
+   {
+    "title": "Letter 3",
+    "passages": 9
+   },
+   {
+    "title": "Letter 4",
+    "passages": 70
+   },
+   {
+    "title": "Chapter 1",
+    "passages": 50
+   },
+   {
+    "title": "Chapter 2",
+    "passages": 64
+   },
+   {
+    "title": "Chapter 3",
+    "passages": 75
+   },
+   {
+    "title": "Chapter 4",
+    "passages": 70
+   },
+   {
+    "title": "Chapter 5",
+    "passages": 61
+   },
+   {
+    "title": "Chapter 6",
+    "passages": 70
+   },
+   {
+    "title": "Chapter 7",
+    "passages": 91
+   },
+   {
+    "title": "Chapter 8",
+    "passages": 78
+   },
+   {
+    "title": "Chapter 9",
+    "passages": 59
+   },
+   {
+    "title": "Chapter 10",
+    "passages": 58
+   },
+   {
+    "title": "Chapter 11",
+    "passages": 77
+   },
+   {
+    "title": "Chapter 12",
+    "passages": 54
+   },
+   {
+    "title": "Chapter 13",
+    "passages": 55
+   },
+   {
+    "title": "Chapter 14",
+    "passages": 51
+   },
+   {
+    "title": "Chapter 15",
+    "passages": 77
+   },
+   {
+    "title": "Chapter 16",
+    "passages": 84
+   },
+   {
+    "title": "Chapter 17",
+    "passages": 48
+   },
+   {
+    "title": "Chapter 18",
+    "passages": 76
+   },
+   {
+    "title": "Chapter 19",
+    "passages": 73
+   },
+   {
+    "title": "Chapter 20",
+    "passages": 91
+   },
+   {
+    "title": "Chapter 21",
+    "passages": 97
+   },
+   {
+    "title": "Chapter 22",
+    "passages": 93
+   },
+   {
+    "title": "Chapter 23",
+    "passages": 67
+   },
+   {
+    "title": "Chapter 24",
+    "passages": 221
+   }
+  ]
+ },
+ {
+  "id": "the-strange-case-of-dr-jekyll-and-mr-hyde",
+  "title": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+  "author": "Robert Louis Stevenson",
+  "year": 1886,
+  "genre": "Horror",
+  "description": "A lawyer wonders why his friend trusts such an unpleasant man.",
+  "chapters": [
+   {
+    "title": "1. Story of the Door",
+    "passages": 59
+   },
+   {
+    "title": "2. Search for Mr. Hyde",
+    "passages": 79
+   },
+   {
+    "title": "3. Dr. Jekyll Was Quite at Ease",
+    "passages": 21
+   },
+   {
+    "title": "4. The Carew Murder Case",
+    "passages": 44
+   },
+   {
+    "title": "5. Incident of the Letter",
+    "passages": 41
+   },
+   {
+    "title": "6. Incident of Dr. Lanyon",
+    "passages": 35
+   },
+   {
+    "title": "7. Incident at the Window",
+    "passages": 13
+   },
+   {
+    "title": "8. The Last Night",
+    "passages": 109
+   },
+   {
+    "title": "9. Dr. Lanyon's Narrative",
+    "passages": 71
+   },
+   {
+    "title": "10. Henry Jekyll's Full Statement of the Case",
+    "passages": 185
+   }
+  ]
+ },
+ {
+  "id": "the-wonderful-wizard-of-oz",
+  "title": "The Wonderful Wizard of Oz",
+  "author": "L. Frank Baum",
+  "year": 1900,
+  "genre": "Fantasy",
+  "description": "A storm carries a girl and her dog to a strange country.",
+  "chapters": [
+   {
+    "title": "1. The Cyclone",
+    "passages": 29
+   },
+   {
+    "title": "2. The Council with the Munchkins",
+    "passages": 43
+   },
+   {
+    "title": "3. How Dorothy Saved the Scarecrow",
+    "passages": 46
+   },
+   {
+    "title": "4. The Road Through the Forest",
+    "passages": 35
+   },
+   {
+    "title": "5. The Rescue of the Tin Woodman",
+    "passages": 47
+   },
+   {
+    "title": "6. The Cowardly Lion",
+    "passages": 35
+   },
+   {
+    "title": "7. The Journey to the Great Oz",
+    "passages": 43
+   },
+   {
+    "title": "8. The Deadly Poppy Field",
+    "passages": 45
+   },
+   {
+    "title": "9. The Queen of the Field Mice",
+    "passages": 33
+   },
+   {
+    "title": "10. The Guardian of the Gate",
+    "passages": 45
+   },
+   {
+    "title": "11. The Wonderful City of Oz",
+    "passages": 84
+   },
+   {
+    "title": "12. The Search for the Wicked Witch",
+    "passages": 88
+   },
+   {
+    "title": "13. The Rescue",
+    "passages": 32
+   },
+   {
+    "title": "14. The Winged Monkeys",
+    "passages": 44
+   },
+   {
+    "title": "15. The Discovery of Oz, the Terrible",
+    "passages": 60
+   },
+   {
+    "title": "16. The Magic Art of the Great Humbug",
+    "passages": 21
+   },
+   {
+    "title": "17. How the Balloon Was Launched",
+    "passages": 26
+   },
+   {
+    "title": "18. Away to the South",
+    "passages": 26
+   },
+   {
+    "title": "19. Attacked by the Fighting Trees",
+    "passages": 23
+   },
+   {
+    "title": "20. The Dainty China Country",
+    "passages": 36
+   },
+   {
+    "title": "21. The Lion Becomes the King of Beasts",
+    "passages": 23
+   },
+   {
+    "title": "22. The Country of the Quadlings",
+    "passages": 23
+   },
+   {
+    "title": "23. Glinda the Good Witch Grants Dorothy's Wish",
+    "passages": 30
+   },
+   {
+    "title": "24. Home Again",
+    "passages": 2
+   }
+  ]
+ },
+ {
+  "id": "a-christmas-carol",
+  "title": "A Christmas Carol",
+  "author": "Charles Dickens",
+  "year": 1843,
+  "genre": "Ghost Story",
+  "description": "Three spirits visit a man who hates Christmas.",
+  "chapters": [
+   {
+    "title": "1. Marley's Ghost",
+    "passages": 160
+   },
+   {
+    "title": "2. The First of the Three Spirits",
+    "passages": 152
+   },
+   {
+    "title": "3. The Second of the Three Spirits",
+    "passages": 209
+   },
+   {
+    "title": "4. The Last of the Spirits",
+    "passages": 125
+   },
+   {
+    "title": "5. The End of It",
+    "passages": 52
+   }
+  ]
+ },
+ {
+  "id": "the-happy-prince",
+  "title": "The Happy Prince and Other Tales",
+  "author": "Oscar Wilde",
+  "year": 1888,
+  "genre": "Fairy Tales",
+  "description": "Five fairy tales, each of them a story of its own.",
+  "chapters": [
+   {
+    "title": "1. The Happy Prince",
+    "passages": 80
+   },
+   {
+    "title": "2. The Nightingale and the Rose",
+    "passages": 55
+   },
+   {
+    "title": "3. The Selfish Giant",
+    "passages": 38
+   },
+   {
+    "title": "4. The Devoted Friend",
+    "passages": 106
+   },
+   {
+    "title": "5. The Remarkable Rocket",
+    "passages": 100
+   }
+  ]
+ },
+ {
+  "id": "the-gift-of-the-magi",
+  "title": "The Gift of the Magi",
+  "author": "O. Henry",
+  "year": 1905,
+  "genre": "Romance",
+  "description": "Two people with no money look for Christmas presents.",
+  "chapters": [
+   {
+    "title": "The Gift of the Magi",
+    "passages": 48
+   }
+  ]
+ },
+ {
+  "id": "the-cask-of-amontillado",
+  "title": "The Cask of Amontillado",
+  "author": "Edgar Allan Poe",
+  "year": 1846,
+  "genre": "Horror",
+  "description": "A man leads his enemy to a rare wine.",
+  "chapters": [
+   {
+    "title": "The Cask of Amontillado",
+    "passages": 54
+   }
+  ]
+ },
+ {
+  "id": "the-masque-of-the-red-death",
+  "title": "The Masque of the Red Death",
+  "author": "Edgar Allan Poe",
+  "year": 1842,
+  "genre": "Horror",
+  "description": "A prince gives a ball while a plague waits outside.",
+  "chapters": [
+   {
+    "title": "The Masque of the Red Death",
+    "passages": 62
+   }
+  ]
+ },
+ {
+  "id": "the-monkeys-paw",
+  "title": "The Monkey's Paw",
+  "author": "W. W. Jacobs",
+  "year": 1902,
+  "genre": "Horror",
+  "description": "Three wishes, and what they cost.",
+  "chapters": [
+   {
+    "title": "Part 1",
+    "passages": 40
+   },
+   {
+    "title": "Part 2",
+    "passages": 25
+   },
+   {
+    "title": "Part 3",
+    "passages": 31
+   }
+  ]
+ },
+ {
+  "id": "an-occurrence-at-owl-creek-bridge",
+  "title": "An Occurrence at Owl Creek Bridge",
+  "author": "Ambrose Bierce",
+  "year": 1890,
+  "genre": "War",
+  "description": "A man is about to be hanged from a railroad bridge.",
+  "chapters": [
+   {
+    "title": "Part 1",
+    "passages": 28
+   },
+   {
+    "title": "Part 2",
+    "passages": 13
+   },
+   {
+    "title": "Part 3",
+    "passages": 58
+   }
+  ]
+ },
+ {
+  "id": "the-yellow-wallpaper",
+  "title": "The Yellow Wallpaper",
+  "author": "Charlotte Perkins Gilman",
+  "year": 1892,
+  "genre": "Horror",
+  "description": "A woman told to rest has only the wallpaper to look at.",
+  "chapters": [
+   {
+    "title": "The Yellow Wallpaper",
+    "passages": 137
+   }
+  ]
+ },
+ {
+  "id": "the-velveteen-rabbit",
+  "title": "The Velveteen Rabbit",
+  "author": "Margery Williams",
+  "year": 1922,
+  "genre": "Children's",
+  "description": "A toy rabbit wants to become real.",
+  "chapters": [
+   {
+    "title": "The Velveteen Rabbit",
+    "passages": 90
    }
   ]
  }

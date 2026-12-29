@@ -96,6 +96,7 @@ class Setting(db.Model):
     # setup_database.py adds these to tables from before them, which takes a server_default
     show_own_letters = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
     key_hint = db.Column(db.String(20), nullable=False, default='off', server_default='off')
+    passage_length = db.Column(db.String(20), nullable=False, default='medium', server_default='medium')  # of stories
 
     # Audio feedback. The switches below were always on, before there were any sounds, so this
     # one decides whether any are played: nobody should get sounds without asking for them.

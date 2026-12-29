@@ -15,6 +15,8 @@ const reducer = (session, { newText, isPaused, character, time }) => {
   return character === undefined ? running : typeCharacter(running, { character, time });
 };
 
+const IDLE = 10000; // this long without a key means that the user is away
+
 /**
  * A text to type, with the on-screen keyboard. Calls `onFinish` with the statistics.
  *
@@ -22,7 +24,8 @@ const reducer = (session, { newText, isPaused, character, time }) => {
  * `continues` is for texts that follow each other: it ignores the Space that people type out of habit
  * at the end of the one before. `children` go between the text and the keyboard. `onlyInField` leaves
  * the keys to the rest of the page until the user clicks the text. `canPause` adds a button that stops the
- * clock, also with Esc. Typing on starts it again.
+ * clock, also with Esc. It also stops when the user goes to another tab or types nothing for a while.
+ * Typing on starts it again.
  */
 const TypingArea = ({
   text, round, settings, learningLayout, onFinish, onStart, continues = false, children, onlyInField, hint, fieldLabel, canPause = false,
@@ -43,8 +46,14 @@ const TypingArea = ({
     setSeconds(0);
   }, [text, round]);
 
+  const lastKeyAt = useRef(0);
   const wanted = useRef();
   wanted.current = session.text[session.cursor];
+
+  const togglePause = useCallback(() => {
+    lastKeyAt.current = Date.now();
+    dispatch({ isPaused: !paused, time: lastKeyAt.current });
+  }, [paused]);
 
   /** Returns whether it was a character we can use. */
   const type = useCallback((typed, press) => {
@@ -56,15 +65,14 @@ const TypingArea = ({
     if (continues && !started && key.character === ' ') return true;
     // Space starts videos too, so it is no mistake here
     if (paused && key.character === ' ' && wanted.current !== ' ') {
-      dispatch({ time: Date.now() });
+      togglePause();
       return true;
     }
     setPressed((previous) => ({ keyId: key.keyId, count: (previous?.count || 0) + 1 }));
-    dispatch({ character: key.character, time: Date.now() });
+    lastKeyAt.current = Date.now();
+    dispatch({ character: key.character, time: lastKeyAt.current });
     return true;
-  }, [keyboardLayout, learningLayout, continues, started, paused]);
-
-  const togglePause = useCallback(() => dispatch({ isPaused: !paused, time: Date.now() }), [paused]);
+  }, [keyboardLayout, learningLayout, continues, started, paused, togglePause]);
 
   useTypedKeys({
     active: !finished,
@@ -82,9 +90,24 @@ const TypingArea = ({
   useEffect(() => {
     if (!started || finished || paused) return undefined;
     onStart?.();
-    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - startedAt) / 1000)), 250);
+    const showTime = () => setSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    showTime(); // after a pause, the time from before it would still be there
+    const timer = setInterval(showTime, 250);
     return () => clearInterval(timer);
   }, [started, startedAt, finished, paused]);
+
+  useEffect(() => {
+    if (!canPause || !started || finished || paused) return undefined;
+    const pauseAt = (time) => dispatch({ isPaused: true, time });
+    const handleHidden = () => document.visibilityState === 'hidden' && pauseAt(Date.now());
+    // As of the last key: the user has been away since then
+    const timer = setInterval(() => Date.now() - lastKeyAt.current >= IDLE && pauseAt(lastKeyAt.current), 500);
+    document.addEventListener('visibilitychange', handleHidden);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleHidden);
+    };
+  }, [canPause, started, finished, paused]);
 
   useEffect(() => {
     if (finished) onFinish(statsOf(session));
@@ -103,7 +126,7 @@ const TypingArea = ({
         cursorIndex={session.cursor}
         isWrongKey={session.isWrong}
         onType={type}
-        seconds={seconds}
+        seconds={paused ? Math.floor((pausedAt - startedAt) / 1000) : seconds}
         size={settings.font_size}
         hint={hint}
         fieldLabel={fieldLabel}

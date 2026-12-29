@@ -211,7 +211,8 @@ class StoryPlace(Resource):
                               layout=learning_layout(session['user_id']))
                    .order_by(PracticeResult.score, PracticeResult.accuracy))
         best = {result.passage: result for result in results}  # the fastest comes last
-        return [{'passage': passage, 'score': result.score, 'accuracy': result.accuracy}
+        return [{'passage': passage, 'score': result.score, 'accuracy': result.accuracy,
+                 'error_keys': error_keys_to_list(result.error_keys)}
                 for passage, result in sorted(best.items())]
 
     @login_required

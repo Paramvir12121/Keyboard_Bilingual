@@ -1433,6 +1433,25 @@ h1 + .topics {
   min-width: 8rem; /* Play and Pause are the same size */
 }
 
+.detect-layout {
+  margin-top: var(--space-xs);
+}
+
+.detect-layout p {
+  margin: var(--space-2xs) 0 0;
+}
+
+.detect-layout p:empty {
+  display: none;
+}
+
+/* Without a real keyboard there is nothing to detect */
+@media (hover: none) and (pointer: coarse) {
+  .detect-layout {
+    display: none;
+  }
+}
+
 .paused .word {
   opacity: 0.45;
 }
@@ -1671,6 +1690,57 @@ h1 + .topics {
   min-width: 0;
 }
 
+.story-bar .button-row {
+  flex-basis: 100%;
+}
+
+.story-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-m);
+  margin-bottom: var(--space-s);
+}
+
+.story-title h1 {
+  margin: 0;
+}
+
+.story-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-m);
+}
+
+.story-search > :first-child {
+  flex: 2 1 16rem;
+}
+
+.story-search > :last-child {
+  flex: 1 1 12rem;
+}
+
+.story-count {
+  margin: var(--space-s) 0 0;
+  color: var(--text-dim-color);
+}
+
+/* Nothing but the text, and the beginning of what comes after it */
+.focus-mode .site-header, .focus-mode footer, .focus-mode .story-bar, .focus-mode .lesson-page > a, .focus-mode .story-title h1 {
+  display: none;
+}
+
+.focus-mode .story-title {
+  justify-content: flex-end;
+  padding-top: var(--space-m);
+}
+
+.upcoming {
+  margin: var(--space-m) 0;
+  color: var(--text-dim-color);
+}
+
 .story-bar .story-progress {
   display: flex;
   flex: 1 1 100%;
@@ -1720,6 +1790,12 @@ h1 + .topics {
 .results-note {
   max-width: 65ch;
   margin: var(--space-m) auto 0;
+}
+
+/* After a chapter, everything starts on the left */
+.stats-bar + .results-note {
+  max-width: none;
+  margin: var(--space-s) 0;
 }
 
 .weak-keys {

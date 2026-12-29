@@ -37,11 +37,26 @@ export const bestScores = (...lists) => {
   return best;
 };
 
+/** Such as "chapter 3, The Story". Letters, parts and stories without chapters have no number in their title. */
+export const chapterLabel = (story, chapter) => {
+  const name = chapterName(story, chapter);
+  return /^\d+\. /.test(name) ? `chapter ${name.replace('.', ',')}` : name;
+};
+
+/** For a button. The chapter is only in it if it is another one than `current`. */
+export const placeName = (story, { chapter, passage }, current) => {
+  const title = chapterName(story, chapter);
+  const number = title.match(/^\d+(?=\. )/);
+  return `${chapter === current ? '' : `${number ? `Chapter ${number}` : title}, `}Passage ${passage + 1}`;
+};
+
 const passagesIn = (chapters) => chapters.reduce((sum, { passages }) => sum + passages, 0);
+
+export const totalPassages = (story) => passagesIn(story.chapters);
 
 /** Whole percent, but 100 only at the end and at least 1 after the first passage. */
 export const percentDone = (story, place) => {
   if (isFinished(story, place)) return 100;
   const done = passagesIn(story.chapters.slice(0, place.chapter)) + place.passage;
-  return done && Math.min(99, Math.max(1, Math.round((done / passagesIn(story.chapters)) * 100)));
+  return done && Math.min(99, Math.max(1, Math.round((done / totalPassages(story)) * 100)));
 };

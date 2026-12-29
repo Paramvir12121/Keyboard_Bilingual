@@ -45,7 +45,7 @@ The application uses a relational database with the following key models:
 - **Interactive Typing Lessons** - Progress through structured lessons tailored to your chosen keyboard layout
 - **Switch Training** - Go back and forth between your new layout and your old one, and see how much a switch slows you down
 - **Weak Keys** - Words made of the keys you missed most lately
-- **Stories** - Type Dracula, The War of the Worlds and other classics, and go on from any browser
+- **Stories** - Type 17 classics, from The Gift of the Magi to Dracula, and go on from any browser
 - **Word Puzzles** - Find words from the fingers that type them, or from a few letters
 - **Mindful Lessons** - Calm texts to type slowly, with attention to breath, posture and each finger, for every layout
 - **Real-time Feedback** - Get immediate feedback on typing accuracy and speed

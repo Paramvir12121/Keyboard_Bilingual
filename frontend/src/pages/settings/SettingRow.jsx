@@ -25,12 +25,13 @@ export const SwitchRow = ({ id, label, help, checked, onChange }) => (
     </SettingRow>
 );
 
-/** `options` are pairs of what is saved and what it is called. */
-export const SelectRow = ({ id, label, help, options, value, onChange }) => (
+/** `options` are pairs of what is saved and what it is called. `children` go between the list and its help. */
+export const SelectRow = ({ id, label, help, options, value, onChange, children }) => (
     <SettingRow id={id} label={label} help={help}>
         <Form.Select value={value} aria-describedby={help && `${id}-message`} onChange={(event) => onChange(event.target.value)}>
             {options.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </Form.Select>
+        {children}
     </SettingRow>
 );
 

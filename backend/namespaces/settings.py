@@ -24,6 +24,7 @@ setting_model = settings_ns.model('Setting', {
     'show_keyboard': fields.Boolean(default=True),
     'show_own_letters': fields.Boolean(default=True),
     'key_hint': fields.String(default='off'),
+    'passage_length': fields.String(default='medium'),
 
     # Audio feedback
     'sounds_enabled': fields.Boolean(default=False),
@@ -107,6 +108,7 @@ EDITABLE_SETTINGS = {
     'show_keyboard': boolean,
     'show_own_letters': boolean,
     'key_hint': one_of('off', 'mistake', 'always'),
+    'passage_length': one_of('short', 'medium', 'long'),
     'sounds_enabled': boolean,
     'key_press_sound': boolean,
     'completion_sound': boolean,
