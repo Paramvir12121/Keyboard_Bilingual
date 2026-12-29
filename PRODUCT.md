@@ -32,7 +32,7 @@ You keep both layouts. You learn a new one without losing the one you already us
 
 ## Brand Commitments
 - Name: Keyboard Bilingual. Website: keyboardbilingual.com.
-- Logo: the Talking Key, `frontend/public/logo.svg`. It is a key with the outline of the next key to press, the bump of F and J, and the tail of a speech bubble. `favicon.svg` and `favicon.png` (browser tab) have a thicker bump, so it stays visible when small. `apple-touch-icon.png`, `icon-192.png` and `icon-512.png` are for phone home screens, `share.jpg` for shared links. `logo1.png` and `icon.png` are the old logo and no longer used.
+- Logo: the Talking Key, `frontend/public/logo.svg`. It is a key with the outline of the next key to press, the bump of F and J, and the tail of a speech bubble. `favicon.svg` and `favicon.png` (browser tab) have a thicker bump, so it stays visible when small. `apple-touch-icon.png`, `icon-192.png` and `icon-512.png` are for phone home screens, `share.jpg` for shared links.
 - Colours: teal `#00ADB5` and coral `#FF6F61` on charcoal, dark theme only. Text on teal and coral is dark (`#1C1C1C`), because white is too faint on both.
 - Each colour has one job. Teal: what to press, what is selected, and progress. Coral: the user's goal, and the landing page. Green, with an icon and words: a goal is reached. Red: a mistake, and the notice on the home and signup pages that this is a test website. Everything else is white or grey on charcoal.
 - One main (teal) button per page. Others are grey.
