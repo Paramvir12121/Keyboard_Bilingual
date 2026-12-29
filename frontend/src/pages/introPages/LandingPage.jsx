@@ -1,20 +1,25 @@
 import { Link } from 'react-router-dom';
 import Container from 'react-bootstrap/Container';
+import HelloDemo from '../../components/keyboard/HelloDemo';
 import LayoutDemo from '../../components/keyboard/LayoutDemo';
+import { keyFor } from '../../components/keyboard/keyboardLayouts';
+import { COMPACT } from '../../components/keyboard/keyboardShape';
 import ROUTES from '../../Routes';
 
 const LandingPage = () => (
   <div className="landing-container">
-    {/* Hero Section */}
     <section className="hero-section">
       <Container className="hero-content">
-        <h1 className="hero-heading">Master Any Keyboard Layout Without Losing Your Touch</h1>
-        <p className="hero-subheading">
-          Learn Colemak, Dvorak, Workman and more in short lessons, on the keyboard you already have.
-        </p>
-        <Link to={ROUTES.SIGNUP} className="btn btn-primary cta-button">
-          Create a Free Account
-        </Link>
+        <div>
+          <h1 className="hero-heading">Master Any Keyboard Layout Without Losing Your Touch</h1>
+          <p className="hero-subheading">
+            Learn Colemak, Dvorak, Workman and more in short lessons, on the keyboard you already have.
+          </p>
+          <Link to={ROUTES.SIGNUP} className="btn btn-primary cta-button">
+            Create a Free Account
+          </Link>
+        </div>
+        <HelloDemo />
       </Container>
     </section>
 
@@ -29,7 +34,6 @@ const LandingPage = () => (
       </Container>
     </section>
 
-    {/* Features Section */}
     <section id="features" className="features-section">
       <Container>
         <h2 className="section-title">How It Works</h2>
@@ -44,7 +48,55 @@ const LandingPage = () => (
       </Container>
     </section>
 
-    {/* Testimonials Section. Only real quotes: see "Evidence on Hand" in PRODUCT.md. */}
+    {/* Small pieces of the real pages. The words beside them say the same, so screen readers skip them. */}
+    <section className="extras-section">
+      <Container>
+        <h2 className="section-title">More Than Lessons</h2>
+        <div className="extras">
+          <article className="extra-stories">
+            <p className="extra-story" aria-hidden="true">
+              <span className="typed">No one would have </span>
+              <span className="current">b</span>
+              elieved in the last years of the nineteenth century that this world was being watched
+            </p>
+            <h3>Stories</h3>
+            <p>
+              Type your way through Dracula, The War of the Worlds, Sherlock Holmes, Alice in Wonderland or The Time
+              Machine. Stop whenever you like, and go on from the same place in any browser.
+            </p>
+          </article>
+          <article>
+            <div className="extra-switch" aria-hidden="true">
+              <span className="current">Colemak</span><span>QWERTY</span>
+            </div>
+            <div>
+              <h3>Switch Training</h3>
+              <p>Lines take turns between your new layout and your old one, so that you keep both.</p>
+            </div>
+          </article>
+          <article>
+            <ol className="extra-code" aria-hidden="true">
+              {[...'stone'].map((letter, i) => (
+                <li key={letter} style={{ backgroundColor: fingerColor(letter) }}>{i < 2 ? letter.toUpperCase() : ''}</li>
+              ))}
+            </ol>
+            <div>
+              <h3>Word Puzzles</h3>
+              <p>Find the word from the fingers that type it, or hunt for words in a handful of letters. No clock.</p>
+            </div>
+          </article>
+          <article>
+            <div className="extra-weak" aria-hidden="true"><kbd>R</kbd><kbd>S</kbd><kbd>P</kbd></div>
+            <div>
+              <h3>Weak Keys</h3>
+              <p>Practice words with the keys you missed most.</p>
+            </div>
+          </article>
+        </div>
+      </Container>
+    </section>
+
+    {/* Only real quotes: see "Evidence on Hand" in PRODUCT.md. */}
     <section id="testimonials" className="testimonials-section">
       <Container>
         <h2 className="section-title">What Our Users Say</h2>
@@ -57,13 +109,17 @@ const LandingPage = () => (
       </Container>
     </section>
 
-    <div className="landing-cta">
+    <section className="landing-cta">
+      <h2 className="section-title">Learn a New Layout. Keep the Old One.</h2>
       <Link to={ROUTES.SIGNUP} className="btn btn-primary cta-button">
         Create a Free Account
       </Link>
-    </div>
+    </section>
   </div>
 );
+
+const fingerColor = (letter) =>
+  `var(--finger-${COMPACT.keys.find(({ id }) => id === keyFor(letter, 'colemak')).finger})`;
 
 // Only what works today: see "Product Principles" in PRODUCT.md
 const features = [

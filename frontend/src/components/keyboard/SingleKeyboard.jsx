@@ -8,11 +8,12 @@ const EDGE = 2; // half of the thickest outline would be cut off otherwise
 // Large print: the layout being learned. Small print: the user's own keyboard.
 // `text` is what will be typed on it: it decides whether a small screen can leave keys out.
 // `next` is the character to type next: its key gets an outline, and so does Shift if it needs it.
+// `compact` always leaves out the keys that lessons don't use. `onKey` makes the keys respond to a tap.
 // `missedKeys` ({ e: 3 }) colours the keys by how often they were missed, most often = darkest.
-const SingleKeyboard = ({ pressed, isWrong, userKeyboardLayout, userLearningLayout, text = '', next, missedKeys }) => {
+const SingleKeyboard = ({ pressed, isWrong, userKeyboardLayout, userLearningLayout, text = '', next, missedKeys, compact, onKey }) => {
     const isNarrow = useMediaQuery('(max-width: 575.98px)');
     const usedKeys = [...new Set(text)].map((character) => keyFor(character, userLearningLayout));
-    const isCompact = isNarrow && fitsCompact(usedKeys);
+    const isCompact = compact || (isNarrow && fitsCompact(usedKeys));
     const { keys, width, height } = isCompact ? COMPACT : FULL;
 
     const misses = {};
@@ -48,7 +49,7 @@ const SingleKeyboard = ({ pressed, isWrong, userKeyboardLayout, userLearningLayo
                 const isPressed = pressed?.keyId === key.id;
                 const middle = key.x + key.width / 2;
                 return (
-                    <g key={key.id}>
+                    <g key={key.id} onClick={onKey && (() => onKey(key.id))}>
                         <rect
                             key={isPressed ? pressed.count : 0} // a new element for each press restarts the highlight
                             x={key.x} y={key.y} width={key.width} height={key.height}

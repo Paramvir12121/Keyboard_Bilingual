@@ -37,7 +37,7 @@ You keep both layouts. You learn a new one without losing the one you already us
 - Colours: teal `#00ADB5` and coral `#FF6F61` on charcoal, dark theme only. Text on teal and coral is dark (`#1C1C1C`), because white is too faint on both.
 - Each colour has one job. Teal: what to press, what is selected, and progress. Coral: the user's goal, and the landing page. Green, with an icon and words: a goal is reached. Red: a mistake, and the notice on the home and signup pages that this is a test website. Everything else is white or grey on charcoal.
 - One main (teal) button per page. Others are grey.
-- Motion answers an action or shows where something went. Nothing in the app moves by itself; on the landing page, the letters of the small keyboard move once to show what a layout is. With reduced motion nothing travels.
+- Motion answers an action or shows where something went. Nothing in the app moves by itself; on the landing page, the letters of the small keyboard move once to show what a layout is. Its first keyboard (`HelloDemo.jsx`) is for the visitor: typing "hello" in a new layout is the argument for signing up. With reduced motion nothing travels.
 - The keyboard has one colour per finger. Neighbouring fingers stay apart for colour-blind people, and none is red. Keys that no lesson asks for are grey.
 
 ## Evidence on Hand

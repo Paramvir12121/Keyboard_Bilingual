@@ -1697,25 +1697,108 @@ h1 + .topics {
 }
 
 .hero-section {
-  padding: clamp(3rem, 12vw, 100px) 0;
+  padding: clamp(2rem, 6vw, 5rem) 0;
   background: var(--hero-gradient);
 }
 
 .hero-content {
-  text-align: center;
+  display: grid;
+  gap: var(--space-xl);
 }
 
 .hero-heading {
   font-size: clamp(2rem, 9vw, 3.5rem);
   margin-bottom: var(--space-s);
-  line-height: 1.2;
+  line-height: 1.15;
   text-wrap: balance;
 }
 
 .hero-subheading {
-  font-size: clamp(1.2rem, 3vw, 1.5rem);
+  max-width: 34rem;
+  font-size: clamp(1.2rem, 3vw, 1.4rem);
   margin-bottom: var(--space-l);
   color: #E6E6E6; /* readable on both ends of the gradient */
+}
+
+@media (min-width: 992px) {
+  .hero-content {
+    grid-template-columns: 5fr 6fr;
+    align-items: center;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+}
+
+/* A first word to type, on the keyboard of the lessons */
+.hello-demo {
+  min-width: 0;
+  max-width: 44rem;
+  font-family: var(--primary-font);
+}
+
+.hello-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  margin: var(--space-xs) 0 var(--space-m);
+}
+
+.hello-demo h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.hello-word {
+  display: flex;
+  gap: 0.12em;
+  margin: 0;
+  font-size: clamp(3.5rem, 15vw, 6rem);
+  line-height: 1.1;
+}
+
+.hello-word span {
+  border-bottom: 5px solid transparent;
+  color: var(--text-dim-color);
+}
+
+.hello-word .current {
+  border-color: var(--primary-hover-color);
+  color: var(--primary-hover-color);
+}
+
+.hello-word .typed {
+  color: var(--secondary-light-color);
+}
+
+.hello-word.done span {
+  animation: hello-hop 0.5s var(--ease-out);
+}
+
+@keyframes hello-hop {
+  40% { transform: translateY(-0.14em); }
+}
+
+.hello-demo .keyboard g {
+  cursor: pointer;
+}
+
+.hello-demo .keyboard {
+  touch-action: manipulation; /* quick taps don't zoom */
+  user-select: none;
+}
+
+/* Two lines high, so that nothing below moves */
+.hello-message {
+  min-height: 2lh;
+  margin: var(--space-s) 0 0;
+  font-size: var(--text-l);
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hello-word.done span {
+    animation: none;
+  }
 }
 
 .cta-button {
@@ -1750,16 +1833,6 @@ h1 + .topics {
   text-align: center;
 }
 
-/* The heading beside what it is about, or above it on a small screen */
-.features-section .container {
-  display: grid;
-  gap: var(--space-l) var(--space-xl);
-}
-
-.features-section .section-title {
-  margin: 0;
-}
-
 .features {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
@@ -1779,18 +1852,101 @@ h1 + .topics {
   color: var(--text-dim-color);
 }
 
+/* What there is besides lessons: the stories in front, the rest beside them */
+.extras-section {
+  padding: var(--space-2xl) 0;
+  background: var(--tertiary-color);
+}
+
+.extras {
+  display: grid;
+  gap: var(--space-l) clamp(2rem, 6vw, 5rem);
+}
+
+.extras h3 {
+  font-size: var(--text-l);
+}
+
+.extras p {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--text-dim-color);
+}
+
+.extras .extra-story {
+  max-width: none;
+  margin-bottom: var(--space-l);
+  color: var(--text-color);
+  font-family: var(--primary-font);
+  font-size: clamp(1.6rem, 6vw, 2.6rem);
+  line-height: 1.45;
+}
+
+.extra-story .typed {
+  color: var(--text-done-color);
+}
+
+.extra-story .current {
+  color: var(--primary-hover-color);
+  box-shadow: 0 3px 0 var(--primary-hover-color);
+}
+
+.extra-switch, .extra-code, .extra-weak {
+  display: flex;
+  gap: var(--space-2xs);
+  margin: 0 0 var(--space-s);
+  padding: 0;
+  list-style: none;
+  font-family: var(--primary-font);
+  font-size: var(--text-l);
+}
+
+.extra-switch span {
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--minor-border-radius);
+  background-color: var(--raised-color);
+}
+
+.extra-switch .current {
+  background-color: var(--primary-color);
+  color: var(--on-accent-color);
+}
+
+.extra-code li, .extra-weak kbd {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--std-border-radius);
+  font: inherit;
+}
+
+.extra-weak kbd {
+  background-color: var(--raised-color);
+  color: var(--text-color);
+}
+
 @media (min-width: 992px) {
-  .features-section .container {
-    grid-template-columns: 1fr 2fr;
+  .extras {
+    grid-template: repeat(3, auto) / 6fr 5fr;
   }
 
-  .features-section .section-title {
-    text-align: left;
+  .extra-stories {
+    grid-row: 1 / 4;
+  }
+}
+
+/* The piece beside its words */
+@media (min-width: 576px) {
+  .extras article:not(.extra-stories) {
+    display: grid;
+    grid-template-columns: 13.5rem 1fr;
+    column-gap: var(--space-m);
+    align-items: start;
   }
 }
 
 .testimonials-section {
-  background: var(--tertiary-color);
   padding: var(--space-2xl) 0;
 }
 
@@ -1801,12 +1957,17 @@ h1 + .topics {
 }
 
 .testimonial blockquote {
-  font-size: var(--text-l);
-  color: var(--text-dim-color);
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  text-wrap: balance;
+}
+
+.landing-cta .section-title {
+  margin-bottom: var(--space-l);
 }
 
 .landing-cta {
-  padding: var(--space-xl) var(--space-s);
+  padding: var(--space-2xl) var(--space-s);
+  background: var(--hero-gradient);
   text-align: center;
 }
 
