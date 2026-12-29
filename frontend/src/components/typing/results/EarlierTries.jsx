@@ -1,10 +1,12 @@
+import { t, wpm } from '../../../i18n/language';
+
 const MOST = 4;
 
 /** 'Faster than last time' in words. */
 export const comparedWithLast = (speed, earlier) => {
   const change = speed - earlier.at(-1);
-  if (!change) return 'Same speed as last time';
-  return `${Math.abs(change)} WPM ${change > 0 ? 'faster' : 'slower'} than last time`;
+  if (!change) return t('Same speed as last time');
+  return t(change > 0 ? '{speed} faster than last time' : '{speed} slower than last time', { speed: wpm(Math.abs(change)) });
 };
 
 /** The speeds of the latest tries at a lesson and of this one, as small columns. */
@@ -13,7 +15,7 @@ const EarlierTries = ({ speed, earlier }) => {
   const best = Math.max(1, ...speeds);
   return (
     <figure className="tries">
-      <figcaption>Your Last Tries (WPM)</figcaption>
+      <figcaption>{t('Your Last Tries (WPM)')}</figcaption>
       <ol>
         {speeds.map((value, i) => (
           <li key={i} className={i === speeds.length - 1 ? 'now' : ''}>

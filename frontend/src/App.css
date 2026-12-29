@@ -590,6 +590,25 @@ input[type="range"], input[type="radio"] {
   --bs-btn-padding-x: var(--space-s);
 }
 
+.language-link {
+  padding: var(--space-2xs) var(--space-xs);
+  border: 0;
+  background: none;
+  color: var(--text-color);
+  font-size: var(--text-m);
+  white-space: nowrap;
+}
+
+.language-link:hover {
+  text-decoration: underline;
+}
+
+@media (pointer: coarse) {
+  .language-link {
+    min-height: 44px;
+  }
+}
+
 /* The page you are on is a key that is held down */
 .header-pages {
   display: flex;
@@ -698,8 +717,23 @@ input[type="range"], input[type="radio"] {
 
 /* Room for the logo and both buttons */
 @media (max-width: 479.98px) {
-  .brand span {
+  .brand span, .language-link span {
     display: none;
+  }
+
+  .language-link::after {
+    content: attr(lang);
+    text-transform: uppercase;
+  }
+}
+
+@media (max-width: 379.98px) {
+  .site-header .header-end {
+    gap: var(--space-2xs);
+  }
+
+  .site-header .header-end .btn {
+    --bs-btn-padding-x: var(--space-xs);
   }
 }
 
@@ -1413,6 +1447,8 @@ h1 + .topics {
 
 .typing-hint {
   display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--space-s);
   margin-top: var(--space-xs);
   font-size: var(--text-m);
 }
@@ -1422,14 +1458,26 @@ h1 + .topics {
   margin: 0;
 }
 
+.typing-hint .caps-lock {
+  grid-area: 1 / 2;
+  color: var(--text-dim-color);
+}
+
+/* A phone's keyboard has its own sign for it */
+@media (hover: none) {
+  .typing-hint .caps-lock:not(.on) {
+    display: none;
+  }
+}
+
 .typing-hint:has(.pause-button) {
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: var(--space-s);
 }
 
 .pause-button {
-  grid-area: 1 / 2;
+  grid-area: 1 / 3;
   min-width: 8rem; /* Play and Pause are the same size */
 }
 
@@ -1589,6 +1637,60 @@ h1 + .topics {
 .key-subtext {
   font-size: 14px;
   fill: #E6E6E6; /* readable on every finger's colour */
+}
+
+/* The order of two keys that make one accent */
+.key-order {
+  fill: var(--primary-hover-color);
+}
+
+.key-order-text {
+  font-size: 14px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--background-color);
+}
+
+.caps-light {
+  fill: none;
+  stroke: var(--text-dim-color);
+  stroke-width: 1.5;
+}
+
+.caps-light.on {
+  fill: var(--primary-hover-color);
+  stroke: var(--primary-hover-color);
+}
+
+.caps-lock::before {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.4rem;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+}
+
+.typing-hint .caps-lock.on {
+  color: var(--text-color);
+}
+
+.caps-lock.on::before {
+  border-color: var(--primary-hover-color);
+  background-color: var(--primary-hover-color);
+}
+
+.accent-hint {
+  min-height: 2rem;
+  margin: 0.75rem 0 0;
+  text-align: center;
+}
+
+.accent-hint kbd {
+  background-color: var(--raised-color);
+  color: var(--text-color);
+  font-family: inherit;
 }
 
 .keyboard.compact .key-text {
@@ -2194,7 +2296,12 @@ h1 + .topics {
   font-size: var(--text-l);
 }
 
+.extra-switch {
+  flex-wrap: wrap;
+}
+
 .extra-switch span {
+  white-space: nowrap;
   padding: var(--space-xs) var(--space-s);
   border-radius: var(--minor-border-radius);
   background-color: var(--raised-color);

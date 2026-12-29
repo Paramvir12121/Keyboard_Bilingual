@@ -1,4 +1,5 @@
 // Everything the statistics say, calculated from the results of getHistory (oldest first).
+import { dateText, t } from '../../i18n/language';
 
 const LATEST = 5; // a speed is the average of this many results: one alone says little
 const RECENT_RESULTS = 30; // as for Weak Keys
@@ -12,9 +13,9 @@ export const dayOf = (date, daysAgo = 0) => new Date(date.getFullYear(), date.ge
 /** 'Dec 3', or 'Today'. The year only if it is another one. */
 export const dayName = (time, now = new Date()) => {
   const date = new Date(time);
-  if (dayOf(date) === dayOf(now)) return 'Today';
+  if (dayOf(date) === dayOf(now)) return t('Today');
   const year = date.getFullYear() === now.getFullYear() ? undefined : 'numeric';
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year });
+  return dateText(date, { month: 'short', day: 'numeric', year });
 };
 
 /**
@@ -74,7 +75,7 @@ export const mostMissedKey = (results) => {
   });
   const [key, count] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] || [];
   if (!count) return '';
-  return key === ' ' ? 'Space' : key.toUpperCase();
+  return key === ' ' ? t('Space') : key.toUpperCase();
 };
 
 /** The average at each result, to draw through them. */

@@ -5,6 +5,7 @@ import { hasSettings, useLatestSettings } from '../../hooks/settingsStore';
 import ROUTES from '../../Routes';
 import { labelOf, layoutName } from '../keyboard/keyboardLayouts';
 import { FULL } from '../keyboard/keyboardShape';
+import { t, wpm } from '../../i18n/language';
 
 // Where the eight fingers rest
 const RESTING = ['keyA', 'keyS', 'keyD', 'keyF', 'keyJ', 'keyK', 'keyL', 'keySemicolon']
@@ -24,19 +25,19 @@ const LayoutStatus = () => {
   const { user_learning_layout: learning, keyboard_layout: own, typing_speed_goal: goal } = settings;
 
   return (
-    <Link to={ROUTES.SETTINGS} className="layout-status" title="Change in Settings">
+    <Link to={ROUTES.SETTINGS} className="layout-status" title={t('Change in Settings')}>
       <span className="resting-keys" aria-hidden="true">
         {RESTING.map(({ id, finger }) => (
           <span key={id} style={{ backgroundColor: `var(--finger-${finger})` }}>{labelOf(id, learning)}</span>
         ))}
       </span>
       <span>
-        <span className="visually-hidden">Learning </span>
+        <span className="visually-hidden">{t('Learning')} </span>
         <strong>{layoutName(learning)}</strong>
-        {own !== learning && <span className="own-keyboard"> on {layoutName(own)}</span>}
+        {own !== learning && <span className="own-keyboard">{' '}{t('on {layout}', { layout: layoutName(own) })}</span>}
       </span>
-      <span className="header-goal">Goal: {goal} WPM</span>
-      <span className="visually-hidden">. Change in Settings</span>
+      <span className="header-goal">{t('Goal: {goal}', { goal: wpm(goal) })}</span>
+      <span className="visually-hidden">{t('. Change in Settings')}</span>
     </Link>
   );
 };

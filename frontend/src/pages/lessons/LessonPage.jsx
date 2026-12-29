@@ -8,6 +8,7 @@ import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import ROUTES from '../../Routes';
 import { pageTitle } from '../../utils/pageTitle';
+import { t } from '../../i18n/language';
 
 // Also used for speed tests, which are lessons at another address
 const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
@@ -27,13 +28,13 @@ const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
   if (error?.response?.status === 404) {
     return (
       <div className="message-page">
-        <h1>Lesson Not Found</h1>
-        <p>This lesson doesn&apos;t exist. It may have been replaced by a newer one.</p>
-        <Link to={ROUTES.LESSON_LIST} className="btn btn-primary">Choose Another Lesson</Link>
+        <h1>{t('Lesson Not Found')}</h1>
+        <p>{t("This lesson doesn't exist. It may have been replaced by a newer one.")}</p>
+        <Link to={ROUTES.LESSON_LIST} className="btn btn-primary">{t('Choose Another Lesson')}</Link>
       </div>
     );
   }
-  if (error) return <LoadError title="We couldn't load this lesson" error={error} onRetry={reload} />;
+  if (error) return <LoadError title={t("We couldn't load this lesson")} error={error} onRetry={reload} />;
   if (!loaded) return <Loading />;
 
   const { lesson, settings } = loaded;

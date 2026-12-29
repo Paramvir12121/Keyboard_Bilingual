@@ -1,11 +1,14 @@
 // The rules of the word puzzles, kept apart from the screen.
-import { keyFor } from '../../components/keyboard/keyboardLayouts';
+import { keyFor, withoutAccent } from '../../components/keyboard/keyboardLayouts';
 import { FULL } from '../../components/keyboard/keyboardShape';
+import { t } from '../../i18n/language';
 
 const KEYS = Object.fromEntries(FULL.keys.map((key) => [key.id, key]));
 const FINGER_NAMES = { pinky: 'little', ring: 'ring', middle: 'middle', 'left-index': 'index', 'right-index': 'index' };
 // The first key of the right hand on each row
 const RIGHT_HAND_STARTS = ['keyY', 'keyH', 'keyN'];
+
+const ENOUGH_WORDS = 12;
 
 const pick = (items) => items[Math.floor(Math.random() * items.length)];
 
@@ -22,7 +25,17 @@ export const fingerFor = (letter, layout) => {
 
 export const sameFinger = (a, b) => a.hand === b.hand && a.finger === b.finger;
 
-export const fingerName = ({ hand, finger }) => `${hand} ${finger} finger`;
+export const fingerName = ({ hand, finger }) => t(`${hand} ${finger} finger`);
+
+/**
+ * Words without their accents, as in a crossword: the puzzles are about fingers, not spelling. Only those
+ * that can still be typed with `keys`, unless too few are left.
+ */
+export const plainWords = (words, keys) => {
+  const plain = [...new Set(words.map((word) => [...word].map(withoutAccent).join('')))].filter((word) => /^[a-z]+$/.test(word));
+  const known = plain.filter((word) => [...word].every((letter) => keys.includes(letter)));
+  return known.length >= ENOUGH_WORDS ? known : plain;
+};
 
 /** A word to find from its fingers. Not one of `used`, unless there are no others. */
 export const newCodeWord = (words, used) => {

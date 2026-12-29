@@ -5,6 +5,7 @@ from flask import request, session
 from flask_restx import Resource, Namespace, fields
 
 from exts import db
+from lesson_data import LANGUAGES, LAYOUTS
 from models import Setting
 from namespaces.auth import login_required
 
@@ -25,6 +26,8 @@ setting_model = settings_ns.model('Setting', {
     'show_own_letters': fields.Boolean(default=True),
     'key_hint': fields.String(default='off'),
     'passage_length': fields.String(default='medium'),
+    'language': fields.String(default='en'),
+    'accents_required': fields.Boolean(default=True),
 
     # Audio feedback
     'sounds_enabled': fields.Boolean(default=False),
@@ -59,8 +62,6 @@ setting_model = settings_ns.model('Setting', {
 
 
 ########################### Functions ################################
-
-LAYOUTS = ('qwerty', 'colemak', 'colemakdh', 'dvorak', 'workman')
 
 def boolean(value):
     if not isinstance(value, bool):
@@ -109,6 +110,8 @@ EDITABLE_SETTINGS = {
     'show_own_letters': boolean,
     'key_hint': one_of('off', 'mistake', 'always'),
     'passage_length': one_of('short', 'medium', 'long'),
+    'language': one_of(*LANGUAGES),
+    'accents_required': boolean,
     'sounds_enabled': boolean,
     'key_press_sound': boolean,
     'completion_sound': boolean,

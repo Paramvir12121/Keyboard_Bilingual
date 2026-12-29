@@ -14,6 +14,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from exts import db, limiter
+from lesson_data import LANGUAGES
 from models import Payment, PracticeResult, Setting, StoryProgress, TermsAcceptance, User, UserLesson
 
 
@@ -342,6 +343,19 @@ class SignupConfirmation(Resource):
         return {'message': 'Email confirmed. You can log in now.'}, 200
 
 
+def language_at_login(user, data):
+    """The language of the account. The first login decides it, and so does a visitor who has just chosen another one."""
+    language = data.get('language')
+    settings = Setting.query.filter_by(user_id=user.id).first()
+    if language in LANGUAGES and (not settings or data.get('language_chosen') is True):
+        if not settings:
+            settings = Setting(user_id=user.id)
+            db.session.add(settings)
+        settings.language = language
+        db.session.commit()
+    return settings.language if settings else 'en'
+
+
 @auth_ns.route('/login')
 class Login(Resource):
     @auth_ns.expect(login_model)
@@ -387,7 +401,8 @@ class Login(Resource):
         session['access_token'] = access_token
         session.permanent = True
         current_app.logger.info('User %s logged in', user.id)
-        return {'message': 'Login successful', 'user_id': user.id, 'username': user.username, 'email': user.email}, 200
+        return {'message': 'Login successful', 'user_id': user.id, 'username': user.username, 'email': user.email,
+                'language': language_at_login(user, json_body())}, 200
 
 
 def username_for_reset(data):

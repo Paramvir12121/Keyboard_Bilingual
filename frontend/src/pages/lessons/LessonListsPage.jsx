@@ -4,6 +4,7 @@ import Loading from '../../components/common/Loading';
 import { getLessons } from '../../hooks/getLessons';
 import { getUserLesonData } from '../../hooks/getUserStats';
 import useLoad from '../../hooks/useLoad';
+import { t } from '../../i18n/language';
 
 const load = () => Promise.all([
     getLessons(),
@@ -16,13 +17,13 @@ const load = () => Promise.all([
 const LessonListsPage = () => {
     const { data, error, reload } = useLoad(load);
 
-    if (error) return <LoadError title="We couldn't load your lessons" error={error} onRetry={reload} />;
+    if (error) return <LoadError title={t("We couldn't load your lessons")} error={error} onRetry={reload} />;
     if (!data) return <Loading />;
 
     const [lessonData, userTypingData] = data;
     return (
         <>
-            <h1>Lessons</h1>
+            <h1>{t('Lessons')}</h1>
             <LessonLists lessonData={lessonData} userTypingData={userTypingData} />
         </>
     );

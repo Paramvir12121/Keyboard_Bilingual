@@ -11,8 +11,11 @@ import {
   accuracyNow, bestOf, countDays, dayName, daysPracticed, gainOf, mostMissedKey, resultsOn, speedNow,
 } from '../../../components/stats/statistics';
 import ROUTES from '../../../Routes';
+import { percent, rich, t, wpm } from '../../../i18n/language';
 
-const gainText = (gain) => (gain === 0 ? 'Same speed' : `${Math.abs(gain)} WPM ${gain > 0 ? 'faster' : 'slower'}`);
+const gainText = (gain) => (gain === 0
+  ? t('Same speed')
+  : t(gain > 0 ? '{speed} faster' : '{speed} slower', { speed: wpm(Math.abs(gain)) }));
 
 /** All statistics of one layout. */
 const LayoutStats = ({ history, layout, settings }) => {
@@ -21,7 +24,7 @@ const LayoutStats = ({ history, layout, settings }) => {
   const results = resultsOn(history, layout, own);
 
   if (!results.length) {
-    return <p>You have no results on {layoutName(layout)} yet. Finish a lesson to see them here.</p>;
+    return <p>{t('You have no results on {layout} yet. Finish a lesson to see them here.', { layout: layoutName(layout) })}</p>;
   }
 
   const speeds = {
@@ -40,20 +43,19 @@ const LayoutStats = ({ history, layout, settings }) => {
         {speeds.ownSpeed > 0 && <LayoutComparison {...speeds} />}
         {isLearning && layout !== own && !speeds.ownSpeed && (
           <p>
-            Do a round of <Link to={ROUTES.SWITCH_TRAINING}>Switch Training</Link> to compare it with
-            your {layoutName(own)} speed.
+            {rich('Do a round of {link} to compare it with your {layout} speed.', { link: <Link to={ROUTES.SWITCH_TRAINING}>{t('Switch Training')}</Link>, layout: layoutName(own) })}
           </p>
         )}
       </div>
       <StatList
         className="stats-bar"
         stats={[
-          ['Best Speed', `${best.speed} WPM`, <span key="day" className="goal">{dayName(best.time)}</span>],
-          gain !== null && ['Last 4 Weeks', gainText(gain)],
-          accuracy !== null && ['Accuracy', `${accuracy}%`,
-            isLearning && <GoalReached key="goal" value={accuracy} goal={settings.accuracy_goal} unit="%" />],
-          ['Days Practiced', daysPracticed(days, 30), <span key="of" className="goal">of the last 30</span>],
-          missed && ['Most Missed Key', missed, <Link key="practice" to={ROUTES.WEAK_KEYS} className="small-link">Practice</Link>],
+          [t('Best Speed'), wpm(best.speed), <span key="day" className="goal">{dayName(best.time)}</span>],
+          gain !== null && [t('Last 4 Weeks'), gainText(gain)],
+          accuracy !== null && [t('Accuracy'), percent(accuracy),
+            isLearning && <GoalReached key="goal" value={accuracy} goal={settings.accuracy_goal} format={percent} />],
+          [t('Days Practiced'), daysPracticed(days, 30), <span key="of" className="goal">{t('of the last 30')}</span>],
+          missed && [t('Most Missed Key'), missed, <Link key="practice" to={ROUTES.WEAK_KEYS} className="small-link">{t('Practice')}</Link>],
         ]}
       />
       <div className="graphs">
@@ -78,9 +80,9 @@ const Stats = ({ history, settings }) => {
   return (
     <section className="stats" aria-labelledby="stats-title">
       <div className="stats-header">
-        <h2 id="stats-title">Your Stats</h2>
+        <h2 id="stats-title">{t('Your Stats')}</h2>
         {layouts.length > 1 && (
-          <div className="topics" role="group" aria-label="Layout">
+          <div className="topics" role="group" aria-label={t('Layout')}>
             {layouts.map((code) => (
               <Button
                 key={code}
@@ -97,7 +99,7 @@ const Stats = ({ history, settings }) => {
       </div>
       {history
         ? <LayoutStats key={layout} history={history} layout={layout} settings={settings} />
-        : <p>We couldn&apos;t load your stats. Your results are safe. Please try again later.</p>}
+        : <p>{t("We couldn't load your stats. Your results are safe. Please try again later.")}</p>}
     </section>
   );
 };

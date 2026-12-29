@@ -3,11 +3,13 @@ import LessonList from './LessonList';
 import Button from 'react-bootstrap/Button';
 import { Link } from 'react-router-dom';
 import ROUTES from '../../Routes';
+import { rich, t } from '../../i18n/language';
 
 const TOPIC_HELP = {
     'Home Row': 'The middle row, where your fingers rest. Start here.',
     'Top Row': 'The row above the home row.',
     'Bottom Row': 'The row below the home row.',
+    Accents: 'The keys for é, è and the other accents. Some take two keys: first the accent, then the letter.',
     'Mindful Practice': 'Calm texts to type slowly, with attention to your breath, your posture and each finger. Go for accuracy here, not speed.',
     'Speed Test': 'Common English words, to see how fast you are on the layout you are learning.',
 };
@@ -27,14 +29,14 @@ const LessonLists = ({ lessonData, userTypingData }) => {
     if (!selectedTopic) {
         return (
             <p className="m-4">
-                There are no lessons for this layout yet. You can choose another one in <Link to={ROUTES.SETTINGS}>Settings</Link>.
+                {rich('There are no lessons for this layout yet. You can choose another one in {link}.', { link: <Link to={ROUTES.SETTINGS}>{t('Settings')}</Link> })}
             </p>
         );
     }
 
     return (
         <>
-            <div className="topics" role="group" aria-label="Topics">
+            <div className="topics" role="group" aria-label={t('Topics')}>
                 {Object.keys(groupedLessons).map((topic) => (
                     <Button
                         active={topic === selectedTopic}
@@ -43,14 +45,14 @@ const LessonLists = ({ lessonData, userTypingData }) => {
                         className="toggle-button topic-button"
                         key={topic}
                     >
-                        {topic}
+                        {t(topic)}
                     </Button>
                 ))}
             </div>
 
             <section className="appear" key={selectedTopic} aria-labelledby="topic-title">
-                <h2 id="topic-title">{selectedTopic}</h2>
-                {TOPIC_HELP[selectedTopic] && <p>{TOPIC_HELP[selectedTopic]}</p>}
+                <h2 id="topic-title">{t(selectedTopic)}</h2>
+                {TOPIC_HELP[selectedTopic] && <p>{t(TOPIC_HELP[selectedTopic])}</p>}
                 <div className="lesson-grid">
                     {/* Completed lessons go to the end */}
                     {[...groupedLessons[selectedTopic]]

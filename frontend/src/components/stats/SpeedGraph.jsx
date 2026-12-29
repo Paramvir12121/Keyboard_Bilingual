@@ -2,14 +2,18 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import Card from 'react-bootstrap/Card';
 import { resultName } from './resultName';
 import { averages, dayName } from './statistics';
+import { t, wpm } from '../../i18n/language';
 
 const MOST_RESULTS = 300; // more would run into each other
 const NARROW = 480;
 const MARGIN = { top: 8, right: 36, bottom: 28, left: 32 };
 
 /** The graph in one sentence, for people who can't see it. */
-const describe = (speeds, now, goal) => `Graph of your speed in your ${speeds.length === 1 ? 'result' : `last ${speeds.length} results`}. `
-  + `Lowest: ${Math.min(...speeds)} WPM, highest: ${Math.max(...speeds)} WPM, average now: ${now} WPM.${goal ? ` Your goal is ${goal} WPM.` : ''}`;
+const describe = (speeds, now, goal) => [
+  speeds.length === 1 ? t('Graph of your speed in your result.') : t('Graph of your speed in your last {count} results.', { count: speeds.length }),
+  t('Lowest: {lowest}, highest: {highest}, average now: {now}.', { lowest: wpm(Math.min(...speeds)), highest: wpm(Math.max(...speeds)), now: wpm(now) }),
+  goal && t('Your goal is {goal}.', { goal: wpm(goal) }),
+].filter(Boolean).join(' ');
 
 /**
  * Every result as a dot and their average as a line. `results` come from resultsOn. Point at the graph
@@ -71,8 +75,8 @@ const SpeedGraph = ({ results: allResults, goal }) => {
   return (
     <Card className="graph-card">
       <div className="graph-header">
-        <h3>Speed</h3>
-        {goal > 0 && <span className="graph-goal">Goal: {goal} WPM</span>}
+        <h3>{t('Speed')}</h3>
+        {goal > 0 && <span className="graph-goal">{t('Goal: {goal}', { goal: wpm(goal) })}</span>}
       </div>
       <div
         ref={plotRef}
@@ -83,7 +87,7 @@ const SpeedGraph = ({ results: allResults, goal }) => {
         aria-valuemin={1}
         aria-valuemax={last + 1}
         aria-valuenow={(chosen ?? last) + 1}
-        aria-valuetext={`Result ${(chosen ?? last) + 1} of ${last + 1}: ${read.speed} WPM, ${resultName(read).join(', ')}, ${dayName(read.time)}`}
+        aria-valuetext={`${t('Result {number} of {total}', { number: (chosen ?? last) + 1, total: last + 1 })}: ${[wpm(read.speed), ...resultName(read), dayName(read.time)].join(', ')}`}
         onPointerMove={pointAt}
         onPointerDown={pointAt}
         onPointerLeave={(event) => event.pointerType === 'mouse' && setChosen(null)}
@@ -112,15 +116,15 @@ const SpeedGraph = ({ results: allResults, goal }) => {
         )}
         {shown && (
           <div className="graph-tooltip" style={x(chosen) < width / 2 ? { left: x(chosen) + 12 } : { right: width - x(chosen) + 12 }}>
-            <strong>{shown.speed} WPM</strong>
+            <strong>{t('{speed} WPM', { speed: shown.speed })}</strong>
             {resultName(shown, width < NARROW).map((line) => <div key={line}>{line}</div>)}
             <div>{dayName(shown.time)}</div>
           </div>
         )}
       </div>
       <p className="graph-key" aria-hidden="true">
-        <span><i className="line" /> Average</span>
-        <span><i className="dot" /> One lesson, story or practice</span>
+        <span><i className="line" /> {t('Average')}</span>
+        <span><i className="dot" /> {t('One lesson, story or practice')}</span>
       </p>
     </Card>
   );

@@ -1,16 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { keyAt } from '../keyboard/keyboardLayouts';
 
-// Caps Lock is ignored, so it can't make a whole lesson come out wrong
-const typedCharacter = ({ key, shiftKey }) =>
-  /^[a-z]$/i.test(key) ? (shiftKey ? key.toUpperCase() : key.toLowerCase()) : key;
-
 const isButton = (target) => Boolean(target.closest?.('button, a, [role="button"]'));
 
 /**
  * Listens to the keyboard for the whole page. `onType` gets each character and how it was pressed,
- * { code, shift, afterDead }, and returns whether it could be used. A dead key waits for the next letter
+ * { code, shift, capsLock, afterDead }, and returns whether it could be used. A dead key waits for the next letter
  * to put an accent on it, like ' on US International. We don't wait, and `afterDead` marks that next key.
+ * Where such an accent belongs to the layout being learned, typingSession.js puts the two together.
  * `started` is false while Space can still press a button that has the focus.
  * `onDelete`, `onEnter` and `onEscape` are optional. With `onlyInField`, only what is typed in the text counts.
  */
@@ -37,12 +34,12 @@ const useTypedKeys = ({ active, started, onType, onDelete, onEnter, onEscape, on
       }
       // Shift, or a phone keyboard. Dead keys and the keyboards of some languages only tell the place.
       if (key.length !== 1 && !hasPlace) return;
-      const press = { code, shift: shiftKey, afterDead: wasDead.current };
+      const press = { code, shift: shiftKey, capsLock: event.getModifierState('CapsLock'), afterDead: wasDead.current };
       // Space can come twice: to finish the ' and for the text
       wasDead.current = key === 'Dead' || (wasDead.current && code === 'Space');
       if (key === ' ' && !started && isButton(target)) return;
       // preventDefault: otherwise Space scrolls the page, and ' and / open Firefox's search
-      const isUsed = event.repeat || onType(typedCharacter(event), press);
+      const isUsed = event.repeat || onType(key, press);
       if (isUsed) event.preventDefault();
       // Dead keys write into the text field all the same. TypingInput then knows that they are done.
       if (isField) target.dataset.done = isUsed;

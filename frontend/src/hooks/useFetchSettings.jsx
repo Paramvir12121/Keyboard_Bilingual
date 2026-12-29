@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import baseApi from './baseApi';
 import { rememberSettings } from './settingsStore';
+import { setLanguage } from '../i18n/language';
 
 // The header and the page often ask at the same moment: one request answers both
 let loading = null;
@@ -20,6 +21,7 @@ const useFetchSettings = (shouldFetchOnMount = true) => {
       const { data } = await request();
       setSettings(data);
       rememberSettings(data);
+      if (data.language) await setLanguage(data.language); // an older version of the backend has none
       return data;
     } catch (err) {
       setError(err);

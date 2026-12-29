@@ -103,6 +103,32 @@ ROW_TEXTS = {
             'not born in a day',
         ),
     },
+    'azerty': {
+        'Home Row': (  # no vowels
+            'qsdf jklm qsdf jklm qs ml sd lk df kj fg hj qsd mlk sdf lkj dfg jhg qsdf mlkj fdsq jklm gh gh qs ml df jk',
+            'q m s l d k f j g h fg jh ds kl sq lm qsd jkl sdf klm dfg hjk fds lkj dsq mlk gfd hjk qsdfg mlkjh',
+        ),
+        'Top Row': (
+            'quiet today the light is soft it is late i sit at the side of a path the trees are tall a ripe pear '
+            'falls at last the day goes as it likes',
+            'let your shoulders drop let your arms rest type a letter let it go type the letter that is after it if '
+            'you slip just stop a little look for the right key it is still there',
+        ),
+    },
+    'bepo': {
+        'Home Row': (
+            'a mist rises, a stream runs, trees murmur, i sit near it, autumn is nice, it rains, it ceases, a cat '
+            'eats, a cat rests, i sit a minute',
+            'i sense a tense arm, i rest it, i miss a term, i see it, i return, i am certain, a minute is mine, i '
+            'rest, i start, i rest',
+        ),
+        'Top Row': (
+            'a wind moves over a pond, reeds bend and rise, a blue bird lands on a stone, clouds pile up, it rains a '
+            'little, drops draw circles on water, i sit under a tree and wait until it is over',
+            'sit down, put two soles down, let arms be loose, press one letter, release it, press one more, a slip '
+            'is no disaster, pause, see it, and press it anew',
+        ),
+    },
 }
 
 # After the bottom row, all letters are known on every layout

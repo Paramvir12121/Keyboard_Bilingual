@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { t } from '../i18n/language';
 // Add other layouts as needed
 
 
@@ -30,7 +31,7 @@ const KeyboardTrainer = ({ baseLayout, targetLayout }) => {
 
   return (
     <div>
-      <p>Pressed Key: {pressedKey}</p>
+      <p>{t('Pressed Key: {pressedKey}', { pressedKey })}</p>
       {/* You can add more UI here to display the key visually or perform other tasks */}
     </div>
   );

@@ -7,11 +7,12 @@ import SaveError from '../../common/SaveError';
 import StatList from '../../common/StatList';
 import SingleKeyboard from '../../keyboard/SingleKeyboard';
 import EarlierTries, { comparedWithLast } from './EarlierTries';
+import { percent, t, wpm } from '../../../i18n/language';
 
 /** 'E' for a key missed once, 'E (3 times)' for more. */
 const nameAndCount = ([key, count]) => {
-    const name = key === ' ' ? 'Space' : key.toUpperCase();
-    return count > 1 ? `${name} (${count} times)` : name;
+    const name = key === ' ' ? t('Space') : key.toUpperCase();
+    return count > 1 ? t('{name} ({count} times)', { name, count }) : name;
 };
 
 const Results = ({ lessonId, stats, earlierSpeeds, speedGoal, accuracyGoal, showHeatmap, keyboardLayout, learningLayout, children }) => {
@@ -40,29 +41,29 @@ const Results = ({ lessonId, stats, earlierSpeeds, speedGoal, accuracyGoal, show
 
     return (
         <>
-            <SaveError saver={saver} what="Your result wasn't saved." />
+            <SaveError saver={saver} what={t("Your result wasn't saved.")} />
             <Card className="appear">
                 <Card.Body className='results-card'>
-                    <h2 ref={headingRef} tabIndex={-1}>Lesson Results</h2>
+                    <h2 ref={headingRef} tabIndex={-1}>{t('Lesson Results')}</h2>
                     <StatList
                         className="main-results"
                         stats={[
-                            ['Speed', `${speed} WPM`, (
+                            [t('Speed'), wpm(speed), (
                                 <React.Fragment key="speed">
-                                    <GoalReached value={speed} goal={speedGoal} unit=" WPM" />
+                                    <GoalReached value={speed} goal={speedGoal} format={wpm} />
                                     {earlierSpeeds.length > 0 && <span className="goal compared">{comparedWithLast(speed, earlierSpeeds)}</span>}
                                 </React.Fragment>
                             )],
-                            ['Accuracy', `${accuracy}%`, <GoalReached key="accuracy" value={accuracy} goal={accuracyGoal} unit="%" />],
+                            [t('Accuracy'), percent(accuracy), <GoalReached key="accuracy" value={accuracy} goal={accuracyGoal} format={percent} />],
                         ]}
                     />
                     {earlierSpeeds.length > 0 && <EarlierTries speed={speed} earlier={earlierSpeeds} />}
                     <StatList
                         stats={[
-                            ['Time', `${Math.round(stats.seconds)} sec`],
-                            ['Letters and Spaces Typed', stats.typed],
-                            ['Mistakes', stats.errors],
-                            missed.length > 0 && ['Keys You Missed', missed.map(nameAndCount).join(', ')],
+                            [t('Time'), t('{seconds} sec', { seconds: Math.round(stats.seconds) })],
+                            [t('Letters and Spaces Typed'), stats.typed],
+                            [t('Mistakes'), stats.errors],
+                            missed.length > 0 && [t('Keys You Missed'), missed.map(nameAndCount).join(', ')],
                         ]}
                     />
                 </Card.Body>

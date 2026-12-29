@@ -3,6 +3,7 @@ import Button from 'react-bootstrap/Button';
 import LetterInput from './LetterInput';
 import useLetters from './useLetters';
 import { fingerFor, fingerName, newCodeWord, sameFinger } from './puzzles';
+import { getLanguage, t } from '../../i18n/language';
 
 /** Find a word from the fingers that type it. */
 const FingerCode = ({ words, dictionary, layout, keys, settings }) => {
@@ -22,8 +23,8 @@ const FingerCode = ({ words, dictionary, layout, keys, settings }) => {
     const wanted = code[soFar.length];
     if (!finger || !sameFinger(finger, wanted)) {
       setMessage(finger
-        ? `${letter.toUpperCase()} belongs to the ${fingerName(finger)}. This one needs the ${fingerName(wanted)}.`
-        : 'These words only have letters.');
+        ? t('{letter} belongs to the {finger}. This one needs the {wanted}.', { letter: letter.toUpperCase(), finger: fingerName(finger), wanted: fingerName(wanted) })
+        : t('These words only have letters.'));
       return;
     }
     const answer = soFar + letter;
@@ -33,9 +34,9 @@ const FingerCode = ({ words, dictionary, layout, keys, settings }) => {
     if (answer === word || dictionary.has(answer)) {
       setSolved(solved + 1);
       setIsOver(true);
-      setMessage(`Solved: ${answer}.`);
+      setMessage(t('Solved: {answer}.', { answer }));
     } else {
-      setMessage(`The fingers are right, but “${answer}” isn't a word we know. Delete a letter and try another.`);
+      setMessage(t("The fingers are right, but “{answer}” isn't a word we know. Delete a letter and try another.", { answer }));
     }
   };
 
@@ -53,9 +54,9 @@ const FingerCode = ({ words, dictionary, layout, keys, settings }) => {
     setTyped(hint);
     if (hint === word) {
       setIsOver(true);
-      setMessage(`The word was ${word}.`);
+      setMessage(t('The word was {word}.', { word }));
     } else {
-      setMessage(`It starts with ${hint}.`);
+      setMessage(t('It starts with {hint}.', { hint }));
     }
   };
 
@@ -71,14 +72,14 @@ const FingerCode = ({ words, dictionary, layout, keys, settings }) => {
   return (
     <>
       <p>
-        Each box is a letter, and says which finger types it. Look at that finger&apos;s keys below and find the word.
-        It only uses {[...keys].filter((key) => /[a-z]/.test(key)).join(' ').toUpperCase()}.
+        {t("Each box is a letter, and says which finger types it. Look at that finger's keys below and find the word. It only uses {letters}.", { letters: [...keys].filter((key) => /[a-z]/.test(key)).join(' ').toUpperCase() })}
+        {getLanguage() === 'fr' && ` ${t("Accents don't count.")}`}
       </p>
       <LetterInput
         settings={settings}
         layout={layout}
         letters={word}
-        label="Type the word here"
+        label={t('Type the word here')}
         onLetter={typeLetter}
         onDelete={deleteLetter}
         onEnter={isOver ? goOn : undefined}
@@ -87,23 +88,23 @@ const FingerCode = ({ words, dictionary, layout, keys, settings }) => {
             <p className="puzzle-message" role="status">{message}</p>
             <div className="button-row">
               {isOver
-                ? <Button onClick={goOn}>Next Word</Button>
-                : <Button variant="secondary" onClick={giveHint}>Show a Letter</Button>}
-              {!isOver && <Button variant="secondary" onClick={goOn}>Skip Word</Button>}
-              <span>{solved} solved</span>
+                ? <Button onClick={goOn}>{t('Next Word')}</Button>
+                : <Button variant="secondary" onClick={giveHint}>{t('Show a Letter')}</Button>}
+              {!isOver && <Button variant="secondary" onClick={goOn}>{t('Skip Word')}</Button>}
+              <span>{t('{solved} solved', { solved })}</span>
             </div>
           </>
         )}
       >
         <p className="visually-hidden">
-          {code.map((finger, index) => `Letter ${index + 1}: ${typed[index] || fingerName(finger)}`).join('. ')}
+          {code.map((finger, index) => t('Letter {number}: {letter}', { number: index + 1, letter: typed[index] || fingerName(finger) })).join('. ')}
         </p>
         <ol className="finger-code" aria-hidden="true">
           {code.map((finger, index) => (
             <li key={index} className={index === typed.length ? 'current' : ''} style={{ backgroundColor: finger.color }}>
               <strong>{(typed[index] || '').toUpperCase()}</strong>
-              <span>{finger.hand}</span>
-              <span>{finger.finger}</span>
+              <span>{t(finger.hand)}</span>
+              <span>{t(finger.finger)}</span>
             </li>
           ))}
         </ol>

@@ -4,13 +4,16 @@ import pytest
 from sqlalchemy import event, inspect, text
 
 from exts import db
-from lesson_data import FINGERS, LAYOUTS, MINDFUL, MINDFUL_ORDER, RUDE, TOPICS, WORDS, all_lessons, layout_lessons
+from lesson_data import (ACCENT_KEYS, FINGERS, LANGUAGES, LAYOUTS, MINDFUL, MORE_KEYS, RUDE, TEXTS, TOPICS, all_lessons,
+                         keys_in_order, layout_lessons)
 from models import Lesson, Payment, UserLesson
 from setup_database import create_missing, sync_lessons
 from test_security import rows, send_webhook
 
 PER_LAYOUT = 47
-ALL_LESSONS = len(LAYOUTS) * PER_LAYOUT + 3  # and three speed tests
+FRENCH_ACCENTS = {'azerty': 7, 'bepo': 4, 'canada': 7, 'canadamulti': 7}  # lessons of the topic Accents
+# Both languages have three speed tests
+ALL_LESSONS = 2 * (len(LAYOUTS) * PER_LAYOUT + 3) + sum(FRENCH_ACCENTS.values())
 RESULT = {'completed': True, 'score': 45, 'completion_time': 5, 'accuracy': 95, 'attempts': 1, 'errors': 0}
 
 
@@ -28,36 +31,52 @@ def learn(client, layout):
 
 # --- The lessons themselves ---
 
+@pytest.mark.parametrize('language', LANGUAGES)
 @pytest.mark.parametrize('layout', LAYOUTS)
-def test_lessons_only_use_keys_that_were_taught(layout):
+def test_lessons_only_use_keys_that_were_taught(layout, language):
     known = set()
-    for lesson in layout_lessons(layout):
+    for lesson in layout_lessons(layout, language):
         keys, words = lesson['keys'].split(), lesson['words'].split()
+        accents = set()
         if keys == ['all']:
             keys = []
+            # Connected French texts have accents and a few signs. Without a key for them, the website takes the letter.
+            accents = set("éèêàçùâîôûëï'-") if language == 'fr' else set()
         known |= set(keys)
-        assert set(''.join(words)) <= known, lesson['title']
+        assert set(''.join(words)) <= known | accents, lesson['title']
         assert all(key in lesson['words'] for key in keys), lesson['title']
         assert len(words) >= 20, lesson['title']
-        drills = [word for word in words if word.rstrip(',.;') not in WORDS]
+        if language == 'fr' and lesson['subtopic'] == MINDFUL:
+            continue  # whole sentences, with words such as 'passe'
+        drills = [word for word in words if word.rstrip(',.;') not in TEXTS[language].words]
         assert not [word for word in drills if '/' not in word and any(rude in word for rude in RUDE)]
-    assert known == set(''.join(LAYOUTS[layout]))
+    taught = set(keys_in_order(layout))
+    assert known == (taught if language == 'fr' else taught - set(ACCENT_KEYS.get(layout, '')))
 
 
+def test_french_lessons_teach_the_accents_of_a_layout():
+    for layout in LAYOUTS:
+        lessons = [lesson for lesson in layout_lessons(layout, 'fr') if lesson['topic'] == 'Accents']
+        assert len(lessons) == FRENCH_ACCENTS.get(layout, 0)
+        assert set(''.join(lesson['keys'].replace(' ', '') for lesson in lessons)) >= set(ACCENT_KEYS.get(layout, ''))
+        assert not [lesson for lesson in layout_lessons(layout, 'en') if lesson['topic'] == 'Accents']
+
+
+@pytest.mark.parametrize('language', LANGUAGES)
 @pytest.mark.parametrize('layout', LAYOUTS)
-def test_every_layout_has_mindful_lessons(layout):
-    mindful = [lesson for lesson in layout_lessons(layout) if lesson['subtopic'] == MINDFUL]
+def test_every_layout_has_mindful_lessons(layout, language):
+    mindful = [lesson for lesson in layout_lessons(layout, language) if lesson['subtopic'] == MINDFUL]
     assert [lesson['topic'] for lesson in mindful] == [
         'Home Row', 'Home Row', 'Top Row', 'Top Row', 'Bottom Row', 'Bottom Row'] + ['Mindful Practice'] * 8
-    assert [lesson['title'] for lesson in mindful[6:]] == list(MINDFUL_ORDER)
+    assert [lesson['title'] for lesson in mindful[6:]] == list(TEXTS[language].mindful_order)
     assert len({lesson['words'] for lesson in mindful}) == len(mindful) == 14
 
     # The finger lessons go through the real columns of the layout, one finger after the other
     for hand, fingers in FINGERS.items():
-        lesson, = (lesson for lesson in mindful if lesson['title'] == f'Finger by Finger, {hand} Hand')
+        lesson, = (lesson for lesson in mindful if lesson['title'] == TEXTS[language].finger_title(hand))
         words = lesson['words'].split()
         for place, columns in enumerate(fingers):
-            keys = {row[column] for row in LAYOUTS[layout] for column in columns}
+            keys = {row[column] for row in LAYOUTS[layout] for column in columns} - set('^' if language == 'fr' else '^éèà')
             part = words[place * 10:place * 10 + 10]
             assert len(part) == 10 and keys <= set(''.join(part)), (lesson['title'], keys, part)
             assert all(set(word) & keys for word in part)
@@ -65,12 +84,12 @@ def test_every_layout_has_mindful_lessons(layout):
 
 @pytest.mark.parametrize('layout', LAYOUTS)
 def test_every_layout_has_the_whole_alphabet(layout):
-    assert set('abcdefghijklmnopqrstuvwxyz') <= set(''.join(LAYOUTS[layout]))
+    assert set('abcdefghijklmnopqrstuvwxyz') <= set(''.join((*LAYOUTS[layout], *MORE_KEYS.get(layout, ()))))
     assert [len(set(row)) for row in LAYOUTS[layout]] == [10, 10, 10]
 
 
 def test_lessons_fit_the_database_columns():
-    titles = [(lesson['keyboard_type'], lesson['title']) for lesson in all_lessons()]
+    titles = [(lesson['language'], lesson['keyboard_type'], lesson['title']) for lesson in all_lessons()]
     assert len(titles) == len(set(titles)) == ALL_LESSONS
     for lesson in all_lessons():
         for name, limit in {'title': 100, 'topic': 100, 'subtopic': 100, 'keyboard_type': 50, 'keys': 50, 'difficulty': 20}.items():
@@ -106,11 +125,22 @@ def test_updating_lessons_keeps_results_and_other_lessons(app, alice):
 def test_learners_get_the_lessons_of_their_layout_in_order(seeded, alice, layout):
     lessons = [lesson for lesson in learn(alice, layout) if lesson['title'] != 't']
     assert [lesson['keyboard_type'] for lesson in lessons] == [layout] * PER_LAYOUT + ['all'] * 3
-    assert list(dict.fromkeys(lesson['topic'] for lesson in lessons)) == [*TOPICS, 'Speed Test']
+    assert list(dict.fromkeys(lesson['topic'] for lesson in lessons)) == [topic for topic in TOPICS if topic != 'Accents'] + ['Speed Test']
     assert lessons[0]['title'] == 'Home Row Left Four Keys Lesson 1'
     assert [lesson['difficulty'] for lesson in lessons[-3:]] == ['easy', 'medium', 'hard']
     # The same order as in lesson_data.py, although the database doesn't know it
     assert [lesson['title'] for lesson in lessons[:-3]] == [lesson['title'] for lesson in layout_lessons(layout)]
+
+
+def test_the_language_decides_which_lessons_there_are(seeded, alice):
+    english = learn(alice, 'canada')
+    assert alice.put('/settings/all', json={'language': 'fr'}).get_json()['language'] == 'fr'
+    french = alice.get('/lessons/all').get_json()['lessons']
+    assert [lesson['title'] for lesson in french[:-3]] == [lesson['title'] for lesson in layout_lessons('canada', 'fr')]
+    assert not {lesson['id'] for lesson in english} & {lesson['id'] for lesson in french}
+    lesson = alice.get(f"/lessons/{french[0]['id']}").get_json()
+    assert (lesson['previous_id'], lesson['next_id']) == (None, french[1]['id'])
+    assert alice.put('/settings/all', json={'language': 'xx'}).status_code == 400
 
 
 def test_next_lesson_stays_in_the_layout(seeded, alice):
@@ -157,7 +187,8 @@ def test_the_list_of_lessons_leaves_out_the_text_to_type(seeded, alice):
 
 def test_many_results_need_no_more_queries(seeded, alice):
     with seeded.app_context():
-        lesson_ids = [lesson.id for lesson in Lesson.query]
+        lesson_ids = [lesson.id for lesson in Lesson.query.filter_by(language='en')
+                      .filter(Lesson.keyboard_type.in_(['qwerty', 'all']))]
         db.session.add_all(UserLesson(user_id=1, lesson_id=lesson_ids[i % len(lesson_ids)], completed=True, score=40)
                            for i in range(400))
         db.session.commit()
@@ -193,7 +224,7 @@ def test_long_answers_are_compressed_for_browsers_that_ask(seeded, alice):
 
 def test_setup_adds_missing_columns_and_keeps_what_was_saved(app, alice):
     alice.put('/settings/all', json={'typing_speed_goal': 77})
-    new = ('show_own_letters', 'key_hint', 'sounds_enabled', 'passage_length')
+    new = ('show_own_letters', 'key_hint', 'sounds_enabled', 'passage_length', 'language', 'accents_required')
     with app.app_context():
         for name in new:
             db.session.execute(db.text(f'ALTER TABLE settings DROP COLUMN {name}'))
@@ -201,5 +232,5 @@ def test_setup_adds_missing_columns_and_keeps_what_was_saved(app, alice):
         create_missing()
         create_missing()  # a second time changes nothing
     saved = alice.get('/settings/all').get_json()
-    assert [saved[name] for name in new] == [True, 'off', False, 'medium']
+    assert [saved[name] for name in new] == [True, 'off', False, 'medium', 'en', True]
     assert saved['typing_speed_goal'] == 77

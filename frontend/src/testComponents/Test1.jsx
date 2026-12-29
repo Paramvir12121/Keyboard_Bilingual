@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import KeyboardTrainer from './KeyboardTrainer';
 import ToastComponent from '../components/common/ToastComponent';
+import { t } from '../i18n/language';
 
 
 
@@ -22,7 +23,7 @@ const Test1 = () => {
 
   return (
     <div>
-      <ToastComponent toastTitle="Test1 Title" toastMessage="Test1 Message" /> 
+      <ToastComponent toastTitle={t('Test1 Title')} toastMessage={t('Test1 Message')} /> 
      
 
       

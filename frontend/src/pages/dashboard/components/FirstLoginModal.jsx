@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal } from 'react-bootstrap';
 import FirstLoginMessage from '../../../components/firstLogin/FirstLoginMessage';
 import SetupPage from '../../introPages/SetupPage';
+import { t } from '../../../i18n/language';
 
 // backdrop="static": a click next to a dialog doesn't close it. Escape does.
 const FirstLoginModal = ({ layout, showFirstLoginModal, setShowFirstLoginModal, showSetupModal, setShowSetupModal }) => {
@@ -37,7 +38,7 @@ const FirstLoginModal = ({ layout, showFirstLoginModal, setShowFirstLoginModal, 
         aria-labelledby="setup-title"
       >
         <Modal.Header closeButton>
-          <Modal.Title as="h2" id="setup-title">Set Up Your Keyboard Layouts</Modal.Title>
+          <Modal.Title as="h2" id="setup-title">{t('Set Up Your Keyboard Layouts')}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <SetupPage closeOverlay={() => setShowSetupModal(false)} />

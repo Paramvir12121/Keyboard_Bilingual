@@ -45,6 +45,7 @@ class Lesson(db.Model):
     topic = db.Column(db.String(100), nullable=False)
     subtopic = db.Column(db.String(100), nullable=False)
     keyboard_type = db.Column(db.String(50), nullable=False)  # Keyboard type (e.g., qwerty, dvorak)
+    language = db.Column(db.String(5), nullable=False, default='en', server_default='en')
     #lesson_number = db.Column(db.Integer, nullable=False)  # Lesson number in the course
     # course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), nullable=False)
     description = db.Column(db.Text)
@@ -97,6 +98,8 @@ class Setting(db.Model):
     show_own_letters = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
     key_hint = db.Column(db.String(20), nullable=False, default='off', server_default='off')
     passage_length = db.Column(db.String(20), nullable=False, default='medium', server_default='medium')  # of stories
+    language = db.Column(db.String(5), nullable=False, default='en', server_default='en')  # of the website and its lessons
+    accents_required = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())  # or e counts for é
 
     # Audio feedback. The switches below were always on, before there were any sounds, so this
     # one decides whether any are played: nobody should get sounds without asking for them.

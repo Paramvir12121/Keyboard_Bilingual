@@ -18,6 +18,7 @@ import StoryBar from './StoryBar';
 import { passagesAtOnce, textsAt } from './passageLength';
 import STORIES from './stories.json';
 import { bestScores, existing, isFinished, isRetake, isSame, nextPlace } from './storyPlace';
+import { percent, t, wpm } from '../../i18n/language';
 
 const START = { chapter: 0, passage: 0 };
 
@@ -150,8 +151,10 @@ const StoryReader = ({ story, settings, savedAt }) => {
   };
 
   const upcoming = passages && (texts[part + 1] || passages[place.passage + passagesAtOnce(length, place.passage, passages.length)]);
-  const lastResult = last && `${firstHalf ? 'First part' : 'Last passage'}: ${Math.round(last.wpm)} WPM, ${Math.round(last.accuracy)}% accuracy.`;
-  const saveState = last && !firstHalf && !saver.error && (saver.saving ? 'Saving your place...' : 'Your place is saved.');
+  const lastResult = last && t(firstHalf ? 'First part: {speed}, {accuracy} accuracy.' : 'Last passage: {speed}, {accuracy} accuracy.', {
+    speed: wpm(Math.round(last.wpm)), accuracy: percent(Math.round(last.accuracy)),
+  });
+  const saveState = last && !firstHalf && !saver.error && (saver.saving ? t('Saving your place...') : t('Your place is saved.'));
 
   return (
     <div className="lesson-page">
@@ -159,27 +162,27 @@ const StoryReader = ({ story, settings, savedAt }) => {
         <h1>{story.title}</h1>
         {!finished && (
           <Button variant="secondary" aria-pressed={isFocused} onClick={() => setIsFocused(!isFocused)}>
-            {isFocused ? 'Leave Focus Mode' : 'Focus Mode'}
+            {isFocused ? t('Leave Focus Mode') : t('Focus Mode')}
           </Button>
         )}
       </div>
-      <SaveError saver={saver} what="Your place wasn't saved." action="Save My Place" />
+      <SaveError saver={saver} what={t("Your place wasn't saved.")} action={t('Save My Place')} />
       {finished ? (
         <section className="appear">
-          <h2>The End</h2>
-          <p>You typed all of {story.title}. {lastResult}</p>
+          <h2>{t('The End')}</h2>
+          <p>{t('You typed all of {title}. {lastResult}', { title: story.title, lastResult })}</p>
           {summary && <ChapterSummary {...summary} />}
           <div className="button-row">
-            <Link to={ROUTES.STORIES} className="btn btn-primary">Choose Another Story</Link>
-            <Button variant="secondary" onClick={startAgain}>Start Again</Button>
+            <Link to={ROUTES.STORIES} className="btn btn-primary">{t('Choose Another Story')}</Link>
+            <Button variant="secondary" onClick={startAgain}>{t('Start Again')}</Button>
           </div>
         </section>
       ) : summary ? (
         <section className="appear">
-          <h2>You Finished {story.chapters[summary.chapter].title}</h2>
+          <h2>{t('You Finished {title}', { title: story.chapters[summary.chapter].title })}</h2>
           <ChapterSummary {...summary} />
           <p role="status">{saveState}</p>
-          <Button onClick={() => goTo(place)}>Start {story.chapters[place.chapter].title}</Button>
+          <Button onClick={() => goTo(place)}>{t('Start {title}', { title: story.chapters[place.chapter].title })}</Button>
         </section>
       ) : (
         <>
@@ -194,7 +197,7 @@ const StoryReader = ({ story, settings, savedAt }) => {
             onGoTo={goTo}
             onLength={changeLength}
           />
-          {error && <LoadError heading="h2" title="We couldn't load this chapter" error={error} onRetry={reload} />}
+          {error && <LoadError heading="h2" title={t("We couldn't load this chapter")} error={error} onRetry={reload} />}
           {!error && !passages && <Loading />}
           {passages && (
             <TypingArea
@@ -209,11 +212,11 @@ const StoryReader = ({ story, settings, savedAt }) => {
             >
               {isFocused && upcoming && <p className="upcoming">{beginningOf(upcoming)}</p>}
               <p className="last-passage" role="status">
-                {last ? `${lastResult} ${saveState || ''}` : 'Your place is saved after every passage.'}
+                {last ? `${lastResult} ${saveState || ''}` : t('Your place is saved after every passage.')}
               </p>
             </TypingArea>
           )}
-          <Link to={ROUTES.STORIES}>All Stories</Link>
+          <Link to={ROUTES.STORIES}>{t('All Stories')}</Link>
         </>
       )}
     </div>
@@ -226,7 +229,7 @@ const LoadedStory = ({ story }) => {
 
   useEffect(() => { document.title = pageTitle(story.title); }, [story]);
 
-  if (error) return <LoadError title="We couldn't load this story" error={error} onRetry={reload} />;
+  if (error) return <LoadError title={t("We couldn't load this story")} error={error} onRetry={reload} />;
   if (!data) return <Loading />;
   return <StoryReader story={story} settings={data[0]} savedAt={data[1]} />;
 };

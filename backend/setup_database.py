@@ -4,8 +4,8 @@ version of the backend.
 
     python setup_database.py
 
-It uses the same settings as the app. Lessons are matched by layout and title and changed in
-place, so results that users saved stay attached to them. If a lesson exists twice, which
+It uses the same settings as the app. Lessons are matched by language, layout and title and changed
+in place, so results that users saved stay attached to them. If a lesson exists twice, which
 happened when more than one of the old mock*.py scripts was run, the copies are merged and
 their results move to the one that stays. No results are deleted.
 """
@@ -42,11 +42,11 @@ def add_missing_columns():
 def sync_lessons():
     existing = defaultdict(list)
     for lesson in Lesson.query.order_by(Lesson.id):
-        existing[lesson.keyboard_type, lesson.title].append(lesson)
+        existing[lesson.language, lesson.keyboard_type, lesson.title].append(lesson)
 
     added = updated = merged = 0
     for data in all_lessons():
-        matches = existing.pop((data['keyboard_type'], data['title']), [])
+        matches = existing.pop((data['language'], data['keyboard_type'], data['title']), [])
         if not matches:
             db.session.add(Lesson(**data))
             added += 1

@@ -14,6 +14,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ErrorMessage from "../../components/common/ErrorMessage";
 import SuccessMessage from "../../components/common/SuccessMessage";
 import ROUTES from "../../Routes";
+import { rich, t } from '../../i18n/language';
 
 const ResetPasswordConfirm = () => {
     const [code, setCode] = useState('');
@@ -34,7 +35,7 @@ const ResetPasswordConfirm = () => {
         e.preventDefault();
         setError(null);
         if (!isValidPassword(password)) { // before sending, because the code only allows a few attempts
-            setError(PASSWORD_ERROR);
+            setError(t(PASSWORD_ERROR));
             return;
         }
         setSending(true);
@@ -53,13 +54,13 @@ const ResetPasswordConfirm = () => {
     }
 
     return (
-        <AuthCard title="Set a New Password">
+        <AuthCard title={t('Set a New Password')}>
             {state?.notice && !error && <SuccessMessage message={state.notice} />}
             <Form onSubmit={handleSubmit}>
                 {!isRemembered && (
                     <FormField
                         id="Account"
-                        label="Username or Email"
+                        label={t('Username or Email')}
                         required
                         autoComplete="username"
                         autoCapitalize="none"
@@ -69,7 +70,7 @@ const ResetPasswordConfirm = () => {
                 )}
                 <FormField
                     id="VerificationCode"
-                    label="Verification Code"
+                    label={t('Verification Code')}
                     required
                     inputMode="numeric"
                     autoComplete="one-time-code"
@@ -78,7 +79,7 @@ const ResetPasswordConfirm = () => {
                 />
                 <FormField
                     id="Password"
-                    label="New Password"
+                    label={t('New Password')}
                     help={PASSWORD_RULES}
                     type="password"
                     required
@@ -87,9 +88,9 @@ const ResetPasswordConfirm = () => {
                     onChange={(e) => setPassword(e.target.value)}
                 />
                 <ErrorMessage message={error} />
-                <SubmitButton loading={sending} loadingText="Saving...">Set New Password</SubmitButton>
+                <SubmitButton loading={sending} loadingText={t('Saving...')}>{t('Set New Password')}</SubmitButton>
                 <div className="text-center">
-                    Didn&apos;t get a code? <Link to={ROUTES.FORGOT_PASSWORD}>Request a new one</Link>
+                    {rich("Didn't get a code? {link}", { link: <Link to={ROUTES.FORGOT_PASSWORD}>{t('Request a new one')}</Link> })}
                 </div>
             </Form>
         </AuthCard>

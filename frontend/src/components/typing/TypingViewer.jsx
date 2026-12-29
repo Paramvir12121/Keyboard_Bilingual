@@ -3,6 +3,7 @@ import Results from './results/Results';
 import ResultNavbar from './results/ResultNavbar';
 import TypingArea from './TypingArea';
 import { lessonText } from './typingSession';
+import { t } from '../../i18n/language';
 
 // Give this a new `key` to start over
 const TypingViewer = ({ lesson, settings, pathFor, earlierSpeeds, onRetake }) => {
@@ -11,13 +12,13 @@ const TypingViewer = ({ lesson, settings, pathFor, earlierSpeeds, onRetake }) =>
   // Speed tests ("all") work on any layout; a lesson belongs to one, whatever Settings says
   const learningLayout = lesson.keyboard_type === 'all' ? settings.user_learning_layout : lesson.keyboard_type;
 
-  if (!text) return <p>This lesson has no words yet.</p>;
+  if (!text) return <p>{t('This lesson has no words yet.')}</p>;
 
   return (
     <>
       {/* For screen readers, which can't see the results appear */}
       <p className="visually-hidden" role="status">
-        {stats && `Lesson finished. ${Math.round(stats.wpm)} words per minute, ${Math.round(stats.accuracy)} percent accuracy.`}
+        {stats && t('Lesson finished. {speed} words per minute, {accuracy} percent accuracy.', { speed: Math.round(stats.wpm), accuracy: Math.round(stats.accuracy) })}
       </p>
       {stats ? (
         <Results

@@ -132,9 +132,13 @@ def error_keys_to_list(text):
     return re.findall(r'(?:^|(?<=,))[^\n]:\d+(?=,|$)', text or '')
 
 def learning_layout(user_id):
+    return layout_and_language(user_id)[0]
+
+def layout_and_language(user_id):
+    """The layout that someone learns, and the language of the website for them."""
     settings = Setting.query.filter_by(user_id=user_id).first()
     layout = settings.user_learning_layout if settings else 'qwerty'
-    return layout if layout in LAYOUTS else 'qwerty'
+    return layout if layout in LAYOUTS else 'qwerty', settings.language if settings else 'en'
 
 def earlier_speeds(user_id, lesson):
     """Speed tests are the same for every layout, so only those on the current one can be compared."""
@@ -175,13 +179,11 @@ class LessonList(Resource):
         if not user_id:
             return {"message": "Unauthorized"}, 401
 
-        # Get the user's learning layout
-        user_settings = Setting.query.filter_by(user_id=user_id).first()
-        user_learning_layout = user_settings.user_learning_layout if user_settings else 'qwerty'
+        layout, language = layout_and_language(user_id)
 
         # Get all lessons for the user's learning layout or for 'all'
         lessons = sorted(Lesson.query.filter(
-            Lesson.keyboard_type.in_([user_learning_layout, 'all'])
+            Lesson.keyboard_type.in_([layout, 'all']), Lesson.language == language
         ).all(), key=teaching_order)
 
         # The IDs of those that the user has completed, however often
@@ -209,7 +211,8 @@ class LessonDetail(Resource):
     def get(self, id):
         """Get a lesson by its ID"""
         lesson = Lesson.query.get_or_404(id)
-        same_layout = sorted(Lesson.query.filter_by(keyboard_type=lesson.keyboard_type).all(), key=teaching_order)
+        same_layout = sorted(Lesson.query.filter_by(keyboard_type=lesson.keyboard_type, language=lesson.language).all(),
+                             key=teaching_order)
         position = same_layout.index(lesson)
         return {
             **lesson_to_dict(lesson),

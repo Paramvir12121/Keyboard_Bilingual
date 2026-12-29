@@ -43,6 +43,17 @@ def test_login_cookie_belongs_to_the_api_host(browser):
         assert attribute in cookies[0]
 
 
+def test_the_language_of_an_account(browser):
+    def language_after(**choice):
+        answer = browser().post('/auth/login', json={'username': 'alice', 'password': PASSWORD, **choice})
+        return answer.get_json()['language']
+    assert language_after(language='fr') == 'fr'  # the first login
+    assert language_after(language='en') == 'fr'  # only what the browser prefers
+    assert language_after(language='en', language_chosen=True) == 'en'
+    assert language_after(language='xx', language_chosen=True) == 'en'
+    assert language_after() == 'en'
+
+
 def test_login_changes_the_session_id(browser):
     client = browser()
     login(client, 'bob')

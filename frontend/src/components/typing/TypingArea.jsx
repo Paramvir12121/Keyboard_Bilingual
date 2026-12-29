@@ -4,15 +4,17 @@ import { translate } from '../keyboard/keyboardLayouts';
 import TextDisplay from './display/TextDisplay';
 import { playSound } from './sounds';
 import { spokenName } from './spokenName';
-import { newSession, pause, resume, statsOf, typeCharacter } from './typingSession';
+import { newSession, pause, resume, statsOf, typeCharacter, wantedCharacter } from './typingSession';
+import AccentHint from './AccentHint';
 import UnknownKey from './UnknownKey';
 import useTypedKeys from './useTypedKeys';
+import { t } from '../../i18n/language';
 
-const reducer = (session, { newText, isPaused, character, time }) => {
-  if (newText !== undefined) return newSession(newText);
+const reducer = (session, { start, isPaused, character, isDead, time }) => {
+  if (start) return newSession(start);
   if (isPaused) return pause(session, time);
   const running = resume(session, time);
-  return character === undefined ? running : typeCharacter(running, { character, time });
+  return character === undefined ? running : typeCharacter(running, { character, isDead, time });
 };
 
 const IDLE = 10000; // this long without a key means that the user is away
@@ -30,7 +32,9 @@ const IDLE = 10000; // this long without a key means that the user is away
 const TypingArea = ({
   text, round, settings, learningLayout, onFinish, onStart, continues = false, children, onlyInField, hint, fieldLabel, canPause = false,
 }) => {
-  const [session, dispatch] = useReducer(reducer, text, newSession);
+  const accentsRequired = settings.accents_required !== false;
+  const start = { text, layout: learningLayout, accentsRequired };
+  const [session, dispatch] = useReducer(reducer, start, newSession);
   const [pressed, setPressed] = useState(null);
   const [seconds, setSeconds] = useState(0);
   const [unknown, setUnknown] = useState(''); // the last character, if the keyboard layout doesn't have it
@@ -42,13 +46,13 @@ const TypingArea = ({
   const keyboardLayout = settings.keyboard_layout;
 
   useLayoutEffect(() => {
-    dispatch({ newText: text });
+    dispatch({ start });
     setSeconds(0);
-  }, [text, round]);
+  }, [text, round, learningLayout, accentsRequired]);
 
   const lastKeyAt = useRef(0);
   const wanted = useRef();
-  wanted.current = session.text[session.cursor];
+  wanted.current = wantedCharacter(session);
 
   const togglePause = useCallback(() => {
     lastKeyAt.current = Date.now();
@@ -70,7 +74,7 @@ const TypingArea = ({
     }
     setPressed((previous) => ({ keyId: key.keyId, count: (previous?.count || 0) + 1 }));
     lastKeyAt.current = Date.now();
-    dispatch({ character: key.character, time: lastKeyAt.current });
+    dispatch({ character: key.character, isDead: key.isDead, time: lastKeyAt.current });
     return true;
   }, [keyboardLayout, learningLayout, continues, started, paused, togglePause]);
 
@@ -119,7 +123,7 @@ const TypingArea = ({
     <>
       {/* For screen readers, which can't see the letter change */}
       <p className="visually-hidden" role="status">
-        {session.isWrong && `Wrong key. Type ${spokenName(session.text[session.cursor])}.`}
+        {session.isWrong && t('Wrong key. Type {character}.', { character: spokenName(wanted.current) })}
       </p>
       <TextDisplay
         displayText={session.text}
@@ -133,6 +137,7 @@ const TypingArea = ({
         paused={paused}
         onTogglePause={canPause ? togglePause : undefined}
       />
+      <AccentHint session={session} />
       <UnknownKey character={unknown} keyboardLayout={keyboardLayout} />
       {children}
       {settings.show_keyboard && (
@@ -142,7 +147,8 @@ const TypingArea = ({
           text={session.text}
           pressed={pressed}
           isWrong={session.isWrong}
-          next={showsNext ? session.text[session.cursor] : undefined}
+          next={showsNext ? wanted.current : undefined}
+          accentTyped={Boolean(session.accent)}
         />
       )}
     </>

@@ -5,6 +5,7 @@ import ROUTES from '../Routes';
 import { Button } from 'react-bootstrap';
 import baseApi from '../hooks/baseApi';
 import { clearLocalSession } from './localSession';
+import { t } from '../i18n/language';
 
 const LogoutButton = () => {
     const [, setSignedIn] = useContext(Context);
@@ -19,7 +20,7 @@ const LogoutButton = () => {
             await baseApi().post('/auth/logout');
         } catch (err) {
             // The account is still open on this browser, so don't pretend otherwise
-            setError("Couldn't log you out. Check your connection and try again.");
+            setError(t("Couldn't log you out. Check your connection and try again."));
             setLoading(false);
             return;
         }
@@ -32,7 +33,7 @@ const LogoutButton = () => {
     return (
         <div className="text-center">
             <Button variant="secondary" className="px-3 small-logout-btn" onClick={handleLogout} disabled={loading}>
-                {loading ? 'Logging out...' : 'Log Out'}
+                {loading ? t('Logging out...') : t('Log Out')}
             </Button>
             {error && <p className="text-danger small mt-2 mb-0 px-2" role="alert">{error}</p>}
         </div>

@@ -11,28 +11,29 @@ from flask_restx import Namespace, Resource
 from sqlalchemy.exc import IntegrityError
 
 from exts import db
-from lesson_data import LAYOUTS, WORDS, finger_words
+from lesson_data import LAYOUTS, MORE_KEYS, finger_words, keys_in_order, words_of
 from models import Lesson, PracticeResult, StoryProgress, UserLesson
 from namespaces.auth import login_required
-from namespaces.lessons import bounded_number, error_keys_to_list, error_keys_to_text, learning_layout
+from namespaces.lessons import bounded_number, error_keys_to_list, error_keys_to_text, layout_and_language, learning_layout
 
 practice_ns = Namespace('practice', description='Practice besides lessons.')
 
 KINDS = {'switch': 'Switch Training', 'weak': 'Weak Keys', 'story': 'Story'}
 RECENT_RESULTS = 30  # weak keys come from these, so a key you have learned drops out again
 WEAK_KEYS = 4
+FEWEST_WORDS = 12  # AZERTY's home row has no vowels, so nobody can practice words with it alone
 
 
 def known_keys(user_id, layout):
     """The keys of the lessons that were completed, and at least the home row."""
-    rows = LAYOUTS[layout]
-    known = set(rows[0])
+    keys_of_layout = set(keys_in_order(layout))
+    known = set(LAYOUTS[layout][0] + MORE_KEYS.get(layout, ('',))[0])
     lessons = (db.session.query(Lesson.keys).join(UserLesson, UserLesson.lesson_id == Lesson.id)
                .filter(UserLesson.user_id == user_id, UserLesson.completed.is_(True),
                        Lesson.keyboard_type == layout).distinct())
     for (keys,) in lessons:
-        known |= set(''.join(rows)) if keys == 'all' else set(keys.split())
-    return known & set(''.join(rows))
+        known |= keys_of_layout if keys == 'all' else set(keys.split())
+    return known & keys_of_layout
 
 
 def missed_keys(user_id, layout):
@@ -46,10 +47,11 @@ def missed_keys(user_id, layout):
               .order_by(PracticeResult.id.desc()).limit(RECENT_RESULTS))
     latest = sorted([*lessons, *others], key=lambda row: row[0] or datetime.min, reverse=True)
     counts = Counter()
+    keys_of_layout = set(keys_in_order(layout))
     for _, error_keys in latest[:RECENT_RESULTS]:
         for entry in error_keys_to_list(error_keys):
             key = entry[0].lower()
-            if key in ''.join(LAYOUTS[layout]):
+            if key in keys_of_layout:
                 counts[key] += int(entry[2:])
     return counts.most_common()
 
@@ -124,14 +126,21 @@ class PracticeWords(Resource):
     @login_required
     def get(self):
         """The keys someone has learned on their new layout, and real words made of them."""
-        layout = learning_layout(session['user_id'])
+        layout, language = layout_and_language(session['user_id'])
         known = known_keys(session['user_id'], layout)
+        all_words = [word for word in words_of(language) if len(word) > 2 and word.isalpha()]
+        words = [word for word in all_words if set(word) <= known]
+        needs_top_row = len(words) < FEWEST_WORDS
+        if needs_top_row:
+            known |= set(LAYOUTS[layout][1]) - {'^'}
+            words = [word for word in all_words if set(word) <= known]
         return {
             'layout': layout,
-            'keys': ''.join(key for row in LAYOUTS[layout] for key in row if key in known),
-            'words': [word for word in WORDS if len(word) > 2 and word.isalpha() and set(word) <= known],
+            'keys': ''.join(sorted(known, key=keys_in_order(layout).index)),
+            'words': words,
+            'needs_top_row': needs_top_row,
             # For the old layout, which needs no lessons
-            'all_words': [word for word in WORDS if len(word) > 2 and word.isalpha()],
+            'all_words': all_words,
         }
 
 
@@ -140,11 +149,11 @@ class WeakKeys(Resource):
     @login_required
     def get(self):
         """The keys missed most in recent results, and words to practice them."""
-        layout = learning_layout(session['user_id'])
+        layout, language = layout_and_language(session['user_id'])
         missed = missed_keys(session['user_id'], layout)[:WEAK_KEYS]
         keys = [key for key, _ in missed]
         known = known_keys(session['user_id'], layout) | set(keys)
-        words = finger_words(keys, known, 32)
+        words = finger_words(keys, known, 32, words_of(language))
         # Too few words have Q, or J before its row is learned: fill up with the key next to others
         others = sorted(known - set(keys)) or keys
         for number in range(max(0, 24 - len(words)) if keys else 0):

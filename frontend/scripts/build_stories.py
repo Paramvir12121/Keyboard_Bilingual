@@ -66,6 +66,41 @@ BOOKS = [
      'A toy rabbit wants to become real.', 'There was once', 1),
 ]
 
+# The same in French: headings and the titles we give them, or what a heading with a number looks like. The
+# last column is the heading of what comes after the story, where the book goes on.
+LUPIN = {
+    "L'ARRESTATION D'ARSÈNE LUPIN": "L'Arrestation d'Arsène Lupin", 'ARSÈNE LUPIN EN PRISON': 'Arsène Lupin en prison',
+    "L'ÉVASION D'ARSÈNE LUPIN": "L'Évasion d'Arsène Lupin", 'LE MYSTÉRIEUX VOYAGEUR': 'Le Mystérieux Voyageur',
+    'LE COLLIER DE LA REINE': 'Le Collier de la Reine', 'LE SEPT DE COEUR': 'Le Sept de coeur',
+    'LE COFFRE-FORT DE MADAME IMBERT': 'Le Coffre-fort de madame Imbert', 'LA PERLE NOIRE': 'La Perle noire',
+    'HERLOCK SHOLMÈS ARRIVE TROP TARD': 'Herlock Sholmès arrive trop tard',
+}
+DAUDET = {
+    'LE SECRET DE MAITRE CORNILLE': 'Le Secret de maître Cornille', 'LA CHÈVRE DE M. SEGUIN': 'La Chèvre de M. Seguin',
+    'LES ÉTOILES': 'Les Étoiles', 'LA MULE DU PAPE': 'La Mule du pape', 'LE CURÉ DE CUCUGNAN.': 'Le Curé de Cucugnan',
+    'LES TROIS MESSES BASSES.': 'Les Trois Messes basses', "L'ÉLIXIR DU REVEREND PÈRE GAUCHER": "L'Élixir du révérend père Gaucher",
+}
+FRENCH_BOOKS = [
+    ('le-tour-du-monde-en-quatre-vingts-jours', 800, 'Le Tour du monde en quatre-vingts jours', 'Jules Verne', 1872, 'Adventure',
+     'A man bets that he can go around the world in eighty days.', r'[IVX]+', 37, 'FIN'),
+    ('voyage-au-centre-de-la-terre', 4791, 'Voyage au centre de la Terre', 'Jules Verne', 1864, 'Adventure',
+     'A professor and his nephew climb down a volcano, and keep going.', r'[IVXL]+', 45, None),
+    ('arsene-lupin-gentleman-cambrioleur', 32854, 'Arsène Lupin, gentleman-cambrioleur', 'Maurice Leblanc', 1907, 'Mystery',
+     'Nine adventures of a thief with excellent manners.', LUPIN, 9, 'TABLE DES MATIÈRES'),
+    ('le-horla', 10775, 'Le Horla', 'Guy de Maupassant', 1887, 'Horror',
+     'Something invisible lives in his house, and drinks his water at night.', {'LE HORLA': 'Le Horla'}, 1, 'AMOUR'),
+    ('boule-de-suif', 10746, 'Boule de Suif', 'Guy de Maupassant', 1880, 'War',
+     'Ten travelers flee a war in the same coach.', {'BOULE DE SUIF': 'Boule de Suif'}, 1, "L'Épave"),
+    ('lettres-de-mon-moulin', 11770, 'Lettres de mon moulin', 'Alphonse Daudet', 1869, 'Short Stories',
+     'Stories of Provence, told from an old windmill.', DAUDET, 7, None),
+    ('la-chasse-galerie', 16210, 'La Chasse-galerie', 'Honoré Beaugrand', 1900, 'Folk Tales',
+     "On New Year's Eve, lumberjacks fly home in a canoe, with the devil's help.", r'[IVX]+', 7, 'LE LOUP-GAROU'),
+    ('maria-chapdelaine', 13525, 'Maria Chapdelaine', 'Louis Hémon', 1913, 'Country Life',
+     'A young woman in the north of Quebec has to choose the life she wants.', r'CHAPITRE [IVX]+', 16, None),
+]
+# Two sentences with words for Black people that nobody should have to type
+LEFT_OUT = re.compile(r'Le restaurant de l\'hôtel était confortable\.[^.]*\.[^.]*Nègres[^.]*\.|[^.!?]*négresse[^.!?]*[.!?]')
+
 REPLACEMENTS = {'“': '"', '”': '"', '‘': "'", '’': "'", '—': ' - ', '–': '-', '…': '...', '£': 'L', '½': ' 1/2',
                 'æ': 'ae', 'Æ': 'Ae', 'œ': 'oe', 'Œ': 'Oe', '°': ' degrees', '\u00a0': ' ', '\ufeff': ''}
 
@@ -86,10 +121,38 @@ def typeable(text):
     return text
 
 
-def sentences(paragraph):
+FRENCH_LETTERS = 'àâæçéèêëîïôœùûüÿ'
+
+
+def typeable_french(text):
+    """With the accents that French uses, and a hyphen in front of what someone says."""
+    text = re.sub(r'\[\w+\]', '', text)  # notes
+    text = re.sub(r'\s+', ' ', text)
+    text = re.sub(r'« ?| ?»', '"', text.replace('\u00a0', ' '))
+    text = re.sub(r'\s*(--+|—)\s*', ' - ', text)
+    for old, new in REPLACEMENTS.items():
+        text = text.replace(old, new)
+    text = unicodedata.normalize('NFC', text)
+    text = ''.join(letter if letter.lower() in FRENCH_LETTERS else unicodedata.normalize('NFKD', letter)[0] for letter in text)
+    text = re.sub(r'\.( ?\.){2,}', '...', text.replace('_', ''))
+    text = re.sub(r' +([,;:!?.])', r'\1', LEFT_OUT.sub('', re.sub(r'\s+', ' ', text)))
+    text = re.sub(r' -([,;:.!?])', r'\1', text)  # the second dash of a pair
+    text = re.sub(r'([,;:!?])\1+', r'\1', text).strip()
+    text = re.sub(r' -$', '', text)
+    strange = {character for character in text if not ' ' <= character <= '~' and character.lower() not in FRENCH_LETTERS}
+    if strange:
+        sys.exit(f'No key for {strange} in: {text[:200]}')
+    return text
+
+
+BEGINNING = r'["\'(]*[A-Z0-9]'  # of a sentence
+FRENCH_BEGINNING = r'(?:- )?["\'(]*[A-ZÀ-Þ0-9]'
+
+
+def sentences(paragraph, beginning):
     """Cut after sentences, but not after Mr. and the like, and never longer than a passage."""
     pieces = re.split(r'(?<!\bMr\.)(?<!\bDr\.)(?<!\bSt\.)(?<!\bMrs\.)(?<!\bNo\.)(?<!\b[A-Z]\.)'
-                      r'(?:(?<=[.!?])|(?<=[.!?]["\')]))\s+(?=["\'(]*[A-Z0-9])', paragraph)
+                      r'(?:(?<=[.!?])|(?<=[.!?]["\')]))\s+(?=' + beginning + ')', paragraph)
     for piece in pieces:
         while len(piece) > LONGEST:
             middle = piece[SHORTEST:LONGEST]
@@ -101,10 +164,10 @@ def sentences(paragraph):
             yield piece
 
 
-def passages(paragraphs):
+def passages(paragraphs, beginning=BEGINNING):
     result = ['']
     for paragraph in paragraphs:
-        for sentence in sentences(paragraph):
+        for sentence in sentences(paragraph, beginning):
             joined = f'{result[-1]} {sentence}'.strip()
             # Together if it fits, and if one of them would be too short alone
             if len(joined) <= LONGEST or (min(len(result[-1]), len(sentence)) < 40 and len(joined) <= LONGEST + 60):
@@ -164,6 +227,50 @@ def chapters(text, heading, count):
     return [chapter for chapter in found if len(' '.join(chapter[1])) > 300]
 
 
+def french_chapters(text, heading, count, after):
+    """[title, paragraphs] for each chapter of a French book."""
+    found, is_inside = [], False
+    for block in re.split(r'\n\s*\n', body(text)):
+        if re.search('[\u16a0-\u16ff]', block):
+            continue  # runes, which the text also gives in our letters
+        line = ' '.join(block.replace('_', '').split())
+        if after and found and len(found[-1][1]) > 2 and re.match(re.escape(after), line):  # not on a title page
+            is_inside = False
+            if len(found) >= count:
+                break
+        if isinstance(heading, dict):
+            title = heading.get(line)
+            is_heading = title is not None
+            # Headings of other stories, and lines below ours such as "Conte de Noël"
+            is_other = line.isupper() and len(line) > 6 and '«' not in line
+        else:
+            title = f'Chapitre {len(found) + 1}'
+            is_heading = bool(re.fullmatch(heading, line))
+            is_other = line.isupper() and len(line) > 12 and '«' not in line
+        if is_heading:
+            found.append([title, []])
+            is_inside = True
+        elif is_other or (is_inside and not found[-1][1] and sum(letter.isupper() for letter in line) > len(line) / 2):
+            is_inside = is_inside and (not isinstance(heading, dict) or not found[-1][1])
+        elif is_inside and not re.fullmatch(r'[IVX]+\.?|(\* ?)+|FIN\.?|\[(\d+\]|Note |Illustration).*', line):
+            found[-1][1].append(block)
+    return [chapter for chapter in found if len(' '.join(chapter[1])) > 300]
+
+
+def french_story(folder, story, number, title, heading, count, after):
+    """Writes the chapters of a French book and returns what the list of stories says about them."""
+    found = french_chapters((folder / f'pg{number}.txt').read_text(encoding='utf-8'), heading, count, after)
+    if len(found) != count:
+        sys.exit(f'{title}: found {len(found)} chapters instead of {count}: {[name for name, _ in found]}')
+    (TEXTS / story).mkdir(parents=True)
+    entries = []
+    for index, (name, blocks) in enumerate(found, 1):
+        texts = passages([typeable_french(block) for block in blocks if typeable_french(block)], FRENCH_BEGINNING)
+        (TEXTS / story / f'{index}.json').write_text(json.dumps(texts, indent=0, ensure_ascii=False) + '\n', encoding='utf-8')
+        entries.append({'title': f'{index}. {name}' if isinstance(heading, dict) and count > 1 else name, 'passages': len(texts)})
+    return entries
+
+
 def main(folder):
     if TEXTS.exists():
         shutil.rmtree(TEXTS)
@@ -193,10 +300,15 @@ def main(folder):
             texts = passages([typeable(block) for block in blocks if typeable(block)])
             (TEXTS / story / f'{index}.json').write_text(json.dumps(texts, indent=0) + '\n')
             entries.append({'title': title_of_chapter, 'passages': len(texts)})
-        listing.append({'id': story, 'title': title, 'author': author, 'year': year, 'genre': genre, 'description': description,
+        listing.append({'id': story, 'language': 'en', 'title': title, 'author': author, 'year': year, 'genre': genre, 'description': description,
                         'chapters': entries})
         print(f'{title}: {len(entries)} chapters, {sum(entry["passages"] for entry in entries)} passages')
-    LIST.write_text(json.dumps(listing, indent=1) + '\n')
+    for story, number, title, author, year, genre, description, heading, count, after in FRENCH_BOOKS:
+        entries = french_story(folder, story, number, title, heading, count, after)
+        listing.append({'id': story, 'language': 'fr', 'title': title, 'author': author, 'year': year, 'genre': genre,
+                        'description': description, 'chapters': entries})
+        print(f'{title}: {len(entries)} chapters, {sum(entry["passages"] for entry in entries)} passages')
+    LIST.write_text(json.dumps(listing, indent=1, ensure_ascii=False) + '\n')
 
 
 if __name__ == '__main__':

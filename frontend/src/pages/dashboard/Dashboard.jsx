@@ -13,6 +13,7 @@ import { getUserLesonData } from '../../hooks/getUserStats';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
 import FirstLoginModal from './components/FirstLoginModal';
+import { t } from '../../i18n/language';
 
 const Dashboard = () => {
   const { fetchSettings } = useFetchSettings(false);
@@ -27,16 +28,16 @@ const Dashboard = () => {
     if (userTypingData?.length === 0) setShowFirstLoginModal(true);
   }, [userTypingData]);
 
-  if (error) return <LoadError title="We couldn't load your dashboard" error={error} onRetry={reload} />;
+  if (error) return <LoadError title={t("We couldn't load your dashboard")} error={error} onRetry={reload} />;
   if (!data) return <Loading />;
 
   return (
     <div>
-      <h1 className="visually-hidden">Dashboard</h1>
+      <h1 className="visually-hidden">{t('Dashboard')}</h1>
       <NextLesson lessonData={lessonData}>
         {/* For newcomers who closed the welcome dialog */}
         {!userTypingData.length && (
-          <Button variant="secondary" onClick={() => setShowSetupModal(true)}>Set Up My Lessons</Button>
+          <Button variant="secondary" onClick={() => setShowSetupModal(true)}>{t('Set Up My Lessons')}</Button>
         )}
       </NextLesson>
       <MorePractice storyPlaces={storyPlaces} />

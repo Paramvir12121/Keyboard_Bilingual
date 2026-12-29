@@ -7,6 +7,7 @@ import './App.css';
 import Cookies from 'js-cookie';
 import { SESSION_EXPIRED_EVENT, clearLocalSession } from './auth/localSession';
 import { pageTitle } from './utils/pageTitle';
+import { t } from './i18n/language';
 
 export const Context = React.createContext();
 
@@ -28,7 +29,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    document.title = pageTitle(title);
+    document.title = pageTitle(title && t(title));
   }, [title, pathname]);
 
   // The browser only does this for full page loads: start reading and tabbing from the new page
@@ -41,7 +42,7 @@ export function App() {
   return (
     <div className="content-wrap">
       <Context.Provider value={[signedIn, setSignedIn]}>
-        <a href="#main" className="skip-link visually-hidden-focusable">Skip to main content</a>
+        <a href="#main" className="skip-link visually-hidden-focusable">{t('Skip to main content')}</a>
         {testNotice && <TestNotice />}
         <Header />
         <main id="main" className="app-outlet" ref={mainRef} tabIndex={-1}>

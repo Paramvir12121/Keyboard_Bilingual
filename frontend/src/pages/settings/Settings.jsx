@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
@@ -14,8 +14,8 @@ import useSave from '../../hooks/useSave';
 import ROUTES from '../../Routes';
 import { NumberRow, SelectRow, SwitchRow } from './SettingRow';
 import TryIt from './TryIt';
+import { LANGUAGES, getLanguage, rich, t } from '../../i18n/language';
 
-const LAYOUT_OPTIONS = LAYOUTS.map(({ code, name }) => [code, name]);
 const TEXT_SIZES = [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']];
 const KEY_HINTS = [['off', 'Never'], ['mistake', 'After a mistake'], ['always', 'Always']];
 
@@ -31,6 +31,8 @@ const SOUNDS = [
     { name: 'completion_sound', sound: 'finished', id: 'finished-sound', label: 'End of a Text' },
 ];
 
+const translated = (options) => options.map(([code, name]) => [code, t(name)]);
+
 const Group = ({ title, children }) => (
     <Card className="mb-4">
         <Card.Header as="h2" className="h6">{title}</Card.Header>
@@ -38,25 +40,34 @@ const Group = ({ title, children }) => (
     </Card>
 );
 
+// Another language builds the page anew: this keeps the message that it was saved
+let savedBefore = '';
+
 const Settings = () => {
+    const layoutOptions = LAYOUTS.map(({ code }) => [code, layoutName(code)]);
     const { fetchSettings, updateSettings } = useFetchSettings(false);
     const { data: loaded, error, reload } = useLoad(fetchSettings);
     const [changes, setChanges] = useState({});
     const [goalErrors, setGoalErrors] = useState({});
-    const [saved, setSaved] = useState(''); // the label of the last setting that was saved
+    const [hasNewLanguage] = useState(Boolean(savedBefore));
+    const [saved, setSaved] = useState(savedBefore); // the label of the last setting that was saved
     const saver = useSave();
+    useEffect(() => { savedBefore = ''; }, []);
 
-    if (error) return <LoadError title="We couldn't load your settings" error={error} onRetry={reload} />;
+    if (error) return <LoadError title={t("We couldn't load your settings")} error={error} onRetry={reload} />;
     if (!loaded) return <Loading />;
 
-    // An older version of the backend doesn't have these three yet
-    const settings = { show_own_letters: true, key_hint: 'off', sounds_enabled: false, ...loaded, ...changes };
+    // An older version of the backend doesn't have these yet
+    const settings = {
+        show_own_letters: true, key_hint: 'off', sounds_enabled: false, accents_required: true, language: getLanguage(), ...loaded, ...changes,
+    };
     const show = (name, value) => setChanges((previous) => ({ ...previous, [name]: value }));
 
     // Only what was changed, so that another open tab doesn't put back old values
     const save = (label, name, value) => {
         setSaved('');
         saver.save(async () => {
+            if (name === 'language') savedBefore = label;
             await updateSettings({ [name]: value });
             setSaved(label);
         });
@@ -65,7 +76,7 @@ const Settings = () => {
     /** What the rows need for one setting. */
     const bind = (name, id, label) => ({
         id,
-        label,
+        label: t(label),
         value: settings[name],
         checked: settings[name],
         onChange: (value) => {
@@ -77,7 +88,7 @@ const Settings = () => {
     const saveGoal = ({ name, label, min, max }) => {
         const goal = Number(settings[name]);
         const isValid = settings[name] !== '' && Number.isInteger(goal) && goal >= min && goal <= max;
-        setGoalErrors((previous) => ({ ...previous, [name]: isValid ? '' : `Not saved. Enter a whole number from ${min} to ${max}.` }));
+        setGoalErrors((previous) => ({ ...previous, [name]: isValid ? '' : t('Not saved. Enter a whole number from {min} to {max}.', { min, max }) }));
         // What was typed is text. A number is what is already saved.
         if (!isValid || typeof settings[name] === 'number') return;
         show(name, goal);
@@ -100,42 +111,54 @@ const Settings = () => {
     return (
         <div className="settings-page">
             <header className="settings-title">
-                <h1>Settings</h1>
-                <p>Changes are saved right away.</p>
+                <h1>{t('Settings')}</h1>
+                <p>{t('Changes are saved right away.')}</p>
             </header>
 
             <div className="settings-typing">
-                <Group title="Layouts">
+                <Group title={t('Language')}>
+                    <SelectRow
+                        {...bind('language', 'language', 'App Language')}
+                        options={LANGUAGES}
+                        autoFocus={hasNewLanguage}
+                        help={t('Also changes the language of the lessons, tests and puzzles.')}
+                    />
+                </Group>
+
+                <Group title={t('Layouts')}>
                     <SelectRow
                         {...bind('user_learning_layout', 'learning-layout', 'Learning Layout')}
-                        options={LAYOUT_OPTIONS}
+                        options={layoutOptions}
                         help={learning === own
-                            ? `Your keyboard types ${layoutName(own)} too. Pick another layout to learn a new one.`
-                            : LAYOUTS.find(({ code }) => code === learning)?.description}
+                            ? t('Your keyboard types {layout} too. Pick another layout to learn a new one.', { layout: layoutName(own) })
+                            : t(LAYOUTS.find(({ code }) => code === learning)?.description || '')}
                     />
                     <SelectRow
                         {...bind('keyboard_layout', 'keyboard-layout', 'Keyboard Layout')}
-                        options={LAYOUT_OPTIONS}
-                        help="What your keyboard types now. Choose QWERTY for UK and international keyboards too."
+                        options={layoutOptions}
+                        help={t('What your keyboard types now. Choose QWERTY for UK and international keyboards too.')}
                     >
                         <DetectLayout current={own} onDetect={bind('keyboard_layout', 'keyboard-layout', 'Keyboard Layout').onChange} />
                     </SelectRow>
                 </Group>
 
-                <Group title="While You Type">
-                    <SelectRow {...bind('font_size', 'text-size', 'Text Size')} options={TEXT_SIZES} />
-                    <SwitchRow {...bind('show_keyboard', 'show-keyboard', 'Show Keyboard')} help="Turn it off to type from memory. Word Puzzles always show it." />
+                <Group title={t('While You Type')}>
+                    <SelectRow {...bind('font_size', 'text-size', 'Text Size')} options={translated(TEXT_SIZES)} />
+                    <SwitchRow {...bind('show_keyboard', 'show-keyboard', 'Show Keyboard')} help={t('Turn it off to type from memory. Word Puzzles always show it.')} />
+                    {settings.language === 'fr' && (
+                        <SwitchRow {...bind('accents_required', 'accents', 'Accents Required')} help={t('When off, e also counts for é, è and ê.')} />
+                    )}
                     {settings.show_keyboard && (
                         <>
-                            <SelectRow {...bind('key_hint', 'key-hint', 'Show Next Key')} options={KEY_HINTS} help="Outlines the key to press on the keyboard." />
+                            <SelectRow {...bind('key_hint', 'key-hint', 'Show Next Key')} options={translated(KEY_HINTS)} help={t('Outlines the key to press on the keyboard.')} />
                             {learning !== own && (
-                                <SwitchRow {...bind('show_own_letters', 'own-letters', 'Show Letters of Your Keyboard')} help={`The small ${layoutName(own)} letters on each key.`} />
+                                <SwitchRow {...bind('show_own_letters', 'own-letters', 'Show Letters of Your Keyboard')} help={t('The small {layout} letters on each key.', { layout: layoutName(own) })} />
                             )}
                         </>
                     )}
                 </Group>
 
-                <Group title="Sounds">
+                <Group title={t('Sounds')}>
                     <SwitchRow
                         {...allSounds}
                         onChange={(value) => {
@@ -150,11 +173,12 @@ const Settings = () => {
             <TryIt settings={settings} />
 
             <div className="settings-rest">
-                <Group title="Goals">
+                <Group title={t('Goals')}>
                     {GOALS.map((goal) => (
                         <NumberRow
                             key={goal.name}
                             {...goal}
+                            label={t(goal.label)}
                             value={settings[goal.name]}
                             error={goalErrors[goal.name]}
                             onChange={(value) => show(goal.name, value)}
@@ -163,16 +187,16 @@ const Settings = () => {
                     ))}
                 </Group>
 
-                <Group title="Results">
+                <Group title={t('Results')}>
                     <SwitchRow {...bind('enable_error_heatmap', 'error-heatmap', 'Mark Missed Keys on a Keyboard')} />
                 </Group>
 
-                <p>Your account is in your <Link to={ROUTES.USER_PROFILE}>Profile</Link>.</p>
+                <p>{rich('Your account is in your {link}.', { link: <Link to={ROUTES.USER_PROFILE}>{t('Profile')}</Link> })}</p>
             </div>
 
             <div className="save-status">
-                <p role="status">{saved && !saver.error && <span><Icon name="check" className="me-2" />Saved: {saved}</span>}</p>
-                <SaveError saver={saver} what="Your last change wasn't saved." action="Save Change" />
+                <p role="status">{saved && !saver.error && <span><Icon name="check" className="me-2" />{t('Saved: {setting}', { setting: t(saved) })}</span>}</p>
+                <SaveError saver={saver} what={t("Your last change wasn't saved.")} action={t('Save Change')} />
             </div>
         </div>
     );

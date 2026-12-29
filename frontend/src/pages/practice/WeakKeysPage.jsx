@@ -14,6 +14,7 @@ import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
 import useSave from '../../hooks/useSave';
 import ROUTES from '../../Routes';
+import { percent, t, wpm } from '../../i18n/language';
 
 const WORDS = 24;
 
@@ -25,17 +26,17 @@ const WeakKeysResults = ({ stats, keys, onAgain }) => {
     <>
       <Card className="appear">
         <Card.Body className="results-card">
-          <h2 ref={headingRef} tabIndex={-1}>Practice Finished</h2>
+          <h2 ref={headingRef} tabIndex={-1}>{t('Practice Finished')}</h2>
           <StatList
             className="main-results"
-            stats={[['Speed', `${Math.round(stats.wpm)} WPM`], ['Accuracy', `${Math.round(stats.accuracy)}%`]]}
+            stats={[[t('Speed'), wpm(Math.round(stats.wpm))], [t('Accuracy'), percent(Math.round(stats.accuracy))]]}
           />
-          <StatList stats={keys.map(({ key }) => [`Mistakes on ${key.toUpperCase()}`, stats.errorKeys[key] || 0])} />
+          <StatList stats={keys.map(({ key }) => [t('Mistakes on {key}', { key: key.toUpperCase() }), stats.errorKeys[key] || 0])} />
         </Card.Body>
       </Card>
-      <nav className="result-navbar" aria-label="Practice">
-        <Button onClick={onAgain}>Practice Again</Button>
-        <Link to={ROUTES.DASHBOARD} className="btn btn-secondary">Back to Dashboard</Link>
+      <nav className="result-navbar" aria-label={t('Practice')}>
+        <Button onClick={onAgain}>{t('Practice Again')}</Button>
+        <Link to={ROUTES.DASHBOARD} className="btn btn-secondary">{t('Back to Dashboard')}</Link>
       </nav>
     </>
   );
@@ -53,7 +54,7 @@ const Practice = ({ weak, settings, onAgain }) => {
 
   return (
     <>
-      <SaveError saver={saver} what="Your result wasn't saved." />
+      <SaveError saver={saver} what={t("Your result wasn't saved.")} />
       {stats
         ? <WeakKeysResults stats={stats} keys={weak.keys} onAgain={onAgain} />
         : <TypingArea text={text} settings={settings} learningLayout={weak.layout} onFinish={finish} />}
@@ -65,19 +66,21 @@ const WeakKeysPage = () => {
   const { fetchSettings } = useFetchSettings(false);
   const { data, error, reload } = useLoad(() => Promise.all([getWeakKeys(), fetchSettings()]));
 
-  if (error) return <LoadError title="We couldn't load your weak keys" error={error} onRetry={reload} />;
+  if (error) return <LoadError title={t("We couldn't load your weak keys")} error={error} onRetry={reload} />;
   if (!data) return <Loading />;
 
   const [weak, settings] = data;
   return (
     <div className="lesson-page">
-      <h1>Weak Keys</h1>
+      <h1>{t('Weak Keys')}</h1>
       {weak.keys.length ? (
         <>
-          <p>The keys you missed most in your latest results on {layoutName(weak.layout)}. As you get them right, others take their place.</p>
+          <p>{t('The keys you missed most in your latest results on {layout}. As you get them right, others take their place.', { layout: layoutName(weak.layout) })}</p>
           <ul className="weak-keys">
             {weak.keys.map(({ key, missed }) => (
-              <li key={key}><kbd>{key.toUpperCase()}</kbd> missed {missed === 1 ? 'once' : `${missed} times`}</li>
+              <li key={key}>
+                <kbd>{key.toUpperCase()}</kbd> {missed === 1 ? t('missed once') : t('missed {count} times', { count: missed })}
+              </li>
             ))}
           </ul>
           <Practice weak={weak} settings={settings} onAgain={reload} />
@@ -85,10 +88,9 @@ const WeakKeysPage = () => {
       ) : (
         <>
           <p>
-            You have no weak keys on {layoutName(weak.layout)} right now. When you miss keys in a lesson, a story or Switch
-            Training, you can practice them here.
+            {t('You have no weak keys on {layout} right now. When you miss keys in a lesson, a story or Switch Training, you can practice them here.', { layout: layoutName(weak.layout) })}
           </p>
-          <Link to={ROUTES.LESSON_LIST} className="btn btn-primary">Choose a Lesson</Link>
+          <Link to={ROUTES.LESSON_LIST} className="btn btn-primary">{t('Choose a Lesson')}</Link>
         </>
       )}
     </div>

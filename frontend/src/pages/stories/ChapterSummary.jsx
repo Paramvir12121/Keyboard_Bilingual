@@ -1,11 +1,12 @@
 import StatList from '../../components/common/StatList';
+import { percent, t, wpm } from '../../i18n/language';
 
 const average = (values) => Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
 
 const timeText = (seconds) => {
   const minutes = Math.round(seconds / 60);
-  if (minutes < 1) return 'Under 1 min';
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  if (minutes < 1) return t('Under 1 min');
+  return minutes < 60 ? t('{minutes} min', { minutes }) : t('{hours} h {minutes} min', { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
 };
 
 /** The three keys missed most. `error_keys` holds entries such as 'a:3', and ',:1' for the comma. */
@@ -16,7 +17,7 @@ const missedKeys = (scores) => {
     counts[key] = (counts[key] || 0) + Number(entry.slice(2));
   });
   return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3)
-    .map(([key]) => (key === ' ' ? 'Space' : key.toUpperCase()));
+    .map(([key]) => (key === ' ' ? t('Space') : key.toUpperCase()));
 };
 
 /** Numbers about a chapter. `scores` has the best try of each passage that was typed. */
@@ -30,14 +31,14 @@ const ChapterSummary = ({ scores, passages }) => {
       <StatList
         className="stats-bar"
         stats={[
-          ['Speed', `${average(scores.map(({ score }) => score))} WPM`],
-          ['Accuracy', `${average(scores.map(({ accuracy }) => accuracy))}%`],
-          ['Typing Time', timeText(seconds)],
-          ['Passages Typed', scores.length, <span key="of" className="goal">of {passages.length}</span>],
-          missed.length > 0 && ['Most Missed Keys', missed.join(' ')],
+          [t('Speed'), wpm(average(scores.map(({ score }) => score)))],
+          [t('Accuracy'), percent(average(scores.map(({ accuracy }) => accuracy)))],
+          [t('Typing Time'), timeText(seconds)],
+          [t('Passages Typed'), scores.length, <span key="of" className="goal">{t('of {total}', { total: passages.length })}</span>],
+          missed.length > 0 && [t('Most Missed Keys'), missed.join(' ')],
         ]}
       />
-      <p className="results-note">From your best try of each passage.</p>
+      <p className="results-note">{t('From your best try of each passage.')}</p>
     </>
   );
 };

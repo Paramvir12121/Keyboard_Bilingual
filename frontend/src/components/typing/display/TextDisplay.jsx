@@ -3,11 +3,14 @@ import { Button, Card } from 'react-bootstrap';
 import Icon from '../../common/Icon';
 import TypingInput from './TypingInput';
 import { keepInView } from './keepInView';
+import useCapsLock from '../useCapsLock';
+import { t } from '../../../i18n/language';
 
 /** `onTogglePause` is only there where the clock can be stopped. */
 const TextDisplay = ({
   displayText, cursorIndex, isWrongKey, onType, seconds, size = 'medium', hint, fieldLabel, paused, onTogglePause,
 }) => {
+  const capsLock = useCapsLock();
   const textRef = useRef(null);
   const [cursorPosition, setCursorPosition] = useState({ left: 0, top: 0 });
   const [cursorWidth, setCursorWidth] = useState(0);
@@ -100,21 +103,22 @@ const TextDisplay = ({
           <p style={{ visibility: started ? 'hidden' : 'visible' }}>
             {hint || (
               <>
-                <span className="touch-only">Tap the text to open your keyboard. </span>
-                The clock starts with your first letter.
+                <span className="touch-only">{t('Tap the text to open your keyboard.')} </span>
+                {t('The clock starts with your first letter.')}
               </>
             )}
           </p>
-          {started && <p>{paused ? `Paused at ${seconds} sec. Type on or press Play.` : `Time: ${seconds} sec`}</p>}
+          {started && <p>{t(paused ? 'Paused at {seconds} sec. Type on or press Play.' : 'Time: {seconds} sec', { seconds })}</p>}
+          <p className={`caps-lock ${capsLock ? 'on' : ''}`} role="status">{capsLock ? t('Caps Lock is on') : t('Caps Lock is off')}</p>
           {onTogglePause && (
             <Button
               variant="secondary"
               className="pause-button"
-              title={`${paused ? 'Play' : 'Pause'} (Esc)`}
+              title={`${paused ? t('Play') : t('Pause')} (Esc)`}
               style={{ visibility: started ? 'visible' : 'hidden' }}
               onClick={handlePauseButton}
             >
-              <Icon name={paused ? 'play' : 'pause'} /> {paused ? 'Play' : 'Pause'}
+              <Icon name={paused ? 'play' : 'pause'} /> {paused ? t('Play') : t('Pause')}
             </Button>
           )}
         </div>

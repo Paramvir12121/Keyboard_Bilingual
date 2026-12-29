@@ -13,6 +13,7 @@ import NotFoundPage from './pages/errors/NotFoundPage';
 import LandingPage from './pages/introPages/LandingPage';
 import ROUTES from "./Routes";  // Import the routes
 import { legalReady } from './pages/legal/details';
+import { startLanguage, useLanguage } from './i18n/language';
 
 /**
  * A page that is only downloaded when someone opens it. App.jsx shows the title in the browser tab,
@@ -74,8 +75,7 @@ const router = createBrowserRouter([
   },
 ]);
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  // <React.StrictMode>
-    <RouterProvider router={router} />
-  // </React.StrictMode>
-);
+// In another language, everything is built anew: the words aren't state that React knows of
+const Website = () => <RouterProvider key={useLanguage()} router={router} />;
+
+startLanguage().finally(() => ReactDOM.createRoot(document.getElementById('root')).render(<Website />));

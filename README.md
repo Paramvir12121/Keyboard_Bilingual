@@ -151,7 +151,9 @@ python run.py
 
 Run the backend tests with `pip install -r requirements-dev.txt` and `pytest`. They need no AWS, Stripe or Supabase access.
 
-The stories in `frontend/public/story-texts` are made by `frontend/scripts/build_stories.py` from Project Gutenberg's text files of books whose copyright has ended. `frontend/public/words.txt` comes from the SCOWL word lists; `words-copyright.txt` next to it has to stay.
+The stories in `frontend/public/story-texts` are made by `frontend/scripts/build_stories.py` from Project Gutenberg's text files of books whose copyright has ended. `frontend/public/words.txt` comes from the SCOWL word lists; `words-fr.txt` comes from the npm package an-array-of-french-words. The two copyright files next to them have to stay.
+
+The website's French is in `frontend/src/i18n/fr.json`, by its English text. `node scripts/check_french.mjs` in `frontend` lists texts that have no French yet.
 
 On Supabase, `setup_database.py` also runs `supabase_rls.sql`, which stops the tables from being readable through Supabase's public API.
 

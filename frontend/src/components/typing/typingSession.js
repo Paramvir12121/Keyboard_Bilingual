@@ -1,4 +1,5 @@
 // The rules of a typing session, kept apart from the screen.
+import { canType, strokesFor, typeable, withAccent, withoutAccent } from '../keyboard/keyboardLayouts';
 
 /** Lessons are stored with spaces between the words; older ones with commas. */
 export const lessonWords = (words = '') =>
@@ -19,8 +20,12 @@ export const lessonText = ({ words, subtopic }) => {
   return (subtopic === 'Mindful' ? inOrder : shuffled(inOrder)).join(' ');
 };
 
-export const newSession = (text) => ({
-  text,
+/** A text for a layout. Without `accentsRequired`, e counts for é, as it always does where there is no é. */
+export const newSession = ({ text, layout, accentsRequired = true }) => ({
+  text: typeable(text, layout),
+  layout,
+  accentsRequired,
+  accent: '', // typed, and waiting for its letter
   cursor: 0,
   isWrong: false,
   typed: 0,
@@ -43,13 +48,36 @@ export const resume = (session, time) => {
   return { ...session, pausedAt: null, startedAt: session.startedAt + paused, times: session.times.map((at) => at + paused) };
 };
 
-/** Called for each typed character. The clock starts with the first and stops with the last. */
-export const typeCharacter = (session, { character, time }) => {
-  if (session.endedAt !== null) return session;
-  const expected = session.text[session.cursor];
-  const next = { ...session, typed: session.typed + 1, startedAt: session.startedAt ?? time };
+/** What the user has to type now: e for é, if the accent isn't required or the layout doesn't have it. */
+export const wantedCharacter = ({ text, cursor, layout, accentsRequired }) => {
+  const character = text[cursor];
+  return !character || (accentsRequired && canType(character, layout)) ? character : withoutAccent(character);
+};
 
-  if (character !== expected) {
+/** Whether what was typed is right. `accent` is what came before it, for accents that take two keys. */
+const isRight = (session, character) => {
+  const { accent } = session;
+  const shown = session.text[session.cursor];
+  const expected = wantedCharacter(session);
+  if (character === expected || character === shown) return true;
+  if (!accent) return false;
+  // The computer may have put the two together already. A wrong accent has been counted, so it is forgiven.
+  return withAccent(accent, character) === shown || (session.isWrong && withoutAccent(character) === expected);
+};
+
+/** Called for each typed character. The clock starts with the first and stops with the last. */
+export const typeCharacter = (session, { character, time, isDead = false }) => {
+  if (session.endedAt !== null) return session;
+  const expected = wantedCharacter(session);
+  if (session.accent && character === ' ' && expected !== ' ') return { ...session, accent: '' }; // changed their mind
+  const next = { ...session, accent: isDead ? character : '', startedAt: session.startedAt ?? time };
+  const isFirstOfTwo = isDead && strokesFor(expected, session.layout).length > 1
+    && withAccent(character, withoutAccent(expected)) === expected;
+  // Harmless where e counts for é: both are fine
+  if (isFirstOfTwo || (isDead && withAccent(character, expected) === session.text[session.cursor])) return { ...next, isWrong: false };
+  next.typed += 1;
+
+  if (!isRight(session, character)) {
     return {
       ...next,
       isWrong: true,
@@ -73,8 +101,11 @@ const measured = ({ length, seconds, typed, errors, ...rest }) => ({
   ...rest,
 });
 
-export const statsOf = ({ text, typed, errors, errorKeys, mistakes, times, startedAt, endedAt }) =>
-  measured({ length: text.length, seconds: (endedAt - startedAt) / 1000, typed, errors, errorKeys, mistakes, times, startedAt, text });
+export const statsOf = (session) => {
+  const { typed, errors, errorKeys, mistakes, times, startedAt, endedAt } = session;
+  const text = [...session.text].map((_, cursor) => wantedCharacter({ ...session, cursor })).join('');
+  return measured({ length: text.length, seconds: (endedAt - startedAt) / 1000, typed, errors, errorKeys, mistakes, times, startedAt, text });
+};
 
 const countKeys = (keys) => keys.reduce((counts, key) => ({ ...counts, [key]: (counts[key] || 0) + 1 }), {});
 

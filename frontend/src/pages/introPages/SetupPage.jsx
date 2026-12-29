@@ -6,9 +6,10 @@ import { getLessons } from '../../hooks/getLessons';
 import { errorText } from '../../hooks/errorText';
 import ROUTES from '../../Routes';
 import DetectLayout from '../../components/keyboard/DetectLayout';
-import { LAYOUTS } from '../../components/keyboard/keyboardLayouts';
+import { LAYOUTS, layoutName } from '../../components/keyboard/keyboardLayouts';
 import SubmitButton from '../../components/common/SubmitButton';
 import ErrorMessage from '../../components/common/ErrorMessage';
+import { t } from '../../i18n/language';
 
 const LayoutChoices = ({ name, question, help, value, onChange, showDescriptions, children }) => (
   <fieldset className={`layout-choices ${showDescriptions ? '' : 'names-only appear'}`}>
@@ -25,9 +26,9 @@ const LayoutChoices = ({ name, question, help, value, onChange, showDescriptions
             checked={value === layout.code}
             onChange={() => onChange(layout.code)}
           />
-          {layout.name}
+          {layoutName(layout.code)}
         </span>
-        {showDescriptions && <span>{layout.description}</span>}
+        {showDescriptions && <span>{t(layout.description)}</span>}
       </label>
     ))}
   </fieldset>
@@ -55,7 +56,7 @@ const SetupPage = ({ closeOverlay }) => {
       await updateSettings(newSettings);
     } catch (error) {
       console.error('Error updating settings:', error);
-      setError(`Your setup wasn't saved. ${errorText(error)}`);
+      setError(`${t("Your setup wasn't saved.")} ${errorText(error)}`);
       return;
     }
 
@@ -63,14 +64,14 @@ const SetupPage = ({ closeOverlay }) => {
       const data = await getLessons();
       const firstLesson = data.lessons.find((lesson) => lesson.keyboard_type === learningLayout);
       if (!firstLesson) {
-        setError('Your setup is saved, but there are no lessons for this layout yet.');
+        setError(t('Your setup is saved, but there are no lessons for this layout yet.'));
         return;
       }
       if (closeOverlay) closeOverlay();
       navigate(ROUTES.LESSON_PAGE(firstLesson.id));
     } catch (error) {
       console.error('Error fetching lessons:', error);
-      setError(`Your setup is saved, but the first lesson didn't open. ${errorText(error)}`);
+      setError(`${t("Your setup is saved, but the first lesson didn't open.")} ${errorText(error)}`);
     }
   };
 
@@ -84,13 +85,13 @@ const SetupPage = ({ closeOverlay }) => {
 
   return (
     <form className="setup" onSubmit={handleSubmit}>
-      {!closeOverlay && <h1>Set Up Your Keyboard Layouts</h1>}
+      {!closeOverlay && <h1>{t('Set Up Your Keyboard Layouts')}</h1>}
 
       {/* Step 1: Select Layout to Learn */}
       <LayoutChoices
         name="learning-layout"
-        question="Which layout do you want to learn?"
-        help="A layout decides which letter each key types. Coming from QWERTY, Colemak moves the fewest keys."
+        question={t('Which layout do you want to learn?')}
+        help={t('A layout decides which letter each key types. Coming from QWERTY, Colemak moves the fewest keys.')}
         value={learningLayout}
         onChange={setLearningLayout}
         showDescriptions
@@ -100,8 +101,8 @@ const SetupPage = ({ closeOverlay }) => {
       {learningLayout && (
         <LayoutChoices
           name="current-layout"
-          question="Which layout do you type on now?"
-          help="If the top row of letters starts with Q W E R T Y, choose QWERTY. You keep this keyboard as it is."
+          question={t('Which layout do you type on now?')}
+          help={t('If the top row of letters starts with Q W E R T Y, choose QWERTY. You keep this keyboard as it is.')}
           value={currentLayout}
           onChange={setCurrentLayout}
         >
@@ -112,7 +113,7 @@ const SetupPage = ({ closeOverlay }) => {
       {/* Step 3: Enter Typing Speed Goal */}
       {learningLayout && currentLayout && (
         <div className="appear">
-          <label htmlFor="speed-goal" className="setup-question">How fast do you want to type?</label>
+          <label htmlFor="speed-goal" className="setup-question">{t('How fast do you want to type?')}</label>
           <div className="speed-goal">
             <span>30</span>
             <input
@@ -122,15 +123,15 @@ const SetupPage = ({ closeOverlay }) => {
               max="100"
               value={speedGoal}
               step="5"
-              aria-valuetext={`${speedGoal} words per minute`}
+              aria-valuetext={t('{speedGoal} words per minute', { speedGoal })}
               onChange={(event) => setSpeedGoal(event.target.value)}
             />
             <span>100</span>
           </div>
-          <p>Your goal: {speedGoal} words per minute (WPM). You can change it in Settings at any time.</p>
+          <p>{t('Your goal: {speedGoal} words per minute (WPM). You can change it in Settings at any time.', { speedGoal })}</p>
 
           <ErrorMessage message={error} />
-          <SubmitButton loading={saving} loadingText="Saving..." className="">Start Your First Lesson</SubmitButton>
+          <SubmitButton loading={saving} loadingText={t('Saving...')} className="">{t('Start Your First Lesson')}</SubmitButton>
         </div>
       )}
     </form>

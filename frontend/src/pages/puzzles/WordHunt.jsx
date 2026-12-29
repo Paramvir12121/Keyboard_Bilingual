@@ -3,6 +3,7 @@ import Button from 'react-bootstrap/Button';
 import LetterInput from './LetterInput';
 import useLetters from './useLetters';
 import { fingerFor, newHunt } from './puzzles';
+import { getLanguage, t } from '../../i18n/language';
 
 /** Find words made of a few letters. */
 const WordHunt = ({ words, dictionary, layout, settings }) => {
@@ -17,7 +18,7 @@ const WordHunt = ({ words, dictionary, layout, settings }) => {
   const typeLetter = (letter) => {
     if (isOver) return;
     if (!letters.includes(letter)) {
-      setMessage(`${letter.toUpperCase()} isn't one of the letters.`);
+      setMessage(t("{letter} isn't one of the letters.", { letter: letter.toUpperCase() }));
     } else if (now.current.length < 15) {
       setTyped(now.current + letter);
       setMessage('');
@@ -27,12 +28,12 @@ const WordHunt = ({ words, dictionary, layout, settings }) => {
   const check = () => {
     if (isOver || !typed) return;
     setTyped('');
-    if (typed.length < 3) setMessage('Words need at least three letters.');
-    else if (found.includes(typed)) setMessage(`You already found “${typed}”.`);
-    else if (!dictionary.has(typed) && !answers.includes(typed)) setMessage(`“${typed}” isn't a word we know.`);
+    if (typed.length < 3) setMessage(t('Words need at least three letters.'));
+    else if (found.includes(typed)) setMessage(t('You already found “{typed}”.', { typed }));
+    else if (!dictionary.has(typed) && !answers.includes(typed)) setMessage(t("“{typed}” isn't a word we know.", { typed }));
     else {
       setFound([...found, typed]);
-      setMessage(found.length + 1 === goal ? `“${typed}”. You reached ${goal} words. Go on, or take new letters.` : `“${typed}” counts.`);
+      setMessage(found.length + 1 === goal ? t('“{typed}”. You reached {goal} words. Go on, or take new letters.', { typed, goal }) : t('“{typed}” counts.', { typed }));
     }
   };
 
@@ -49,14 +50,14 @@ const WordHunt = ({ words, dictionary, layout, settings }) => {
   return (
     <>
       <p>
-        Find {goal} words with these letters. Each word needs at least three letters, and you can use a letter more than
-        once. Press Enter after each word.
+        {t('Find {goal} words with these letters. Each word needs at least three letters, and you can use a letter more than once. Press Enter after each word.', { goal })}
+        {getLanguage() === 'fr' && ` ${t("Accents don't count.")}`}
       </p>
       <LetterInput
         settings={settings}
         layout={layout}
         letters={letters.join('')}
-        label="Type a word here, then press Enter"
+        label={t('Type a word here, then press Enter')}
         onLetter={typeLetter}
         onDelete={() => setTyped(now.current.slice(0, -1))}
         onEnter={isOver ? startOver : check}
@@ -64,19 +65,19 @@ const WordHunt = ({ words, dictionary, layout, settings }) => {
           <>
             <p className="puzzle-message" role="status">{message}</p>
             <div className="button-row">
-              {!isOver && <Button onClick={check} disabled={!typed}>Check Word</Button>}
-              {!isOver && <Button variant="secondary" onClick={() => { setIsOver(true); setTyped(''); setMessage(''); }}>Show More Words</Button>}
-              <Button variant={isOver ? 'primary' : 'secondary'} onClick={startOver}>New Letters</Button>
-              <span>{found.length} of {goal} found</span>
+              {!isOver && <Button onClick={check} disabled={!typed}>{t('Check Word')}</Button>}
+              {!isOver && <Button variant="secondary" onClick={() => { setIsOver(true); setTyped(''); setMessage(''); }}>{t('Show More Words')}</Button>}
+              <Button variant={isOver ? 'primary' : 'secondary'} onClick={startOver}>{t('New Letters')}</Button>
+              <span>{t('{count} of {goal} found', { count: found.length, goal })}</span>
             </div>
-            {found.length > 0 && <p className="found-words"><strong>Found:</strong> {found.join(', ')}</p>}
+            {found.length > 0 && <p className="found-words"><strong>{t('Found:')}</strong> {found.join(', ')}</p>}
             {isOver && missing.length > 0 && (
-              <p className="found-words"><strong>Also possible:</strong> {missing.slice(0, 20).join(', ')}</p>
+              <p className="found-words"><strong>{t('Also possible:')}</strong> {missing.slice(0, 20).join(', ')}</p>
             )}
           </>
         )}
       >
-        <p className="visually-hidden">Letters: {letters.join(' ').toUpperCase()}. Typed: {typed || 'nothing yet'}.</p>
+        <p className="visually-hidden">{t('Letters: {letters}. Typed: {typed}.', { letters: letters.join(' ').toUpperCase(), typed: typed || t('nothing yet') })}</p>
         <ul className="hunt-letters" aria-hidden="true">
           {letters.map((letter) => (
             <li key={letter} style={{ backgroundColor: fingerFor(letter, layout).color }}>{letter.toUpperCase()}</li>

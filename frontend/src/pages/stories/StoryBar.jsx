@@ -2,6 +2,7 @@ import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import { PASSAGE_LENGTHS, passagesAtOnce } from './passageLength';
 import { isFinished, isSame, percentDone, placeName, previousPlace, nextPlace } from './storyPlace';
+import { percent, t, wpm } from '../../i18n/language';
 
 const averageOf = (scores, name) => Math.round(scores.reduce((sum, score) => sum + score[name], 0) / scores.length);
 
@@ -37,39 +38,43 @@ const StoryBar = ({ story, place, saved, scores, scoreError, length, part, onGoT
   return (
     <div className="story-bar">
       {story.chapters.length > 1 && (
-        <Choice id="chapter" label="Chapter" value={chapter} onChange={(value) => onGoTo({ chapter: Number(value), passage: 0 })}>
+        <Choice id="chapter" label={t('Chapter')} value={chapter} onChange={(value) => onGoTo({ chapter: Number(value), passage: 0 })}>
           {story.chapters.map(({ title }, index) => <option key={index} value={index}>{title}</option>)}
         </Choice>
       )}
-      <Choice id="passage" label="Passage and Best Score" value={passage} onChange={(value) => onGoTo({ chapter, passage: Number(value) })}>
+      <Choice id="passage" label={t('Passage and Best Score')} value={passage} onChange={(value) => onGoTo({ chapter, passage: Number(value) })}>
         {Array.from({ length: count }, (_, index) => (
           <option key={index} value={index}>
-            {index + 1}{scores[index] && ` (${scores[index].score} WPM, ${scores[index].accuracy}%)`}
+            {index + 1}{scores[index] && ` (${wpm(scores[index].score)}, ${percent(scores[index].accuracy)})`}
           </option>
         ))}
       </Choice>
-      <Choice id="passage-length" label="Passage Length" value={length} onChange={onLength}>
-        {PASSAGE_LENGTHS.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+      <Choice id="passage-length" label={t('Passage Length')} value={length} onChange={onLength}>
+        {PASSAGE_LENGTHS.map(([code, name]) => <option key={code} value={code}>{t(name)}</option>)}
       </Choice>
       <div className="button-row">
-        <Button variant="secondary" disabled={!previous} onClick={() => onGoTo(previous)}>Previous</Button>
-        <Button variant="secondary" disabled={isFinished(story, next)} onClick={() => onGoTo(next)}>Next</Button>
+        <Button variant="secondary" disabled={!previous} onClick={() => onGoTo(previous)}>{t('Previous')}</Button>
+        <Button variant="secondary" disabled={isFinished(story, next)} onClick={() => onGoTo(next)}>{t('Next')}</Button>
         {/* Last, so that the other two stay where they are */}
         {!isSame(place, saved) && !isFinished(story, saved) && (
-          <Button variant="secondary" onClick={() => onGoTo(saved)}>Back to {placeName(story, saved, chapter)}</Button>
+          <Button variant="secondary" onClick={() => onGoTo(saved)}>{t('Back to {place}', { place: placeName(story, saved, chapter) })}</Button>
         )}
       </div>
       <p className="story-progress">
-        {last > passage ? `Passages ${passage + 1} to ${last + 1}` : `Passage ${passage + 1}`} of {count}
-        {part[1] > 1 && `, part ${part[0]} of ${part[1]}`}
-        <span>{percentDone(story, isFinished(story, saved) ? place : saved)}% of the story</span>
+        {last > passage
+          ? t('Passages {first} to {last} of {count}', { first: passage + 1, last: last + 1, count })
+          : t('Passage {number} of {count}', { number: passage + 1, count })}
+        {part[1] > 1 && t(', part {number} of {count}', { number: part[0], count: part[1] })}
+        <span>{t('{share} of the story', { share: percent(percentDone(story, isFinished(story, saved) ? place : saved)) })}</span>
         {allScores.length > 0 && (
           <span>
-            {story.chapters.length > 1 ? 'Chapter average' : 'Average'}: {averageOf(allScores, 'score')} WPM, {averageOf(allScores, 'accuracy')}% accuracy
-            {' '}({allScores.length} {allScores.length === 1 ? 'passage' : 'passages'})
+            {t(story.chapters.length > 1 ? 'Chapter average: {speed}, {accuracy} accuracy' : 'Average: {speed}, {accuracy} accuracy', {
+              speed: wpm(averageOf(allScores, 'score')), accuracy: percent(averageOf(allScores, 'accuracy')),
+            })}
+            {' '}({allScores.length === 1 ? t('1 passage') : t('{count} passages', { count: allScores.length })})
           </span>
         )}
-        {scoreError && <span>We couldn&apos;t load your scores for this chapter.</span>}
+        {scoreError && <span>{t("We couldn't load your scores for this chapter.")}</span>}
       </p>
     </div>
   );

@@ -1,8 +1,23 @@
 import { useEffect, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import { closestLayout, layoutFromKeys, layoutName } from './keyboardLayouts';
+import { t } from '../../i18n/language';
 
-const KEYS = 5; // the left hand's keys on the middle row are different on every layout
+const KEYS = 5; // the left hand's keys on the middle row are different on every layout but the kinds of QWERTY
+
+/**
+ * What the keys mean so far: { found }, or { question } if it takes another one. On Canadian keyboards, the
+ * key next to the right Shift types É. The two kinds differ on the second key after L.
+ */
+const next = (keys) => {
+  const found = layoutFromKeys(keys.slice(0, KEYS).join(''));
+  if (found?.layout !== 'qwerty') return { found };
+  const [slash, quote] = keys.slice(KEYS);
+  if (!slash) return { question: 'Now press the key left of the right Shift key.' };
+  if (slash !== 'é') return { found };
+  if (!quote) return { question: 'Now press the second key to the right of L.' };
+  return { found: { layout: quote === 'è' ? 'canadamulti' : 'canada', isExact: true } };
+};
 
 /** What the browser says about each key: only Chrome, Edge and the like do, and only on computers. */
 const askBrowser = async () => {
@@ -20,25 +35,24 @@ const askBrowser = async () => {
  * is also offered after that.
  */
 const DetectLayout = ({ current, onDetect }) => {
-  const [typed, setTyped] = useState(null); // while the user presses the keys
+  const [typed, setTyped] = useState(null); // the keys, while the user presses them
   const [message, setMessage] = useState('');
 
   const show = (found) => {
     if (!found) {
-      setMessage("We couldn't tell. Is your computer set to another alphabet? Please choose from the list.");
+      setMessage(t("We couldn't tell. Is your computer set to another alphabet? Please choose from the list."));
       return;
     }
     const name = layoutName(found.layout);
     const isSame = found.layout === current;
-    setMessage(found.isExact
-      ? `Your keyboard types ${name}${isSame ? ', as chosen' : ''}.`
-      : `${name} is the closest to your keyboard.`);
+    const text = isSame ? 'Your keyboard types {name}, as chosen.' : 'Your keyboard types {name}.';
+    setMessage(t(found.isExact ? text : '{name} is the closest to your keyboard.', { name }));
     if (!isSame) onDetect(found.layout);
   };
 
   const startTyping = () => {
     setMessage('');
-    setTyped('');
+    setTyped([]);
   };
 
   const detect = async () => {
@@ -55,15 +69,17 @@ const DetectLayout = ({ current, onDetect }) => {
         event.stopPropagation(); // the setup can be in a dialog, which would close
         setTyped(null);
       }
-      if (event.key.length !== 1 || event.key === ' ') return;
+      const isDead = event.key === 'Dead'; // an accent that waits for its letter
+      if ((event.key.length !== 1 && !isDead) || event.key === ' ') return;
       event.preventDefault();
-      const keys = typed + event.key.toLowerCase();
-      if (keys.length < KEYS) {
+      const keys = [...typed, isDead ? 'Dead' : event.key.toLowerCase()];
+      const step = keys.length < KEYS ? { question: true } : next(keys);
+      if (step.question) {
         setTyped(keys);
         return;
       }
       setTyped(null);
-      show(layoutFromKeys(keys));
+      show(step.found);
     };
     window.addEventListener('keydown', handleKey, true); // before the dialog gets it
     return () => window.removeEventListener('keydown', handleKey, true);
@@ -73,14 +89,14 @@ const DetectLayout = ({ current, onDetect }) => {
     <div className="detect-layout">
       <div className="button-row">
         <Button variant="secondary" onClick={typed === null ? detect : () => setTyped(null)}>
-          {typed === null ? 'Detect My Keyboard' : 'Cancel'}
+          {typed === null ? t('Detect My Keyboard') : t('Cancel')}
         </Button>
-        {message && <Button variant="secondary" onClick={startTyping}>Check by Typing</Button>}
+        {message && <Button variant="secondary" onClick={startTyping}>{t('Check by Typing')}</Button>}
       </div>
       <p role="status">
-        {typed === null ? message : (
-          `Press the five keys to the right of Caps Lock, one after the other from left to right. ${typed.length} of ${KEYS} pressed.`
-        )}
+        {typed === null && message}
+        {typed?.length < KEYS && t('Press the five keys to the right of Caps Lock, one after the other from left to right. {count} of {total} pressed.', { count: typed.length, total: KEYS })}
+        {typed?.length >= KEYS && t(next(typed).question)}
       </p>
     </div>
   );

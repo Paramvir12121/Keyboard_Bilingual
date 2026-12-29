@@ -6,6 +6,7 @@ before it. setup_database.py writes them to the database.
 import re
 from itertools import permutations
 
+import french_texts
 from mindful_texts import BOTTOM_ROW_TEXTS, PRACTICE_TEXTS, ROW_FOCUS, ROW_TEXTS
 
 # The ten typing keys of the home, top and bottom row, from left to right.
@@ -16,14 +17,25 @@ LAYOUTS = {
     'colemakdh': ('arstgmneio', 'qwfpbjluy;', 'xcdvzkh,./'),
     'dvorak': ('aoeuidhtns', "',.pyfgcrl", ';qjkxbmwvz'),
     'workman': ('ashtgyneoi', 'qdrwbjfup;', 'zxmcvkl,./'),
+    'azerty': ('qsdfghjklm', 'azertyuiop', 'wxcvbn,;:!'),
+    'bepo': ('auie,ctsrn', 'bépoè^vdlj', "àyx.k'qghf"),
+    'canada': ('asdfghjkl;', 'qwertyuiop', 'zxcvbnm,.é'),
+    'canadamulti': ('asdfghjkl;', 'qwertyuiop', 'zxcvbnm,.é'),
+}
+# Further letters of a row, for the little fingers. Only BÉPO has any.
+MORE_KEYS = {'bepo': ('mç', 'zw', 'ê')}
+# Accents that aren't on the three rows, or take two keys
+ACCENT_KEYS = {
+    'azerty': 'éèçàùêâîôûëï', 'bepo': 'âîôû', 'canada': 'èàùçêâîôûëï', 'canadamulti': 'èàùçêâîôûëï',
 }
 LAYOUT_NAMES = {
-    'qwerty': 'QWERTY', 'colemak': 'Colemak', 'colemakdh': 'Colemak DH',
-    'dvorak': 'Dvorak', 'workman': 'Workman',
+    'qwerty': 'QWERTY', 'colemak': 'Colemak', 'colemakdh': 'Colemak DH', 'dvorak': 'Dvorak', 'workman': 'Workman',
+    'azerty': 'AZERTY', 'bepo': 'BÉPO', 'canada': 'Canadian French', 'canadamulti': 'Canadian Multilingual',
 }
+LANGUAGES = ('en', 'fr')  # as in LANGUAGES in frontend/src/i18n/language.js
 
 ROWS = ('Home Row', 'Top Row', 'Bottom Row')
-TOPICS = (*ROWS, 'Mindful Practice')
+TOPICS = (*ROWS, 'Accents', 'Mindful Practice')  # the website translates them
 # Which of the ten keys each part of a row teaches
 PARTS = {
     'Left Side': ('Left Four Keys', (0, 1, 2, 3)),
@@ -41,6 +53,10 @@ FINGERS = {
 PRACTICE_TITLES = tuple(title for title, _, _ in PRACTICE_TEXTS)
 # The order within Mindful Practice: posture first, then each hand, then attention
 MINDFUL_ORDER = (*PRACTICE_TITLES[:3], *(f'Finger by Finger, {hand} Hand' for hand in FINGERS), *PRACTICE_TITLES[3:])
+FRENCH_PRACTICE_TITLES = tuple(title for title, _, _ in french_texts.PRACTICE_TEXTS)
+FRENCH_MINDFUL_ORDER = (*FRENCH_PRACTICE_TITLES[:3],
+                        *(f'Doigt par doigt, main {hand}' for hand in french_texts.HANDS.values()),
+                        *FRENCH_PRACTICE_TITLES[3:])
 LESSON_LENGTH = 40  # words
 DIFFICULTIES = ('easy', 'medium', 'hard')
 
@@ -145,7 +161,17 @@ SPEED_TESTS = [
 ]
 
 
-def drills(keys, lengths):
+def keys_in_order(layout):
+    """Every key that lessons teach on a layout. An accented letter that takes two keys counts as one."""
+    keys = ''.join((*LAYOUTS[layout], *MORE_KEYS.get(layout, ()), ACCENT_KEYS.get(layout, '')))
+    return keys.replace('^', '')
+
+
+def words_of(language):
+    return french_texts.WORDS if language == 'fr' else WORDS
+
+
+def drills(keys, lengths, rude=RUDE):
     """Patterns such as 'as', 'asa' and 'asdf' that use nothing but the given keys."""
     patterns = {
         1: [key * 3 for key in keys] + [key * 2 for key in keys],
@@ -154,12 +180,19 @@ def drills(keys, lengths):
         4: [''.join(four) for four in permutations(keys, 4)],
     }
     return [text for length in lengths for text in patterns[length]
-            if not any(rude in text for rude in RUDE)]
+            if not any(bad in text for bad in rude)]
 
 
-def words_with(key, known):
+def rolls(row):
+    """Neighbouring keys in one go, there and back, for a row that makes no words: AZERTY's home row has no vowels."""
+    threes = [row[place:place + 3] for place in range(len(row) - 2)]
+    pairs = [left + right for left, right in zip(row, reversed(row)) if left != right]
+    return [text for three, pair in zip(threes, pairs) for text in (three, pair, three[::-1])] + [row[:4], row[-4:]] * 3
+
+
+def words_with(key, known, words=WORDS):
     """Real words that contain `key` and otherwise only use keys from `known`."""
-    typeable = [word for word in WORDS if set(word) <= known]
+    typeable = [word for word in words if set(word) <= known]
     if key.isalpha() or key == "'":
         return [word for word in typeable if key in word]
     longer = [word for word in typeable if len(word) > 2]
@@ -168,9 +201,9 @@ def words_with(key, known):
     return [word + key for word in longer]
 
 
-def real_words(focus, known, count, skip=()):
+def real_words(focus, known, count, skip=(), words=WORDS):
     """Up to `count` words that give every key in `focus` an equal turn."""
-    queues = [[word for word in words_with(key, known) if word not in skip] for key in focus]
+    queues = [[word for word in words_with(key, known, words) if word not in skip] for key in focus]
     # Different starting points, so that ';' and ',' don't both follow the same words
     queues = [queue[place * 7 % len(queue):] + queue[:place * 7 % len(queue)]
               for place, queue in enumerate(queues) if queue]
@@ -184,37 +217,135 @@ def real_words(focus, known, count, skip=()):
     return chosen
 
 
-def finger_words(keys, known, count):
+LETTERS = r"(?:[^\W\d_]|')+"
+
+
+def finger_words(keys, known, count, words=WORDS):
     """Up to `count` words that keep the finger of these keys busy, with every key in turn."""
     def share(word):
         return sum(character in keys for character in word) / len(word)
-    queues = [sorted((word for word in words_with(key, known) if len(word) > 2), key=share, reverse=True)
+    queues = [sorted((word for word in words_with(key, known, words) if len(word) > 2), key=share, reverse=True)
               for key in keys]
     chosen, used = [], set()
     while any(queues) and len(chosen) < count:
         for queue in queues:
             # 'pop', 'pop;' and 'pop/pip' count as the same word
-            while queue and used & set(re.findall("[a-z']+", queue[0])):
+            while queue and used & set(re.findall(LETTERS, queue[0])):
                 queue.pop(0)
             if queue and len(chosen) < count:
                 chosen.append(queue.pop(0))
-                used |= set(re.findall("[a-z']+", chosen[-1]))
+                used |= set(re.findall(LETTERS, chosen[-1]))
     return chosen
 
 
-def and_list(keys):
-    names = [key.upper() for key in keys]
-    return f"{' '.join(names[:-1])} and {names[-1]}"
+class English:
+    """What the lessons say. French has the same methods."""
+    code = 'en'
+    words = WORDS
+    rude = RUDE
+    layout_names = LAYOUT_NAMES
+    row_focus = ROW_FOCUS
+    row_texts = {**ROW_TEXTS, 'canada': ROW_TEXTS['qwerty'], 'canadamulti': ROW_TEXTS['qwerty']}
+    bottom_row_texts = BOTTOM_ROW_TEXTS
+    practice_texts = PRACTICE_TEXTS
+    mindful_order = MINDFUL_ORDER
+    speed_tests = SPEED_TESTS
+    accents = {}
+
+    @staticmethod
+    def list_of(keys):
+        names = [key.upper() for key in keys]
+        return f"{' '.join(names[:-1])} and {names[-1]}" if len(names) > 1 else names[0]
+
+    @staticmethod
+    def title(topic, part, number):
+        name = PARTS[part][0]
+        return f'{topic} {name} Lesson {number}' if name else f'Complete {topic} Lesson {number}'
+
+    @staticmethod
+    def mindful_title(topic, number):
+        return f'Mindful {topic} Lesson {number}'
+
+    first = 'Get to know {keys}.'
+    patterns = 'Longer patterns with {keys}.'
+    known = 'Words with {keys} and the keys you know.'
+    whole = 'The whole {row}, now with {keys}.'
+    all_of = 'Practice every key of the {row}.'
+
+    @staticmethod
+    def finger_title(hand):
+        return f'Finger by Finger, {hand} Hand'
+
+    @staticmethod
+    def finger_focus(hand):
+        return (f'From the little finger to the index finger of your {hand.lower()} hand. '
+                'Notice which finger moves, and let the others rest.')
+
+    @staticmethod
+    def row(topic):
+        return topic.lower()
 
 
-def layout_lessons(layout):
+class French(English):
+    code = 'fr'
+    words = french_texts.WORDS
+    rude = (*RUDE, *french_texts.RUDE)
+    layout_names = french_texts.LAYOUT_NAMES
+    row_focus = french_texts.ROW_FOCUS
+    row_texts = french_texts.ROW_TEXTS
+    bottom_row_texts = french_texts.BOTTOM_ROW_TEXTS
+    practice_texts = french_texts.PRACTICE_TEXTS
+    mindful_order = FRENCH_MINDFUL_ORDER
+    speed_tests = french_texts.SPEED_TESTS
+    accents = french_texts.ACCENTS
+
+    @staticmethod
+    def list_of(keys):
+        names = [key.upper() for key in keys]
+        return f"{' '.join(names[:-1])} et {names[-1]}" if len(names) > 1 else names[0]
+
+    @staticmethod
+    def title(topic, part, number):
+        row = french_texts.ROW_NAMES[topic]
+        if part == 'Complete':
+            return f'{row} complète, leçon {number}'
+        return f'{row}, {french_texts.PART_NAMES[part]}, leçon {number}'
+
+    @staticmethod
+    def mindful_title(topic, number):
+        return f'{french_texts.ROW_NAMES[topic]} en pleine conscience, leçon {number}'
+
+    first = 'Découvrez {keys}.'
+    patterns = 'Des enchaînements plus longs avec {keys}.'
+    known = 'Des mots avec {keys} et les touches que vous connaissez.'
+    whole = 'Toute la {row}, maintenant avec {keys}.'
+    all_of = 'Travaillez toutes les touches de la {row}.'
+
+    @staticmethod
+    def finger_title(hand):
+        return f'Doigt par doigt, main {french_texts.HANDS[hand]}'
+
+    @staticmethod
+    def finger_focus(hand):
+        return french_texts.FINGER_FOCUS.format(hand=french_texts.HANDS[hand])
+
+    @staticmethod
+    def row(topic):
+        return french_texts.ROW_NAMES[topic].lower()
+
+
+TEXTS = {'en': English, 'fr': French}
+
+
+def layout_lessons(layout, language='en'):
+    say = TEXTS[language]
     lessons = []
     known = set()
+    rows = LAYOUTS[layout]
+    more_keys = MORE_KEYS.get(layout, ('', '', ''))
 
     def add(topic, part, number, keys, difficulty, description, words):
-        name = PARTS[part][0]
-        add_titled(f'{topic} {name} Lesson {number}' if name else f'Complete {topic} Lesson {number}',
-                   topic, part, keys, difficulty, description, words)
+        add_titled(say.title(topic, part, number), topic, part, keys, difficulty, description, words)
 
     def add_titled(title, topic, part, keys, difficulty, description, words):
         lessons.append({
@@ -222,64 +353,97 @@ def layout_lessons(layout):
             'topic': topic,
             'subtopic': part,
             'keyboard_type': layout,
-            'description': f'{description} ({LAYOUT_NAMES[layout]})',
+            'language': language,
+            'description': f'{description} ({say.layout_names[layout]})',
             'keys': ' '.join(keys),
             'words': ' '.join(words),
             'difficulty': difficulty,
         })
 
-    for topic, row in zip(ROWS, LAYOUTS[layout]):
+    def find(focus, known, count, skip=()):
+        return real_words(focus, known, count, skip, say.words)
+
+    def patterns(keys, lengths):
+        return drills(keys, lengths, say.rude)
+
+    def on_layout(text):  # AZERTY needs Shift for the period
+        return text.rstrip('.').replace('.', ';') if '.' not in ''.join(rows) else text
+
+    for topic, row, more in zip(ROWS, rows, more_keys):
         for part in ('Left Side', 'Right Side', 'Middle'):
             keys = [row[position] for position in PARTS[part][1]]
             known |= set(keys)
-            add(topic, part, 1, keys, 'easy', f'Get to know {and_list(keys)}.', drills(keys, (1, 2, 3)))
-            add(topic, part, 2, keys, 'medium', f'Longer patterns with {and_list(keys)}.',
-                drills(keys, (4,)) + real_words(keys, set(keys), 12))
-            words = real_words(keys, known, LESSON_LENGTH)
+            names = say.list_of(keys)
+            add(topic, part, 1, keys, 'easy', say.first.format(keys=names), patterns(keys, (1, 2, 3)))
+            longer = patterns(keys, (4,)) + find(keys, set(keys), 12)
+            if len(longer) < 20:
+                longer += patterns(keys, (3,))
+            add(topic, part, 2, keys, 'medium', say.patterns.format(keys=names), longer)
+            words = find(keys, known, LESSON_LENGTH)
+            description = say.known if words else say.patterns
             if len(words) < 30:  # some keys, such as J K L ;, make few words
-                words += drills(keys, (3, 2))[:30 - len(words)]
+                words += patterns(keys, (3, 2))[:30 - len(words)]
             for key in keys:  # no word fits Q yet when U comes later
                 if not any(key in word for word in words):
-                    words = words[:-3] + [text for text in drills(keys, (3,)) if key in text][:3]
-            add(topic, part, 3, keys, 'hard', f'Words with {and_list(keys)} and the keys you know.', words)
+                    words = words[:-3] + [text for text in patterns(keys, (3,)) if key in text][:3]
+            add(topic, part, 3, keys, 'hard', description.format(keys=names), words)
 
+        # The two keys between the hands have not had a lesson of their own. ^ is no letter: see ACCENTS.
+        inner = [key for key in row[4:6] + more if key != '^']
+        row = [key for key in row + more if key != '^']
         known |= set(row)
-        # The two keys between the hands have not had a lesson of their own
-        first = real_words(row[4:6], known, LESSON_LENGTH // 2)
-        first += real_words(row, known, LESSON_LENGTH - len(first), skip=first)
-        add(topic, 'Complete', 1, row, 'medium',
-            f'The whole {topic.lower()}, now with {row[4].upper()} and {row[5].upper()}.', first)
-        second = real_words(row, known, LESSON_LENGTH, skip=first)
+        first = find(inner, known, LESSON_LENGTH // 2)
+        first += find(row, known, LESSON_LENGTH - len(first), skip=first)
+        second = find(row, known, LESSON_LENGTH, skip=first)
         if len(second) < 30:
-            second += real_words(row, known, 30 - len(second), skip=second)
-        add(topic, 'Complete', 2, row, 'hard', f'Practice every key of the {topic.lower()}.', second)
+            second += find(row, known, 30 - len(second), skip=second)
+        if len(first) < 20:  # no vowels, no words
+            first = patterns([row[3], *inner, row[6]], (3, 2, 4))[:LESSON_LENGTH]
+            second = rolls(''.join(row))
+        for words in (first, second):  # such as À in English
+            for key in row:
+                if not any(key in word for word in words):
+                    words += [key * 2, key + row[0] + key]
+        add(topic, 'Complete', 1, row, 'medium', say.whole.format(row=say.row(topic), keys=say.list_of(inner)), first)
+        add(topic, 'Complete', 2, row, 'hard', say.all_of.format(row=say.row(topic)), second)
 
-        texts = ROW_TEXTS[layout].get(topic, BOTTOM_ROW_TEXTS)
-        for number, (focus, text) in enumerate(zip(ROW_FOCUS[topic], texts), start=1):
-            add_titled(f'Mindful {topic} Lesson {number}', topic, MINDFUL, [key for key in row if key in text],
+        texts = say.row_texts[layout].get(topic) or [on_layout(text) for text in say.bottom_row_texts]
+        for number, (focus, text) in enumerate(zip(say.row_focus[topic], texts), start=1):
+            add_titled(say.mindful_title(topic, number), topic, MINDFUL, [key for key in row if key in text],
                        'easy', focus, text.split())
 
-    practice = {title: ('all', focus, text.split()) for title, focus, text in PRACTICE_TEXTS}
+    letters = known
+    for number, (title, keys, focus) in enumerate(say.accents.get(layout, ())):
+        known = known | set(keys)
+        words = find(keys, letters | set(keys), LESSON_LENGTH)
+        if len(words) < 20:  # ù is only in one word
+            others = find(sorted(key for key in letters if key.isalpha()), letters, 26)
+            words = [word for place, other in enumerate(others) for word in (words[place % len(words)], other)]
+        add_titled(title, 'Accents', 'Accents', keys, DIFFICULTIES[min(number, 1)], focus, words)
+
+    practice = {title: ('all', focus, on_layout(text).split()) for title, focus, text in say.practice_texts}
     for hand, fingers in FINGERS.items():
-        finger_keys = [[row[column] for row in LAYOUTS[layout] for column in columns] for columns in fingers]
-        practice[f'Finger by Finger, {hand} Hand'] = (
-            sum(finger_keys, []),
-            f'From the little finger to the index finger of your {hand.lower()} hand. '
-            'Notice which finger moves, and let the others rest.',
-            [word for keys in finger_keys for word in finger_words(keys, known, LESSON_LENGTH // 4)])
-    for title in MINDFUL_ORDER:
+        finger_keys = [[row[column] for row in rows for column in columns if row[column] != '^'] for columns in fingers]
+        practice[say.finger_title(hand)] = (
+            sum(finger_keys, []), say.finger_focus(hand),
+            [word for keys in finger_keys for word in finger_words(keys, letters, LESSON_LENGTH // 4, say.words)])
+    for title in say.mindful_order:
         keys, focus, words = practice[title]
-        add_titled(title, 'Mindful Practice', MINDFUL, [keys] if keys == 'all' else keys, 'easy', focus, words)
+        # Without the keys that this language doesn't use, such as É in English
+        keys = [keys] if keys == 'all' else [key for key in keys if key in ''.join(words)]
+        add_titled(title, 'Mindful Practice', MINDFUL, keys, 'easy', focus, words)
     return lessons
 
 
 def all_lessons():
-    lessons = [lesson for layout in LAYOUTS for lesson in layout_lessons(layout)]
-    for title, difficulty, description, words in SPEED_TESTS:
-        lessons.append({
-            'title': title, 'topic': 'Speed Test', 'subtopic': 'Common Words', 'keyboard_type': 'all',
-            'description': description, 'keys': 'all', 'words': words, 'difficulty': difficulty,
-        })
+    lessons = [lesson for language in LANGUAGES for layout in LAYOUTS for lesson in layout_lessons(layout, language)]
+    for language in LANGUAGES:
+        for title, difficulty, description, words in TEXTS[language].speed_tests:
+            lessons.append({
+                'title': title, 'topic': 'Speed Test', 'subtopic': 'Common Words', 'keyboard_type': 'all',
+                'language': language,
+                'description': description, 'keys': 'all', 'words': words, 'difficulty': difficulty,
+            })
     return lessons
 
 
@@ -287,6 +451,7 @@ def teaching_order(lesson):
     """Sort key: the order to take lessons in, whatever order they were added to the database."""
     def place(value, known_values):
         return known_values.index(value) if value in known_values else len(known_values)
+    accents = tuple(title for title, _, _ in french_texts.ACCENTS.get(lesson.keyboard_type, ()))
     return (lesson.keyboard_type == 'all', place(lesson.topic, TOPICS),
-            place(lesson.subtopic, tuple(PARTS)), place(lesson.title, MINDFUL_ORDER),
+            place(lesson.subtopic, tuple(PARTS)), place(lesson.title, (*MINDFUL_ORDER, *FRENCH_MINDFUL_ORDER, *accents)),
             place(lesson.difficulty, DIFFICULTIES), lesson.title, lesson.id)

@@ -13,6 +13,7 @@ import Cookies from 'js-cookie';
 import { Link } from 'react-router-dom';
 import ROUTES from '../Routes';
 import AuthCard from './AuthCard';
+import { forgetChoice, languageForLogin, rich, setLanguage, t } from '../i18n/language';
 
 const Login = () => {
     const [, setSignedIn] = useContext(Context);
@@ -33,9 +34,11 @@ const Login = () => {
 
         try {
             const api = baseApi();
-            const response = await api.post('/auth/login', { username: name, password }, { withCredentials: true });
+            const response = await api.post('/auth/login', { username: name, password, ...languageForLogin() }, { withCredentials: true });
             if (response.data) {
                 startLocalSession(response.data);
+                forgetChoice(); // the account has it now
+                await setLanguage(response.data.language);
                 setSignedIn(true);
                 // Back to the page that asked for the login (see ProtectedRoutes.jsx)
                 navigate(state?.returnTo || ROUTES.DASHBOARD, { replace: true });
@@ -54,13 +57,13 @@ const Login = () => {
     };
 
     return (
-        <AuthCard title="Log In">
+        <AuthCard title={t('Log In')}>
             {!error && <SuccessMessage message={state?.notice} />}
-            {!error && state?.returnTo && <p className="text-center">Please log in to continue.</p>}
+            {!error && state?.returnTo && <p className="text-center">{t('Please log in to continue.')}</p>}
             <Form onSubmit={handleSubmit}>
                 <FormField
                     id="username"
-                    label="Username"
+                    label={t('Username')}
                     required
                     autoComplete="username"
                     autoCapitalize="none"
@@ -70,7 +73,7 @@ const Login = () => {
                 />
                 <FormField
                     id="password"
-                    label="Password"
+                    label={t('Password')}
                     type="password"
                     required
                     autoComplete="current-password"
@@ -80,10 +83,10 @@ const Login = () => {
                 />
 
                 <ErrorMessage message={error} />
-                <SubmitButton loading={loading} loadingText="Logging in...">Log In</SubmitButton>
+                <SubmitButton loading={loading} loadingText={t('Logging in...')}>{t('Log In')}</SubmitButton>
                 <div className="text-center">
-                    <Link to={ROUTES.FORGOT_PASSWORD} className="d-block">Forgot your password?</Link>
-                    Don&apos;t have an account? <Link to={ROUTES.SIGNUP}>Sign Up</Link>
+                    <Link to={ROUTES.FORGOT_PASSWORD} className="d-block">{t('Forgot your password?')}</Link>
+                    {rich("Don't have an account? {link}", { link: <Link to={ROUTES.SIGNUP}>{t('Sign Up')}</Link> })}
                 </div>
             </Form>
         </AuthCard>

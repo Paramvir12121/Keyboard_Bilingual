@@ -11,6 +11,7 @@ import { errorText } from '../../hooks/errorText';
 import FormField from '../../components/common/FormField';
 import { cleanCode } from '../cleanCode';
 import Form from 'react-bootstrap/Form';
+import { t } from '../../i18n/language';
 
 const ConfirmEmail = () => {
     const [error, setError] = useState(''); // Error state
@@ -55,12 +56,12 @@ const ConfirmEmail = () => {
     };
 
     return (
-        <AuthCard title="Confirm Your Email">
+        <AuthCard title={t('Confirm Your Email')}>
             {message && <SuccessMessage message={message} />}
             <Form onSubmit={handleConfirmEmail}>
                 <FormField
                     id="username"
-                    label="Username"
+                    label={t('Username')}
                     required
                     autoComplete="username"
                     autoCapitalize="none"
@@ -69,8 +70,8 @@ const ConfirmEmail = () => {
                 />
                 <FormField
                     id="verificationCode"
-                    label="Verification Code"
-                    help="It's in the email we sent you. If it doesn't arrive within a few minutes, check your spam folder or request a new code."
+                    label={t('Verification Code')}
+                    help={t("It's in the email we sent you. If it doesn't arrive within a few minutes, check your spam folder or request a new code.")}
                     required
                     autoComplete="one-time-code"
                     inputMode="numeric"
@@ -80,8 +81,8 @@ const ConfirmEmail = () => {
                 <ErrorMessage message={error} />
 
                 <div className="d-flex justify-content-center gap-2 mt-3">
-                    <Button type="submit" size="sm" className="w-auto" disabled={sending}>Confirm Email</Button>
-                    <Button onClick={handleResendCode} size="sm" variant="secondary" className="w-auto" disabled={sending || !username.trim()}>Send a New Code</Button>
+                    <Button type="submit" size="sm" className="w-auto" disabled={sending}>{t('Confirm Email')}</Button>
+                    <Button onClick={handleResendCode} size="sm" variant="secondary" className="w-auto" disabled={sending || !username.trim()}>{t('Send a New Code')}</Button>
                 </div>
             </Form>
         </AuthCard>

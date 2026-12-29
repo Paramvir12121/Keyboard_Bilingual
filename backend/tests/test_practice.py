@@ -2,7 +2,7 @@ import pytest
 
 from conftest import PASSWORD
 from exts import db
-from lesson_data import LAYOUTS
+from lesson_data import LAYOUTS, keys_in_order
 from models import PracticeResult, StoryProgress
 from setup_database import create_missing, sync_lessons
 from test_security import rows
@@ -39,8 +39,20 @@ def test_words_only_use_keys_from_completed_lessons(learner):
 
 @pytest.mark.parametrize('layout', LAYOUTS)
 def test_every_beginner_has_enough_words(learner, layout):
-    learner.put('/settings/all', json={'user_learning_layout': layout})
+    learner.put('/settings/all', json={'user_learning_layout': layout, 'language': 'en'})
     assert len(learner.get('/practice/words').get_json()['words']) >= 30
+    learner.put('/settings/all', json={'language': 'fr'})
+    french = learner.get('/practice/words').get_json()
+    assert len(french['words']) >= 12 and 'histoire' in french['all_words']
+    assert set(''.join(french['words'])) <= set(french['keys'])
+    assert french['needs_top_row'] == (layout == 'azerty')
+
+
+def test_weak_accents_come_with_words_that_have_them(learner):
+    learner.put('/settings/all', json={'user_learning_layout': 'azerty', 'language': 'fr'})
+    learner.post('/practice/results', json={**SWITCH, 'layout': 'azerty', 'error_keys': {'é': 4}})
+    weak = learner.get('/practice/weak-keys').get_json()
+    assert weak['keys'] == [{'key': 'é', 'missed': 4}] and all('é' in word for word in weak['words'])
 
 
 def test_weak_keys_come_from_recent_results_and_drop_out_again(learner):
@@ -59,7 +71,7 @@ def test_weak_keys_come_from_recent_results_and_drop_out_again(learner):
 @pytest.mark.parametrize('layout', LAYOUTS)
 def test_every_key_can_be_practiced(learner, layout):
     learner.put('/settings/all', json={'user_learning_layout': layout})
-    for key in ''.join(LAYOUTS[layout]):
+    for key in keys_in_order(layout):
         learner.post('/practice/results', json={**SWITCH, 'layout': layout, 'error_keys': {key: 1}})
         words = learner.get('/practice/weak-keys').get_json()['words']
         assert len(words) >= 8
@@ -80,7 +92,7 @@ def test_results_belong_to_one_user_and_layout(learner, browser):
 
 
 @pytest.mark.parametrize('change', [
-    {'kind': 'other'}, {'kind': None}, {'layout': 'azerty'}, {'layout': ['qwerty']}, {'score': 999}, {'score': 'x'},
+    {'kind': 'other'}, {'kind': None}, {'layout': 'maltron'}, {'layout': ['qwerty']}, {'score': 999}, {'score': 'x'},
     {'accuracy': 101}, {'slowdown': -1}, {'error_keys': 'x'}])
 def test_impossible_results_are_refused(app, learner, change):
     assert learner.post('/practice/results', json={**SWITCH, **change}).status_code == 400
