@@ -12,21 +12,15 @@ from sqlalchemy.exc import IntegrityError
 
 from exts import db
 from lesson_data import LAYOUTS, WORDS, finger_words
-from models import Lesson, PracticeResult, Setting, StoryProgress, UserLesson
+from models import Lesson, PracticeResult, StoryProgress, UserLesson
 from namespaces.auth import login_required
-from namespaces.lessons import bounded_number, error_keys_to_list, error_keys_to_text
+from namespaces.lessons import bounded_number, error_keys_to_list, error_keys_to_text, learning_layout
 
 practice_ns = Namespace('practice', description='Practice besides lessons.')
 
-KINDS = ('switch', 'weak', 'story')
+KINDS = {'switch': 'Switch Training', 'weak': 'Weak Keys', 'story': 'Story'}
 RECENT_RESULTS = 30  # weak keys come from these, so a key you have learned drops out again
 WEAK_KEYS = 4
-
-
-def learning_layout(user_id):
-    settings = Setting.query.filter_by(user_id=user_id).first()
-    layout = settings.user_learning_layout if settings else 'qwerty'
-    return layout if layout in LAYOUTS else 'qwerty'
 
 
 def known_keys(user_id, layout):
@@ -60,6 +54,35 @@ def missed_keys(user_id, layout):
     return counts.most_common()
 
 
+def lesson_history(user_id):
+    """Everything typed in lessons and speed tests, oldest first."""
+    rows = (db.session.query(UserLesson, Lesson.title, Lesson.keyboard_type)
+            .join(Lesson, UserLesson.lesson_id == Lesson.id)
+            .filter(UserLesson.user_id == user_id, UserLesson.score.isnot(None), UserLesson.completed_at.isnot(None))
+            .order_by(UserLesson.id).all())
+    # Speed tests are the same for every layout, and older results don't say which one it was: most
+    # likely that of the lesson before
+    layout = next((kind for _, _, kind in rows if kind != 'all'), None) or learning_layout(user_id)
+    history = []
+    for result, title, keyboard_type in rows:
+        layout = (result.user_learning_layout or layout) if keyboard_type == 'all' else keyboard_type
+        history.append({
+            'kind': 'lesson', 'name': title, 'layout': layout, 'date': result.completed_at,
+            'speed': result.score, 'accuracy': None if result.accuracy is None else round(result.accuracy),
+            'old_speed': None, 'error_keys': error_keys_to_list(result.error_keys),
+        })
+    return history
+
+
+def practice_history(user_id):
+    """Everything typed besides lessons, oldest first. `old_speed` is about the user's own keyboard."""
+    return [{
+        'kind': result.kind, 'name': KINDS[result.kind], 'layout': result.layout, 'date': result.created_at,
+        'speed': result.score, 'accuracy': result.accuracy, 'old_speed': result.old_score,
+        'error_keys': error_keys_to_list(result.error_keys),
+    } for result in PracticeResult.query.filter_by(user_id=user_id).order_by(PracticeResult.id)]
+
+
 def json_object():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
@@ -71,7 +94,7 @@ def new_result(data, kind):
     def optional(name, high):
         return None if data.get(name) is None else round(bounded_number(data, name, high))
     layout = data.get('layout')
-    if kind not in KINDS or layout not in tuple(LAYOUTS):  # a tuple: a list from the browser must not crash it
+    if kind not in tuple(KINDS) or layout not in tuple(LAYOUTS):  # a tuple: a list from the browser must not crash it
         practice_ns.abort(400, 'This result is not possible.')
     return PracticeResult(
         user_id=session['user_id'], kind=kind, layout=layout,
@@ -115,6 +138,17 @@ class WeakKeys(Resource):
             words.append((key * 3, key + other + key, other + key + other)[number // len(keys) % 3])
         return {'layout': layout, 'words': words,
                 'keys': [{'key': key, 'missed': count} for key, count in missed]}
+
+
+@practice_ns.route('/history')
+class History(Resource):
+    @login_required
+    def get(self):
+        """All results on all layouts, oldest first. The website calculates the statistics: it knows the
+        time zone, and so on which day something was."""
+        user_id = session['user_id']
+        history = sorted(lesson_history(user_id) + practice_history(user_id), key=lambda result: result['date'])
+        return [{**result, 'date': result['date'].isoformat() + 'Z'} for result in history]
 
 
 @practice_ns.route('/results')

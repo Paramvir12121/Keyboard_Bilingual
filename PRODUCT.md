@@ -17,7 +17,8 @@ You keep both layouts. You learn a new one without losing the one you already us
 
 ## Operating Context
 - Sign up, choose the layout to learn and the layout of the physical keyboard, then set a typing speed goal.
-- The dashboard leads with the next lesson, then what there is besides lessons, then statistics and all lessons grouped by topic. A lesson shows the text and an on-screen keyboard, followed by a results page.
+- The dashboard leads with the next lesson, then what there is besides lessons, then a short progress summary and all lessons grouped by topic. A lesson shows the text and an on-screen keyboard, followed by a results page that compares it with the last tries.
+- Stats are about one layout at a time and include all practice. They lead with the new layout next to the old one. No rankings, and no streaks that start over after a missed day.
 - Lessons are made for a physical keyboard. On a phone, tapping the text opens the phone's keyboard, which works but does not teach finger positions.
 
 ## Capabilities and Constraints

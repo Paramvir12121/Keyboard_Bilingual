@@ -6,6 +6,7 @@ import GoalReached from '../../common/GoalReached';
 import SaveError from '../../common/SaveError';
 import StatList from '../../common/StatList';
 import SingleKeyboard from '../../keyboard/SingleKeyboard';
+import EarlierTries, { comparedWithLast } from './EarlierTries';
 
 /** 'E' for a key missed once, 'E (3 times)' for more. */
 const nameAndCount = ([key, count]) => {
@@ -13,7 +14,7 @@ const nameAndCount = ([key, count]) => {
     return count > 1 ? `${name} (${count} times)` : name;
 };
 
-const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboardLayout, learningLayout, children }) => {
+const Results = ({ lessonId, stats, earlierSpeeds, speedGoal, accuracyGoal, showHeatmap, keyboardLayout, learningLayout, children }) => {
     const headingRef = useRef(null);
 
     const saver = useSave();
@@ -46,10 +47,16 @@ const Results = ({ lessonId, stats, speedGoal, accuracyGoal, showHeatmap, keyboa
                     <StatList
                         className="main-results"
                         stats={[
-                            ['Speed', `${speed} WPM`, <GoalReached key="speed" value={speed} goal={speedGoal} unit=" WPM" />],
+                            ['Speed', `${speed} WPM`, (
+                                <React.Fragment key="speed">
+                                    <GoalReached value={speed} goal={speedGoal} unit=" WPM" />
+                                    {earlierSpeeds.length > 0 && <span className="goal compared">{comparedWithLast(speed, earlierSpeeds)}</span>}
+                                </React.Fragment>
+                            )],
                             ['Accuracy', `${accuracy}%`, <GoalReached key="accuracy" value={accuracy} goal={accuracyGoal} unit="%" />],
                         ]}
                     />
+                    {earlierSpeeds.length > 0 && <EarlierTries speed={speed} earlier={earlierSpeeds} />}
                     <StatList
                         stats={[
                             ['Time', `${Math.round(stats.seconds)} sec`],

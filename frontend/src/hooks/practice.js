@@ -2,6 +2,9 @@ import baseApi from './baseApi';
 
 const get = async (path, config) => (await baseApi().get(path, config)).data;
 
+/** All results on all layouts, oldest first. components/stats/statistics.js makes sense of them. */
+export const getHistory = () => get('/practice/history');
+
 export const getPracticeWords = () => get('/practice/words');
 export const getWeakKeys = () => get('/practice/weak-keys');
 export const getPracticeResults = (kind) => get('/practice/results', { params: { kind } });

@@ -160,9 +160,7 @@ const Settings = () => {
                     ))}
                 </Group>
 
-                <Group title="Dashboard and Results">
-                    <SwitchRow {...bind('show_success_rate', 'show-success-rate', 'Show Average Accuracy')} />
-                    <SwitchRow {...bind('show_average_time', 'show-average-time', 'Show Average Time')} />
+                <Group title="Results">
                     <SwitchRow {...bind('enable_error_heatmap', 'error-heatmap', 'Mark Missed Keys on a Keyboard')} />
                 </Group>
 

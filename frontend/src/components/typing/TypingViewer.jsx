@@ -5,7 +5,7 @@ import TypingArea from './TypingArea';
 import { lessonText } from './typingSession';
 
 // Give this a new `key` to start over
-const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
+const TypingViewer = ({ lesson, settings, pathFor, earlierSpeeds, onRetake }) => {
   const [text] = useState(() => lessonText(lesson));
   const [stats, setStats] = useState(null);
   // Speed tests ("all") work on any layout; a lesson belongs to one, whatever Settings says
@@ -23,13 +23,14 @@ const TypingViewer = ({ lesson, settings, pathFor, onRetake }) => {
         <Results
           lessonId={lesson.id}
           stats={stats}
+          earlierSpeeds={earlierSpeeds}
           speedGoal={settings.typing_speed_goal}
           accuracyGoal={settings.accuracy_goal}
           showHeatmap={settings.enable_error_heatmap}
           keyboardLayout={settings.keyboard_layout}
           learningLayout={learningLayout}
         >
-          <ResultNavbar lesson={lesson} pathFor={pathFor} onRetake={onRetake} />
+          <ResultNavbar lesson={lesson} pathFor={pathFor} onRetake={() => onRetake(Math.round(stats.wpm))} />
         </Results>
       ) : (
         <TypingArea text={text} settings={settings} learningLayout={learningLayout} onFinish={setStats} />

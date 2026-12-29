@@ -1,14 +1,14 @@
 // Dashboard.jsx
 import { useEffect, useState } from 'react';
 import Button from 'react-bootstrap/Button';
-import Graphs from './components/Graphs';
 import MorePractice from './components/MorePractice';
 import NextLesson from './components/NextLesson';
+import ProgressSummary from './components/ProgressSummary';
 import LessonLists from '../lessons/LessonLists';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import { getLessons } from '../../hooks/getLessons';
-import { getStoryPlaces } from '../../hooks/practice';
+import { getHistory, getStoryPlaces } from '../../hooks/practice';
 import { getUserLesonData } from '../../hooks/getUserStats';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
@@ -17,10 +17,11 @@ import FirstLoginModal from './components/FirstLoginModal';
 const Dashboard = () => {
   const { fetchSettings } = useFetchSettings(false);
   const { data, error, reload } = useLoad(() => Promise.all([fetchSettings(), getUserLesonData(), getLessons(),
-    getStoryPlaces().catch(() => [])]));
+    // The dashboard is still useful without these
+    getStoryPlaces().catch(() => []), getHistory().catch(() => [])]));
   const [showFirstLoginModal, setShowFirstLoginModal] = useState(false);
   const [showSetupModal, setShowSetupModal] = useState(false);
-  const [userSettingsData, userTypingData, lessonData, storyPlaces] = data || [];
+  const [userSettingsData, userTypingData, lessonData, storyPlaces, history] = data || [];
 
   useEffect(() => {
     if (userTypingData?.length === 0) setShowFirstLoginModal(true);
@@ -39,7 +40,7 @@ const Dashboard = () => {
         )}
       </NextLesson>
       <MorePractice storyPlaces={storyPlaces} />
-      <Graphs userTypingData={userTypingData} userSettingsData={userSettingsData} />
+      <ProgressSummary history={history} settings={userSettingsData} />
       <LessonLists lessonData={lessonData} userTypingData={userTypingData} />
 
       {/* FirstLoginMessage Modal */}

@@ -14,6 +14,7 @@ const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
   const { id } = useParams();
   const { fetchSettings } = useFetchSettings(false);
   const [attempt, setAttempt] = useState(1);
+  const [retakes, setRetakes] = useState({}); // the speeds since the page was loaded, by lesson
   const { data: loaded, error, reload } = useLoad(async () => {
     const [{ data: lesson }, settings] = await Promise.all([baseApi().get(`/lessons/${id}`), fetchSettings()]);
     return { lesson, settings };
@@ -36,6 +37,7 @@ const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
   if (!loaded) return <Loading />;
 
   const { lesson, settings } = loaded;
+  const retaken = retakes[lesson.id] || [];
   return (
     <div className="lesson-page">
       <h1>{lesson.title}</h1>
@@ -45,7 +47,11 @@ const LessonPage = ({ pathFor = ROUTES.LESSON_PAGE }) => {
         lesson={lesson}
         settings={settings}
         pathFor={pathFor}
-        onRetake={() => setAttempt(attempt + 1)}
+        earlierSpeeds={[...(lesson.earlier_speeds || []), ...retaken]}
+        onRetake={(speed) => {
+          setRetakes({ ...retakes, [lesson.id]: [...retaken, speed] });
+          setAttempt(attempt + 1);
+        }}
       />
     </div>
   );

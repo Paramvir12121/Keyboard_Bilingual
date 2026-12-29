@@ -8,7 +8,7 @@ from sqlalchemy.orm import joinedload
 from werkzeug.exceptions import HTTPException, NotFound, Unauthorized, Forbidden, BadRequest, InternalServerError
 
 from exts import db
-from lesson_data import teaching_order
+from lesson_data import LAYOUTS, teaching_order
 from models import Lesson, UserLesson, Setting
 from namespaces.auth import login_required
 
@@ -40,6 +40,7 @@ lesson_model = lessons_ns.model('Lesson', {
     # The lessons before and after it for the same layout, if any
     'previous_id': fields.Integer,
     'next_id': fields.Integer,
+    'earlier_speeds': fields.List(fields.Integer),  # the user's latest results in it, oldest first
 })
 
 lesson_completion_model = lessons_ns.model('LessonCompletion', {
@@ -98,6 +99,8 @@ def handle_errors(f):
     return decorated_function
 
 
+EARLIER_SPEEDS = 4  # shown next to a new result
+
 # What the website calls these numbers
 RESULT_NAMES = {'score': 'speed', 'completion_time': 'time', 'errors': 'number of mistakes'}
 
@@ -127,6 +130,19 @@ def error_keys_to_text(error_keys):
 def error_keys_to_list(text):
     """'a:2,,:1' -> ['a:2', ',:1']. A plain split(',') would tear the comma key apart."""
     return re.findall(r'(?:^|(?<=,))[^\n]:\d+(?=,|$)', text or '')
+
+def learning_layout(user_id):
+    settings = Setting.query.filter_by(user_id=user_id).first()
+    layout = settings.user_learning_layout if settings else 'qwerty'
+    return layout if layout in LAYOUTS else 'qwerty'
+
+def earlier_speeds(user_id, lesson):
+    """Speed tests are the same for every layout, so only those on the current one can be compared."""
+    results = db.session.query(UserLesson.score).filter_by(user_id=user_id, lesson_id=lesson.id)
+    if lesson.keyboard_type == 'all':
+        results = results.filter_by(user_learning_layout=learning_layout(user_id))
+    latest = results.filter(UserLesson.score.isnot(None)).order_by(UserLesson.id.desc()).limit(EARLIER_SPEEDS)
+    return [score for (score,) in latest][::-1]
 
 def results_of(user_id):
     """The user's results, oldest first, which the graphs and 'last 5' averages rely on."""
@@ -199,6 +215,7 @@ class LessonDetail(Resource):
             **lesson_to_dict(lesson),
             'previous_id': same_layout[position - 1].id if position > 0 else None,
             'next_id': same_layout[position + 1].id if position + 1 < len(same_layout) else None,
+            'earlier_speeds': earlier_speeds(session['user_id'], lesson),
         }
 
 @lessons_ns.route('/user_lesson/<int:lesson_id>')
@@ -210,7 +227,8 @@ class UserLessonCreate(Resource):
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             return {"message": "No data provided"}, 400
-        if not db.session.get(Lesson, lesson_id):
+        lesson = db.session.get(Lesson, lesson_id)
+        if not lesson:
             return {"message": "Lesson not found."}, 404
 
         # Results are measured in the browser, so they can be faked. These limits only
@@ -224,7 +242,9 @@ class UserLessonCreate(Resource):
             accuracy=bounded_number(data, 'accuracy', 100),
             attempts=round(bounded_number(data, 'attempts', 1000)),
             errors=round(bounded_number(data, 'errors', 100000)),
-            error_keys=error_keys_to_text(data.get('error_keys'))
+            error_keys=error_keys_to_text(data.get('error_keys')),
+            user_learning_layout=(learning_layout(session['user_id']) if lesson.keyboard_type == 'all'
+                                  else lesson.keyboard_type),
         )
         db.session.add(user_lesson)
         db.session.commit()

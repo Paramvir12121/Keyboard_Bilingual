@@ -987,31 +987,29 @@ input[type="range"], input[type="radio"] {
 
 .graphs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
   gap: var(--space-s);
   margin-top: var(--space-s);
+}
+
+/* The calendar takes what it needs, the graph the rest */
+@media (min-width: 992px) {
+  .graphs {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }
 
 .graph-card {
   padding: var(--space-m);
 }
 
-.graph-card + .graph-card {
-  margin-top: var(--space-s);
-}
-
-.graphs .graph-card {
-  margin: 0;
-}
-
 .graph-plot {
-  height: 240px;
+  height: 270px;
 }
 
-/* The graphs must not push the lessons off a phone's screen, upright or on its side */
+/* All of a graph must fit on a phone's screen, upright or on its side */
 @media (max-width: 767.98px), (max-height: 499.98px) {
   .graph-plot {
-    height: 150px;
+    height: 200px;
   }
 
   .graph-card {
@@ -1059,6 +1057,7 @@ input[type="range"], input[type="radio"] {
 .graph-header h2 {
   margin: 0;
   font-size: var(--text-m);
+  line-height: inherit;
 }
 
 .graph-goal::before {
@@ -1112,8 +1111,15 @@ input[type="range"], input[type="radio"] {
   stroke-width: 2;
 }
 
-.graph-crosshair {
-  stroke: var(--text-dim-color);
+.graph-result {
+  fill: var(--text-done-color);
+  opacity: 0.6;
+}
+
+.graph-chosen {
+  fill: none;
+  stroke: var(--text-color);
+  stroke-width: 2;
 }
 
 .graph-tooltip {
@@ -1131,6 +1137,178 @@ input[type="range"], input[type="radio"] {
 .graph-tooltip strong {
   display: block;
   color: var(--text-color);
+}
+
+/* What the marks of a graph mean */
+.graph-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-m);
+  margin: var(--space-s) 0 0;
+  color: var(--text-dim-color);
+  font-size: var(--text-s);
+}
+
+.graph-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.graph-key .line {
+  width: 1.5rem;
+  border-top: 2px solid var(--primary-color);
+}
+
+.graph-key .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--text-done-color);
+}
+
+.practice-days {
+  --day-size: min(1.6rem, (100vw - 9.5rem) / 10); /* ten weeks fit on the smallest phone */
+  display: grid;
+  grid-template-columns: auto;
+  grid-auto-columns: var(--day-size);
+  grid-template-rows: 1.6rem repeat(7, var(--day-size));
+  gap: 4px;
+  width: max-content;
+  color: var(--text-dim-color);
+  font-size: var(--text-s);
+  line-height: var(--day-size);
+}
+
+.practice-days span {
+  padding-right: var(--space-2xs);
+}
+
+.practice-days .month {
+  grid-row: 1;
+  grid-column-end: span 2;
+}
+
+.practice-days i, .practice-days-key i {
+  border-radius: var(--minor-border-radius);
+  background-color: var(--raised-color);
+}
+
+.practice-days-key i {
+  width: 1rem;
+  height: 1rem;
+}
+
+.practice-days .level-1, .practice-days-key .level-1 {
+  background-color: #14666B;
+}
+
+.practice-days .level-2, .practice-days-key .level-2 {
+  background-color: #0A8A91;
+}
+
+.practice-days .level-3, .practice-days-key .level-3 {
+  background-color: var(--primary-hover-color);
+}
+
+.practice-days .today {
+  outline: 2px solid var(--text-color);
+  outline-offset: 1px;
+}
+
+.stats-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  margin-bottom: var(--space-m);
+}
+
+.stats-header h1, .stats-header .topics {
+  margin: 0;
+}
+
+.layout-comparison {
+  margin-bottom: var(--space-l);
+}
+
+.layout-comparison h2, .progress-summary h2 {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  text-wrap: balance;
+}
+
+.layout-comparison h2 {
+  margin-bottom: var(--space-s);
+}
+
+.stats-bar dd {
+  font-size: var(--text-xl);
+}
+
+/* The new layout and the user's own */
+.speed-bars {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-xs) var(--space-s);
+  align-items: center;
+  margin: 0;
+}
+
+.speed-bars > div, .speed-bars dd {
+  display: contents;
+}
+
+.speed-bars dt {
+  font-weight: normal;
+}
+
+.speed-bar span {
+  display: block;
+  height: 1.75rem;
+  border-radius: 0 var(--minor-border-radius) var(--minor-border-radius) 0;
+  background-color: var(--primary-color);
+}
+
+.speed-bar .own {
+  background-color: var(--raised-hover-color);
+}
+
+.speed-value {
+  font-size: var(--text-l);
+  text-align: right;
+}
+
+/* On the dashboard */
+.progress-summary {
+  display: grid;
+  gap: var(--space-m) var(--space-xl);
+  align-items: center;
+  margin-bottom: var(--space-l);
+  padding: var(--space-m);
+  background-color: var(--tertiary-color);
+  border-radius: var(--std-border-radius);
+  box-shadow: var(--button-shadow);
+}
+
+.progress-summary p {
+  color: var(--text-dim-color);
+}
+
+.progress-summary p:empty {
+  display: none;
+}
+
+.progress-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+@media (min-width: 992px) {
+  .progress-summary {
+    grid-template-columns: 5fr 4fr;
+  }
 }
 
 /* <<<<<<<<<<< LESSON LIST >>>>>>>>>>>>> */
@@ -1661,6 +1839,43 @@ h1 + .topics {
 .main-results .goal {
   display: block;
   line-height: 1.5;
+}
+
+.main-results .compared {
+  color: var(--text-color);
+}
+
+/* The speeds of the latest tries at a lesson */
+.tries {
+  margin: 0 0 var(--space-m);
+}
+
+.tries figcaption {
+  color: var(--text-dim-color);
+}
+
+.tries ol {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tries li {
+  width: 2.25rem;
+}
+
+.tries li span {
+  display: block;
+  border-radius: var(--minor-border-radius) var(--minor-border-radius) 0 0;
+  background-color: var(--raised-hover-color);
+}
+
+.tries .now span {
+  background-color: var(--primary-color);
 }
 
 .result-navbar {
