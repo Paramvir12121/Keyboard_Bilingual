@@ -28,6 +28,7 @@ setting_model = settings_ns.model('Setting', {
     'passage_length': fields.String(default='medium'),
     'language': fields.String(default='en'),
     'accents_required': fields.Boolean(default=True),
+    'show_advice': fields.Boolean(default=True),
     'placement': fields.String(default=''),
 
     # Audio feedback
@@ -119,6 +120,7 @@ EDITABLE_SETTINGS = {
     'passage_length': one_of('short', 'medium', 'long'),
     'language': one_of(*LANGUAGES),
     'accents_required': boolean,
+    'show_advice': boolean,
     'placement': placement,
     'sounds_enabled': boolean,
     'key_press_sound': boolean,

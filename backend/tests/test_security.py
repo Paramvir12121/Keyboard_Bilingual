@@ -289,7 +289,7 @@ def test_first_settings_save_is_kept(alice):
 
 @pytest.mark.parametrize('change', [
     {'typing_speed_goal': ''}, {'typing_speed_goal': 10**30}, {'background_music_volume': 'nan'},
-    {'keyboard_layout': '<script>'}, {'show_keyboard': 'yes'}, {'key_hint': 'sometimes'}, {'passage_length': 'endless'}, {'sounds_enabled': 1}, {'custom_lessons': 'x'}, {'reminders_time': '99:99'},
+    {'keyboard_layout': '<script>'}, {'show_keyboard': 'yes'}, {'show_advice': 'no'}, {'key_hint': 'sometimes'}, {'passage_length': 'endless'}, {'sounds_enabled': 1}, {'custom_lessons': 'x'}, {'reminders_time': '99:99'},
 ])
 def test_bad_settings_are_rejected(alice, change):
     assert alice.put('/settings/all', json=change).status_code == 400
@@ -301,7 +301,9 @@ def test_sounds_and_hints_are_off_until_chosen(alice):
     # The page sends only what was changed
     alice.put('/settings/all', json={'typing_speed_goal': 70})
     alice.put('/settings/all', json={'key_hint': 'mistake'})
-    saved = alice.put('/settings/all', json={'sounds_enabled': True, 'show_own_letters': False}).get_json()
+    assert saved['show_advice'] is True
+    saved = alice.put('/settings/all', json={'sounds_enabled': True, 'show_own_letters': False, 'show_advice': False}).get_json()
+    assert saved['show_advice'] is False
     assert (saved['sounds_enabled'], saved['key_hint'], saved['show_own_letters']) == (True, 'mistake', False)
     assert saved['typing_speed_goal'] == 70
 

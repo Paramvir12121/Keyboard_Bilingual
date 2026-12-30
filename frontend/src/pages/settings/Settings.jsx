@@ -59,7 +59,7 @@ const Settings = () => {
 
     // An older version of the backend doesn't have these yet
     const settings = {
-        show_own_letters: true, key_hint: 'off', sounds_enabled: false, accents_required: true, language: getLanguage(), ...loaded, ...changes,
+        show_own_letters: true, key_hint: 'off', sounds_enabled: false, accents_required: true, show_advice: true, language: getLanguage(), ...loaded, ...changes,
     };
     const show = (name, value) => setChanges((previous) => ({ ...previous, [name]: value }));
 
@@ -145,6 +145,7 @@ const Settings = () => {
                 <Group title={t('While You Type')}>
                     <SelectRow {...bind('font_size', 'text-size', 'Text Size')} options={translated(TEXT_SIZES)} />
                     <SwitchRow {...bind('show_keyboard', 'show-keyboard', 'Show Keyboard')} help={t('Turn it off to type from memory. Word Puzzles always show it.')} />
+                    <SwitchRow {...bind('show_advice', 'show-advice', 'Show Advice Before Lessons')} help={t('Which fingers to use, with a picture of your hands.')} />
                     {settings.language === 'fr' && (
                         <SwitchRow {...bind('accents_required', 'accents', 'Accents Required')} help={t('When off, e also counts for é, è and ê.')} />
                     )}

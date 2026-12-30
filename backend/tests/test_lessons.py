@@ -340,7 +340,7 @@ def test_long_answers_are_compressed_for_browsers_that_ask(seeded, alice):
 
 def test_setup_adds_missing_columns_and_keeps_what_was_saved(app, alice):
     alice.put('/settings/all', json={'typing_speed_goal': 77})
-    new = ('show_own_letters', 'key_hint', 'sounds_enabled', 'passage_length', 'language', 'accents_required', 'placement')
+    new = ('show_own_letters', 'key_hint', 'sounds_enabled', 'passage_length', 'language', 'accents_required', 'show_advice', 'placement')
     with app.app_context():
         for name in new:
             db.session.execute(db.text(f'ALTER TABLE settings DROP COLUMN {name}'))
@@ -348,5 +348,5 @@ def test_setup_adds_missing_columns_and_keeps_what_was_saved(app, alice):
         create_missing()
         create_missing()  # a second time changes nothing
     saved = alice.get('/settings/all').get_json()
-    assert [saved[name] for name in new] == [True, 'off', False, 'medium', 'en', True, '']
+    assert [saved[name] for name in new] == [True, 'off', False, 'medium', 'en', True, True, '']
     assert saved['typing_speed_goal'] == 77

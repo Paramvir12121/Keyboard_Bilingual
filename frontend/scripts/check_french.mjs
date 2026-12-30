@@ -16,7 +16,8 @@ const ENGLISH_ONLY = ['pages/legal', 'testComponents']; // not shown yet, or nev
 
 // Constants that hold texts for t
 const DECLARED = ['FIELDS', 'PASSWORD_RULES', 'PASSWORD_ERROR', 'PAGES', 'NAMES', 'TOPIC_HELP', 'features', 'activities',
-  'TEXT_SIZES', 'KEY_HINTS', 'GOALS', 'SOUNDS', 'PUZZLES', 'SORTINGS', 'PASSAGE_LENGTHS', 'LAYOUTS'];
+  'TEXT_SIZES', 'KEY_HINTS', 'GOALS', 'SOUNDS', 'PUZZLES', 'SORTINGS', 'PASSAGE_LENGTHS', 'LAYOUTS',
+  'HANDS', 'FINGER_NAMES', 'WHERE', 'tipFor'];
 const isText = (text) => /[A-Za-z]{2}/.test(text) && (/ /.test(text) || /^[A-Z]/.test(text));
 
 const wanted = new Map(); // text -> where

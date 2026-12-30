@@ -100,6 +100,7 @@ class Setting(db.Model):
     passage_length = db.Column(db.String(20), nullable=False, default='medium', server_default='medium')  # of stories
     language = db.Column(db.String(5), nullable=False, default='en', server_default='en')  # of the website and its lessons
     accents_required = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())  # or e counts for é
+    show_advice = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())  # the hands before a lesson
     # Where the lessons start, as the placement test found: 'colemak:Top Row'. '-' for someone who skipped it, '' before it
     placement = db.Column(db.String(100), nullable=False, default='', server_default='')
 

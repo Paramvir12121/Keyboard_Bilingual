@@ -49,6 +49,7 @@ The application uses a relational database with the following key models:
 - **Word Puzzles** - Find words from the fingers that type them, or from a few letters
 - **Placement Test** - Up to a minute of typing at the first login finds the lesson to start with; it can be skipped
 - **Capitals, Numbers, Punctuation and Letter Groups** - Lessons after the three rows, on every layout
+- **Advice Before Each Lesson** - Drawn hands show which finger presses which key, with a tip for the lesson. Can be turned off in Settings
 - **New Keys First** - Before a lesson with new keys, each one is shown with its finger and pressed a few times
 - **Mastered Lessons** - A lesson is mastered at your accuracy goal; after many mistakes, the results suggest what to practice
 - **Mindful Lessons** - Calm texts to type slowly, with attention to breath, posture and each finger, for every layout

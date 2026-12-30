@@ -2100,6 +2100,175 @@ h1 + .topics {
   text-wrap: balance;
 }
 
+/* Before a lesson: which fingers it needs */
+.hands {
+  display: block;
+  width: 100%;
+}
+
+.hand-edge {
+  fill: none;
+  stroke: #A4AAAE;
+  stroke-width: 4.4; /* the inner half is covered */
+  stroke-linejoin: round;
+}
+
+.hand-lines {
+  fill: none;
+  stroke: #C9CED1;
+  stroke-opacity: 0.4;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.hand-nail {
+  fill: #fff;
+  fill-opacity: 0.2;
+  stroke: #fff;
+  stroke-opacity: 0.38;
+  stroke-width: 1.2;
+}
+
+.hand-cap text {
+  fill: var(--text-color);
+  text-anchor: middle;
+}
+
+.advice-keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.advice-keys kbd {
+  min-width: 1.75em;
+  background-color: var(--raised-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 1em;
+  text-align: center;
+}
+
+.advice-card, .advice-strip {
+  border-radius: var(--std-border-radius);
+  background-color: var(--tertiary-color);
+}
+
+.advice-card {
+  padding: var(--space-m);
+}
+
+.advice-card h2 {
+  text-align: center;
+}
+
+.advice-card .hands {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.advice-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-s) var(--space-l);
+  max-width: 46rem;
+  margin: var(--space-s) auto var(--space-m);
+}
+
+.advice-card dt {
+  color: var(--primary-hover-color);
+  font-weight: normal;
+}
+
+.advice-card dd, .advice-card dd p {
+  margin: 0;
+}
+
+.advice-card dd p + p {
+  margin-top: var(--space-xs);
+}
+
+.advice-fingers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-m);
+  color: var(--text-dim-color);
+}
+
+.advice-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-s);
+}
+
+/* Folds up with the first key, so that the text and the keyboard fit on the screen */
+.advice-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.25s var(--ease-out), visibility 0.25s;
+}
+
+.advice-fold.closed {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+.advice-strip {
+  display: grid;
+  grid-template-columns: 19rem 1fr auto;
+  align-items: center;
+  gap: 0 var(--space-m);
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 var(--space-m);
+}
+
+.advice-strip .hands {
+  margin: var(--space-s) 0;
+}
+
+.advice-strip p {
+  margin: 0;
+  color: var(--text-dim-color);
+}
+
+.advice-strip .advice-title {
+  margin-bottom: var(--space-xs);
+  color: var(--text-color);
+  font-size: var(--text-l);
+}
+
+@media (max-width: 767px) {
+  .advice-card dl {
+    grid-template-columns: 1fr;
+    gap: var(--space-2xs);
+  }
+
+  .advice-card dd {
+    margin-bottom: var(--space-s);
+  }
+
+  .advice-strip {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .advice-strip .hands {
+    max-width: 11rem;
+    margin-bottom: 0;
+  }
+
+  .advice-strip .btn {
+    margin: var(--space-s) 0;
+  }
+
+  .advice-strip .advice-title {
+    font-size: var(--text-m);
+  }
+}
+
 /* Before a lesson: where a new key is */
 .new-keys h2:focus-visible {
   outline: none;
@@ -2117,7 +2286,7 @@ h1 + .topics {
 .key-help kbd {
   min-width: 3.5rem;
   padding: var(--space-xs);
-  color: var(--key-text-color);
+  color: var(--text-color);
   font-family: inherit;
   font-size: var(--text-xl);
   text-align: center;
