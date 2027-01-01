@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react';
+import { keepForLogin, send } from './unsaved';
 
 /**
  * Sends results to the server one after another, each only once. Goes on after the user has left the
  * page, so that a result isn't lost. SaveError shows what went wrong.
+ *
+ * `save` takes what savedLater returns, which also survives an expired login, or a function.
  */
 const useSave = () => {
   const queue = useRef([]);
@@ -15,13 +18,16 @@ const useSave = () => {
     setState((previous) => ({ ...previous, saving: true }));
     try {
       while (queue.current.length) {
-        await queue.current[0]();
+        const [next] = queue.current;
+        await (typeof next === 'function' ? next() : send(next));
         queue.current.shift();
       }
       setState({ error: null, saving: false });
     } catch (error) {
       console.error('Could not save:', error);
-      if (error.response?.status === 400) queue.current.shift(); // the server would refuse it again
+      const status = error.response?.status;
+      if ([400, 404].includes(status)) queue.current.shift(); // the server would refuse it again
+      if (status === 401) keepForLogin(queue.current.splice(0).filter((request) => typeof request !== 'function'));
       setState({ error, saving: false });
       // Only when nothing was sent, or it could be saved twice
       if (error.code === 'ERR_NETWORK') {

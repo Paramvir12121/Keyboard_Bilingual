@@ -1,37 +1,68 @@
-"""Creates any missing tables and indexes, brings the lessons up to date and closes the tables
+"""Creates any missing tables, columns and indexes, brings the lessons up to date and closes the tables
 to Supabase's public API. Safe to run again. deploy.sh runs it on Cloud Run before each new
 version of the backend.
 
     python setup_database.py
 
-It uses the same settings as the app. Lessons are matched by layout and title and changed in
-place, so results that users saved stay attached to them. If a lesson exists twice, which
+It uses the same settings as the app. Lessons are matched by language, layout and title and changed
+in place, so results that users saved stay attached to them. If a lesson exists twice, which
 happened when more than one of the old mock*.py scripts was run, the copies are merged and
 their results move to the one that stays. No results are deleted.
 """
 from collections import defaultdict
 from pathlib import Path
 
+from sqlalchemy.schema import CreateColumn, CreateIndex
+
 from exts import db
 from lesson_data import all_lessons
-from models import Lesson, UserLesson
+from models import Lesson, Setting, UserLesson
 
 
 def create_missing():
     db.create_all()  # leaves tables that exist as they are, also without a new index
+    add_missing_columns()
+    remove_second_settings()
     for table in db.metadata.tables.values():
         for index in table.indexes:
-            index.create(db.engine, checkfirst=True)
+            # Not checkfirst: SQLAlchemy can't see the indexes on lower(...) in every database
+            with db.engine.begin() as connection:
+                connection.execute(CreateIndex(index, if_not_exists=True))
+
+
+def add_missing_columns():
+    inspector = db.inspect(db.engine)
+    name_of = db.engine.dialect.identifier_preparer.format_table
+    with db.engine.begin() as connection:
+        for table in db.metadata.tables.values():
+            existing = {column['name'] for column in inspector.get_columns(table.name)}
+            for column in table.columns:
+                if column.name not in existing:
+                    definition = CreateColumn(column).compile(dialect=db.engine.dialect)
+                    connection.execute(db.text(f'ALTER TABLE {name_of(table)} ADD COLUMN {definition}'))
+
+
+def remove_second_settings():
+    """Two first requests at the same moment could each create settings for a user. Keeps the ones with a
+    placement, which is what people would have to do again, or else the older ones."""
+    kept = set()
+    for settings in Setting.query.order_by(Setting.placement == '', Setting.id):
+        if settings.user_id in kept:
+            db.session.delete(settings)
+        kept.add(settings.user_id)
+    db.session.commit()
 
 
 def sync_lessons():
     existing = defaultdict(list)
     for lesson in Lesson.query.order_by(Lesson.id):
-        existing[lesson.keyboard_type, lesson.title].append(lesson)
+        existing[lesson.language, lesson.keyboard_type, lesson.title].append(lesson)
 
     added = updated = merged = 0
     for data in all_lessons():
-        matches = existing.pop((data['keyboard_type'], data['title']), [])
+        # A lesson with a new name keeps its results
+        matches = [lesson for title in (data['title'], data.pop('former_title')) if title
+                   for lesson in existing.pop((data['language'], data['keyboard_type'], title), [])]
         if not matches:
             db.session.add(Lesson(**data))
             added += 1

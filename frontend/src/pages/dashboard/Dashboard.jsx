@@ -1,49 +1,49 @@
 // Dashboard.jsx
-import { useEffect, useState } from 'react';
-import Button from 'react-bootstrap/Button';
-import Graphs from './components/Graphs';
+import { Link, Navigate } from 'react-router-dom';
 import MorePractice from './components/MorePractice';
-import NextLesson from './components/NextLesson';
+import NextUp from './components/NextUp';
+import StatsSummary from './components/StatsSummary';
+import { nextUp } from './nextUp';
 import LessonLists from '../lessons/LessonLists';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import { getLessons } from '../../hooks/getLessons';
-import { getStoryPlaces } from '../../hooks/practice';
-import { getUserLesonData } from '../../hooks/getUserStats';
+import { getHistory, getStoryPlaces } from '../../hooks/practice';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
-import FirstLoginModal from './components/FirstLoginModal';
+import ROUTES from '../../Routes';
+import { goalOf } from '../../hooks/goal';
+import { t } from '../../i18n/language';
 
 const Dashboard = () => {
   const { fetchSettings } = useFetchSettings(false);
-  const { data, error, reload } = useLoad(() => Promise.all([fetchSettings(), getUserLesonData(), getLessons(),
-    getStoryPlaces().catch(() => [])]));
-  const [showFirstLoginModal, setShowFirstLoginModal] = useState(false);
-  const [showSetupModal, setShowSetupModal] = useState(false);
-  const [userSettingsData, userTypingData, lessonData, storyPlaces] = data || [];
+  const { data, error, reload } = useLoad(() => Promise.all([fetchSettings(), getLessons(),
+    // The dashboard is still useful without these
+    getStoryPlaces().catch(() => []), getHistory().catch(() => null)]));
+  const [userSettingsData, lessonData, storyPlaces, history] = data || [];
 
-  useEffect(() => {
-    if (userTypingData?.length === 0) setShowFirstLoginModal(true);
-  }, [userTypingData]);
-
-  if (error) return <LoadError title="We couldn't load your dashboard" error={error} onRetry={reload} />;
+  if (error) return <LoadError title={t("We couldn't load your dashboard")} error={error} onRetry={reload} />;
   if (!data) return <Loading />;
+  // The first login: the setup with the placement test comes first. Taken or skipped, it isn't '' anymore
+  if (userSettingsData.placement === '' && !lessonData.has_results) return <Navigate to={ROUTES.SETUP_PAGE} replace />;
 
+  const goal = goalOf(userSettingsData);
+  const needsStart = userSettingsData.goal === 'speed' && history && !history.some(({ kind }) => kind === 'start');
+  const isPlaced = userSettingsData.placement?.startsWith(`${userSettingsData.user_learning_layout}:`);
   return (
     <div>
-      <h1 className="visually-hidden">Dashboard</h1>
-      <NextLesson lessonData={lessonData}>
-        {/* For newcomers who closed the welcome dialog */}
-        {!userTypingData.length && (
-          <Button variant="secondary" onClick={() => setShowSetupModal(true)}>Set Up My Lessons</Button>
+      <h1 className="visually-hidden">{t('Dashboard')}</h1>
+      <NextUp activities={nextUp({ lessonData, storyPlaces, history, settings: userSettingsData })}>
+        {/* For newcomers who only wanted to look around, and for those who changed something in Settings */}
+        {!userSettingsData.goal && !lessonData.has_results && !isPlaced && <Link to={ROUTES.SETUP_PAGE} className="btn btn-secondary">{t('Choose My Goal')}</Link>}
+        {needsStart && <Link to={`${ROUTES.SETUP_PAGE}?test`} className="btn btn-secondary">{t('Take the Speed Test')}</Link>}
+        {(userSettingsData.goal || lessonData.has_results) && userSettingsData.goal !== 'speed' && !isPlaced && !lessonData.completed_lessons.length && (
+          <Link to={`${ROUTES.SETUP_PAGE}?test`} className="btn btn-secondary">{t('Take the Placement Test')}</Link>
         )}
-      </NextLesson>
-      <MorePractice storyPlaces={storyPlaces} />
-      <Graphs userTypingData={userTypingData} userSettingsData={userSettingsData} />
-      <LessonLists lessonData={lessonData} userTypingData={userTypingData} />
-
-      {/* FirstLoginMessage Modal */}
-      <FirstLoginModal layout={userSettingsData.user_learning_layout} showFirstLoginModal={showFirstLoginModal} setShowFirstLoginModal={setShowFirstLoginModal} showSetupModal={showSetupModal} setShowSetupModal={setShowSetupModal} />
+      </NextUp>
+      <StatsSummary history={history} settings={userSettingsData} />
+      <MorePractice storyPlaces={storyPlaces} goal={goal} />
+      <LessonLists lessonData={lessonData} />
     </div>
   );
 };

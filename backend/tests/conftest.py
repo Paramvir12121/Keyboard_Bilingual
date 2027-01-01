@@ -34,7 +34,7 @@ import rollbar  # noqa: E402
 
 import main  # noqa: E402
 import namespaces.auth as auth  # noqa: E402
-from config import TestConfig  # noqa: E402
+from config import Config  # noqa: E402
 from exts import db, limiter  # noqa: E402
 from models import Lesson  # noqa: E402
 
@@ -101,7 +101,7 @@ class FakeCognito:
         if len(Password) < 8:
             self.error('InvalidPasswordException', 'Password not long enough')
         self.add(Username, UserAttributes[0]['Value'], Password, confirmed=False)
-        return {}
+        return {'UserSub': self.users[Username.lower()]['sub']}
 
     def on_confirm_sign_up(self, Username, **_):
         self.users[Username.lower()]['confirmed'] = True
@@ -118,10 +118,10 @@ def cognito(monkeypatch):
 @pytest.fixture(scope='session')
 def created_app():
     # Once only: Flask-Session adds its table to the shared metadata every time an app is created
-    TestConfig.SQLALCHEMY_DATABASE_URI = DATABASE_URI
+    Config.SQLALCHEMY_DATABASE_URI = DATABASE_URI
     if DATABASE_URI.startswith('sqlite'):
-        TestConfig.SQLALCHEMY_ENGINE_OPTIONS = {}
-    application = main.create_app(TestConfig)
+        Config.SQLALCHEMY_ENGINE_OPTIONS = {}
+    application = main.create_app(Config)
     rollbar.SETTINGS['handler'] = 'blocking'
     return application
 

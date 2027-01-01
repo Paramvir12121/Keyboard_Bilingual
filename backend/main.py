@@ -7,7 +7,6 @@ import rollbar
 import rollbar.contrib.flask
 from flask import Flask, got_request_exception, jsonify, request
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 from flask_restx import Api
 from flask_session import Session
@@ -20,8 +19,6 @@ from namespaces.lessons import lessons_ns
 from namespaces.payment import payment_ns
 from namespaces.practice import practice_ns
 from namespaces.settings import settings_ns
-# admin support WIP
-# from admin import admin_bp
 
 
 ###################### Settings ###########################
@@ -66,6 +63,7 @@ def register_request_guards(app, allowed_origins):
     @app.after_request
     def add_security_headers(response):
         response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
         response.headers.setdefault('X-Frame-Options', 'DENY')
         response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
         response.headers.setdefault('Cache-Control', 'no-store')
@@ -102,6 +100,7 @@ def create_app(config_to_use):
         SESSION_COOKIE_SAMESITE = "None",
         SESSION_PERMANENT       = True,
         PERMANENT_SESSION_LIFETIME = 3600 * 24 * 30,
+        SESSION_REFRESH_EACH_REQUEST = False,  # login_required extends it once a day
         SESSION_TYPE            = config_to_use.SESSION_TYPE  # redis, dynamodb, …
     )
 
@@ -141,18 +140,7 @@ def create_app(config_to_use):
     api.add_namespace(payment_ns)
     api.add_namespace(practice_ns)
     api.add_namespace(settings_ns)
-    # app.register_blueprint(admin_bp)
     Migrate(app,db)
-    JWTManager(app)
-
-    # Rollbar test
-    # @app.route('/raise-error')
-    # def raise_error():
-    #     raise Exception('Rollbar test 1')
-
-    # to create the tables
-    # with app.app_context():
-    #     db.create_all()
 
     @app.shell_context_processor
     def make_shell_context():

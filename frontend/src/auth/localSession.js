@@ -1,4 +1,5 @@
 import Cookies from 'js-cookie';
+import { rememberSettings } from '../hooks/settingsStore';
 
 // What this browser remembers about the user, for display only. The session that actually
 // grants access is an HttpOnly cookie that only the server can create or end.
@@ -15,12 +16,24 @@ export const clearLocalSession = () => {
     USER_COOKIES.forEach((name) => Cookies.remove(name));
     localStorage.removeItem('signedIn');
     sessionStorage.clear();
+    rememberSettings(null);
+};
+
+const DAY = 24 * 60 * 60 * 1000;
+let renewedAt = 0;
+
+const remember = (values) => {
+    Object.entries(values).forEach(([name, value]) => Cookies.set(name, value, { expires: SESSION_DAYS, sameSite: 'Lax' }));
+    renewedAt = Date.now();
 };
 
 export const startLocalSession = ({ username, email }) => {
     clearLocalSession(); // the previous user's settings must not carry over
-    const options = { expires: SESSION_DAYS, sameSite: 'Lax' };
-    Cookies.set('signedIn', 'true', options);
-    Cookies.set('username', username, options);
-    Cookies.set('email', email, options);
+    remember({ signedIn: 'true', username, email });
+};
+
+/** The server keeps the session of someone who comes back, so this browser has to remember it as long. */
+export const renewLocalSession = () => {
+    if (Date.now() - renewedAt < DAY || Cookies.get('signedIn') !== 'true') return;
+    remember({ signedIn: 'true', username: Cookies.get('username') || '', email: Cookies.get('email') || '' });
 };

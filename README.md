@@ -45,8 +45,14 @@ The application uses a relational database with the following key models:
 - **Interactive Typing Lessons** - Progress through structured lessons tailored to your chosen keyboard layout
 - **Switch Training** - Go back and forth between your new layout and your old one, and see how much a switch slows you down
 - **Weak Keys** - Words made of the keys you missed most lately
-- **Stories** - Type Dracula, The War of the Worlds and other classics, and go on from any browser
+- **Stories** - Type 17 classics, from The Gift of the Magi to Dracula, and go on from any browser
 - **Word Puzzles** - Find words from the fingers that type them, or from a few letters
+- **Goals** - The first login asks what you want: learn a new layout, type in another language, or type faster on the keyboard you have. Questions, lessons and stats follow from it, and Settings can change it
+- **Placement Test** - Up to a minute of typing finds the lesson to start with, or the speed you start at; it can be skipped
+- **Capitals, Numbers, Punctuation and Letter Groups** - Lessons after the three rows, on every layout
+- **Advice Before Each Lesson** - Drawn hands show which finger presses which key, with a tip for the lesson. Can be turned off in Settings
+- **New Keys First** - Before a lesson with new keys, each one is shown with its finger and pressed a few times
+- **Mastered Lessons** - A lesson is mastered at your accuracy goal; after many mistakes, the results suggest what to practice
 - **Mindful Lessons** - Calm texts to type slowly, with attention to breath, posture and each finger, for every layout
 - **Real-time Feedback** - Get immediate feedback on typing accuracy and speed
 - **Progress Tracking** - Monitor your improvement over time with detailed statistics
@@ -111,6 +117,8 @@ cd Keyboard_Bilingual && git pull
 
 It shows what will change and asks before doing it. Then Terraform builds the images that have changed, updates the database, and switches the backend and the website over, in that order. If a step fails, everything after it stays as it was. No `.env` or other local file is needed.
 
+`./destroy.sh` takes keyboardbilingual.com and the backend offline again, after asking. The database, the logins and the secrets stay, so `./deploy.sh` can bring everything back. learn-colemak.vercel.app can't log anyone in while the backend is gone.
+
 If the tools or the login for Google Cloud are missing, `./deploy.sh` says so and offers to update only the database, with the address from `backend/.env` or one that you paste. `./deploy.sh --no-gcp` does that on purpose. The backend and keyboardbilingual.com are not updated then.
 
 [terraform/gcp-cloud-run/README.md](terraform/gcp-cloud-run/README.md) explains how to change a password or setting and how to go back to an older version.
@@ -149,7 +157,9 @@ python run.py
 
 Run the backend tests with `pip install -r requirements-dev.txt` and `pytest`. They need no AWS, Stripe or Supabase access.
 
-The stories in `frontend/public/story-texts` are made by `frontend/scripts/build_stories.py` from Project Gutenberg's text files of books whose copyright has ended. `frontend/public/words.txt` comes from the SCOWL word lists; `words-copyright.txt` next to it has to stay.
+The stories in `frontend/public/story-texts` are made by `frontend/scripts/build_stories.py` from Project Gutenberg's text files of books whose copyright has ended. `frontend/public/words.txt` comes from the SCOWL word lists; `words-fr.txt` comes from the npm package an-array-of-french-words. The two copyright files next to them have to stay.
+
+The website's French is in `frontend/src/i18n/fr.json`, by its English text. `node scripts/check_french.mjs` in `frontend` lists texts that have no French yet.
 
 On Supabase, `setup_database.py` also runs `supabase_rls.sql`, which stops the tables from being readable through Supabase's public API.
 

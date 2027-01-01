@@ -1,5 +1,5 @@
 import stripe
-from flask import current_app, request, session
+from flask import current_app, g, request
 from flask_restx import Namespace, Resource
 
 from exts import db
@@ -17,9 +17,7 @@ class CreateCheckoutSession(Resource):
     def post(self):
         if not current_app.config['PREMIUM_FOR_SALE']:
             return {"message": "Keyboard Bilingual is free, so there is nothing to buy."}, 410
-        user = db.session.get(User, session['user_id'])
-        if not user:
-            return {"message": "User not found"}, 404
+        user = g.user
         if user.has_paid:
             return {"message": "You already have premium."}, 409
 

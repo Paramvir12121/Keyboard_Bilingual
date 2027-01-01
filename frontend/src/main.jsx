@@ -1,6 +1,5 @@
 import ReactDOM from 'react-dom/client';
 import './fonts.css';
-import './index.css';
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 // Bootstrap import
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -12,6 +11,8 @@ import ErrorPage from './pages/errors/ErrorPage';
 import NotFoundPage from './pages/errors/NotFoundPage';
 import LandingPage from './pages/introPages/LandingPage';
 import ROUTES from "./Routes";  // Import the routes
+import { legalReady } from './pages/legal/details';
+import { startLanguage, useLanguage } from './i18n/language';
 
 /**
  * A page that is only downloaded when someone opens it. App.jsx shows the title in the browser tab,
@@ -38,6 +39,10 @@ const router = createBrowserRouter([
           page(ROUTES.LOGIN, 'Log In', () => import('./auth/Login')),
           page(ROUTES.CONFIRM_EMAIL, 'Confirm Your Email', () => import('./auth/misc/ConfirmEmail')),
           page(ROUTES.SIGNUP, 'Sign Up', () => import('./auth/Singup'), { testNotice: true }),
+          ...(legalReady ? [
+            page(ROUTES.TERMS, 'Terms of Use', () => import('./pages/legal/TermsPage')),
+            page(ROUTES.PRIVACY, 'Privacy Policy', () => import('./pages/legal/PrivacyPage')),
+          ] : []),
           page(ROUTES.FORGOT_PASSWORD, 'Reset Your Password', () => import('./auth/resetPassword/ForgotPassoword')),
           page(ROUTES.FORGOT_PASSWORD_EMAIL, 'Reset Your Password', () => import('./auth/resetPassword/ForgotPasswordEmail')),
           page(ROUTES.RESET_PASSWORD_CONFIRM, 'Set a New Password', () => import('./auth/resetPassword/ResetPasswordConfirm')),
@@ -55,9 +60,8 @@ const router = createBrowserRouter([
               page(ROUTES.STORIES, 'Stories', () => import('./pages/stories/StoriesPage')),
               page(ROUTES.STORY_PAGE(), 'Story', () => import('./pages/stories/StoryPage')),
               page(ROUTES.PUZZLES, 'Word Puzzles', () => import('./pages/puzzles/PuzzlesPage')),
-              page(ROUTES.TEST1, 'Test', () => import('./testComponents/Test1')),
               page(ROUTES.SETTINGS, 'Settings', () => import('./pages/settings/Settings')),
-              page(ROUTES.STATS, 'Stats', () => import('./pages/stats/StatsPage')),
+              page(ROUTES.STATS, 'Your Stats', () => import('./pages/stats/StatsPage')),
               page(ROUTES.SETUP_PAGE, 'Set Up Your Keyboard Layouts', () => import('./pages/introPages/SetupPage')),
               // Add other protected routes here
             ],
@@ -69,8 +73,7 @@ const router = createBrowserRouter([
   },
 ]);
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  // <React.StrictMode>
-    <RouterProvider router={router} />
-  // </React.StrictMode>
-);
+// In another language, everything is built anew: the words aren't state that React knows of
+const Website = () => <RouterProvider key={useLanguage()} router={router} />;
+
+startLanguage().finally(() => ReactDOM.createRoot(document.getElementById('root')).render(<Website />));

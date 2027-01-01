@@ -28,13 +28,30 @@ const placed = (rows, width) => {
   return { keys, width, height: rows.length * (KEY + 10) - 10 };
 };
 
+const NUMBER_ROW = [{ id: 'keyGrave', width: KEY, finger: 'pinky' }, ...NUMBERS, other('Backspace', 110)];
+const LAST_ROW = [other('Ctrl', 110, 'CtrlLeft'), other('Alt', 110, 'AltLeft'), other('Space', 370),
+  other('Alt', 110, 'AltRight'), other('Ctrl', 105, 'CtrlRight')];
+const EXTRA = { id: 'keyIntlBackslash', width: KEY, finger: 'pinky' };
+const BACKSLASH = { id: 'keyBackslash', width: KEY, finger: 'pinky' };
+
 export const FULL = placed([
-  [0, [{ id: 'keyGrave', width: KEY, finger: 'pinky' }, ...NUMBERS, other('Backspace', 110)]],
-  [0, [other('Tab', 80), ...TOP, { id: 'keyBackslash', width: 80, finger: 'pinky' }]],
+  [0, NUMBER_ROW],
+  [0, [other('Tab', 80), ...TOP, { ...BACKSLASH, width: 80 }]],
   [0, [other('Caps', 90), ...HOME, other('Enter', 125)]],
   [0, [other('Shift', 115, 'ShiftLeft'), ...BOTTOM, other('Shift', 155, 'ShiftRight')]],
-  [0, [other('Ctrl', 110, 'CtrlLeft'), other('Alt', 110, 'AltLeft'), other('Space', 370),
-    other('Alt', 110, 'AltRight'), other('Ctrl', 105, 'CtrlRight')]],
+  [0, LAST_ROW],
+], 825);
+
+// Enter takes two rows, from the first of them
+const TALL_ENTER = 'M749 60h72a4 4 0 0 1 4 4v102a4 4 0 0 1-4 4h-62a4 4 0 0 1-4-4v-56h-6a4 4 0 0 1-4-4v-42a4 4 0 0 1 4-4z';
+
+/** European keyboards, and Canadian ones: with a key left of Z, and the last of the letters below Enter. */
+export const FULL_EUROPEAN = placed([
+  [0, NUMBER_ROW],
+  [0, [other('Tab', 80), ...TOP, { ...other('Enter', 80), path: TALL_ENTER }]],
+  [0, [other('Caps', 90), ...HOME, BACKSLASH]],
+  [0, [other('Shift', 60, 'ShiftLeft'), EXTRA, ...BOTTOM, other('Shift', 155, 'ShiftRight')]],
+  [0, LAST_ROW],
 ], 825);
 
 /** Only the keys that lessons use, so that their letters are still readable on a phone. */
@@ -45,4 +62,17 @@ export const COMPACT = placed([
   [145, [other('Space', 300)]],
 ], 580);
 
+/** The keys of COMPACT and those with accents. */
+export const COMPACT_EUROPEAN = placed([
+  [0, NUMBERS],
+  [15, TOP],
+  [30, [...HOME, BACKSLASH]],
+  [0, [EXTRA, ...BOTTOM]],
+  [180, [other('Space', 300)]],
+], 685);
+
 export const fitsCompact = (keyIds) => keyIds.every((id) => COMPACT.keys.some((key) => key.id === id));
+
+export const LEFT_HAND = new Set(
+  ['keyGrave', 'keyIntlBackslash', ...[NUMBERS, TOP, HOME, BOTTOM].flatMap((row) => row.slice(0, 5).map(({ id }) => id))],
+);

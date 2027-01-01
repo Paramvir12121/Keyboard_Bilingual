@@ -28,7 +28,7 @@ def rows(app, model, **filters):
 
 @pytest.mark.parametrize('method, path', [
     ('GET', '/settings/all'), ('PUT', '/settings/all'), ('GET', '/lessons/all'), ('GET', '/lessons/1'),
-    ('POST', '/lessons/user_lesson/1'), ('GET', '/lessons/typingspeed'), ('GET', '/auth/getuserprofile'),
+    ('POST', '/lessons/user_lesson/1'), ('GET', '/lessons/typingspeed'), ('GET', '/practice/history'), ('GET', '/practice/stories/dracula'), ('GET', '/auth/getuserprofile'),
     ('GET', '/auth/checklogin'), ('DELETE', '/auth/deleteprofile'), ('POST', '/payment/create-checkout-session'),
 ])
 def test_logged_out_visitors_get_401(browser, method, path):
@@ -41,6 +41,17 @@ def test_login_cookie_belongs_to_the_api_host(browser):
     assert 'Domain=' not in cookies[0]
     for attribute in ('Secure', 'HttpOnly', 'SameSite=None'):
         assert attribute in cookies[0]
+
+
+def test_the_language_of_an_account(browser):
+    def language_after(**choice):
+        answer = browser().post('/auth/login', json={'username': 'alice', 'password': PASSWORD, **choice})
+        return answer.get_json()['language']
+    assert language_after(language='fr') == 'fr'  # the first login
+    assert language_after(language='en') == 'fr'  # only what the browser prefers
+    assert language_after(language='en', language_chosen=True) == 'en'
+    assert language_after(language='xx', language_chosen=True) == 'en'
+    assert language_after() == 'en'
 
 
 def test_login_changes_the_session_id(browser):
@@ -256,7 +267,9 @@ def test_docs_are_hidden_and_headers_are_set(browser):
     client = browser()
     assert client.get('/docs').status_code == 404
     assert client.get('/swagger.json').status_code == 404
-    assert client.get('/auth/checklogin').headers['X-Content-Type-Options'] == 'nosniff'
+    headers = client.get('/auth/checklogin').headers
+    assert headers['X-Content-Type-Options'] == 'nosniff'
+    assert headers['Strict-Transport-Security'] == 'max-age=31536000'
 
 
 # --- Settings and lessons ---
@@ -277,11 +290,24 @@ def test_first_settings_save_is_kept(alice):
 
 
 @pytest.mark.parametrize('change', [
-    {'typing_speed_goal': ''}, {'typing_speed_goal': 10**30}, {'background_music_volume': 'nan'},
-    {'keyboard_layout': '<script>'}, {'show_keyboard': 'yes'}, {'custom_lessons': 'x'}, {'reminders_time': '99:99'},
+    {'typing_speed_goal': ''}, {'typing_speed_goal': 10**30}, {'accuracy_goal': 'nan'},
+    {'keyboard_layout': '<script>'}, {'show_keyboard': 'yes'}, {'show_advice': 'no'}, {'key_hint': 'sometimes'}, {'passage_length': 'endless'}, {'sounds_enabled': 1},
 ])
 def test_bad_settings_are_rejected(alice, change):
     assert alice.put('/settings/all', json=change).status_code == 400
+
+
+def test_sounds_and_hints_are_off_until_chosen(alice):
+    saved = alice.get('/settings/all').get_json()
+    assert (saved['sounds_enabled'], saved['key_hint'], saved['show_own_letters']) == (False, 'off', True)
+    # The page sends only what was changed
+    alice.put('/settings/all', json={'typing_speed_goal': 70})
+    alice.put('/settings/all', json={'key_hint': 'mistake'})
+    assert saved['show_advice'] is True
+    saved = alice.put('/settings/all', json={'sounds_enabled': True, 'show_own_letters': False, 'show_advice': False}).get_json()
+    assert saved['show_advice'] is False
+    assert (saved['sounds_enabled'], saved['key_hint'], saved['show_own_letters']) == (True, 'mistake', False)
+    assert saved['typing_speed_goal'] == 70
 
 
 def test_lessons_load_before_settings_exist(alice):

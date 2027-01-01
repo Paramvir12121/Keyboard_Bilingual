@@ -1,0 +1,16 @@
+# Pages that need a login only show the login form to search engines
+User-agent: *
+Disallow: /dashboard
+Disallow: /user-profile
+Disallow: /settings
+Disallow: /stats
+Disallow: /intsetup
+Disallow: /lesson
+Disallow: /speedtest
+Disallow: /switch-training
+Disallow: /weak-keys
+Disallow: /stories
+Disallow: /puzzles
+Disallow: /confirm-email
+Disallow: /forgot-password
+Disallow: /reset-password-confirm

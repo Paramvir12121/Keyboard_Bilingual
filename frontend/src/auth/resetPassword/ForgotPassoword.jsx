@@ -10,6 +10,7 @@ import SubmitButton from '../../components/common/SubmitButton';
 import baseApi from '../../hooks/baseApi';
 import { errorText } from '../../hooks/errorText';
 import ROUTES from '../../Routes';
+import { rich, t } from '../../i18n/language';
 
 const ForgotPassword = () => {
     const [name, setName] = useState('');
@@ -37,12 +38,12 @@ const ForgotPassword = () => {
     };
 
     return (
-        <AuthCard title="Reset Your Password">
+        <AuthCard title={t('Reset Your Password')}>
             <Form onSubmit={handleSubmit}>
                 <FormField
                     id="Account"
-                    label="Username or Email"
-                    help="We'll email you a code to set a new password."
+                    label={t('Username or Email')}
+                    help={t("We'll email you a code to set a new password.")}
                     required
                     autoComplete="username"
                     autoCapitalize="none"
@@ -50,9 +51,9 @@ const ForgotPassword = () => {
                     onChange={(e) => setName(e.target.value)}
                 />
                 <ErrorMessage message={error} />
-                <SubmitButton loading={sending} loadingText="Sending...">Email Me a Code</SubmitButton>
+                <SubmitButton loading={sending} loadingText={t('Sending...')}>{t('Email Me a Code')}</SubmitButton>
                 <div className="text-center">
-                    Don&apos;t have an account? <Link to={ROUTES.SIGNUP}>Sign Up</Link>
+                    {rich("Don't have an account? {link}", { link: <Link to={ROUTES.SIGNUP}>{t('Sign Up')}</Link> })}
                 </div>
             </Form>
         </AuthCard>

@@ -15,6 +15,7 @@ declare
 begin
     foreach app_table in array array[
         'user', 'lessons', 'user_lessons', 'settings', 'payments', 'story_progress', 'practice_results',
+        'terms_acceptances',
         'sessions', 'alembic_version'
     ] loop
         if to_regclass(format('public.%I', app_table)) is not null then

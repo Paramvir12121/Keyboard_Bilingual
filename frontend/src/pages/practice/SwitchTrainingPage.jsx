@@ -14,6 +14,7 @@ import useLoad from '../../hooks/useLoad';
 import useSave from '../../hooks/useSave';
 import ROUTES from '../../Routes';
 import { LINES, newLines, summaryOf } from './switchTraining';
+import { percent, rich, t, wpm } from '../../i18n/language';
 
 const Summary = ({ summary, newLayout, oldLayout, earlier, onAgain }) => {
   const headingRef = useRef(null);
@@ -24,30 +25,29 @@ const Summary = ({ summary, newLayout, oldLayout, earlier, onAgain }) => {
     <>
       <Card className="appear">
         <Card.Body className="results-card">
-          <h2 ref={headingRef} tabIndex={-1}>Round Finished</h2>
+          <h2 ref={headingRef} tabIndex={-1}>{t('Round Finished')}</h2>
           <StatList
             className="main-results"
             stats={[
-              [layoutName(newLayout), `${summary.newSpeed} WPM`],
-              [layoutName(oldLayout), `${summary.oldSpeed} WPM`],
+              [layoutName(newLayout), wpm(summary.newSpeed)],
+              [layoutName(oldLayout), wpm(summary.oldSpeed)],
             ]}
           />
           <StatList
             stats={[
-              ['Slower After a Switch', `${summary.slowdown}%`],
-              typeof before === 'number' && ['Round Before', `${before}%`],
-              ['Accuracy', `${summary.accuracy}%`],
+              [t('Slower After a Switch'), percent(summary.slowdown)],
+              typeof before === 'number' && [t('Round Before'), percent(before)],
+              [t('Accuracy'), percent(summary.accuracy)],
             ]}
           />
           <p className="results-note">
-            &ldquo;Slower after a switch&rdquo; compares the first ten letters of each line with the rest of it.
-            The closer to 0%, the easier you change layouts.
+            {t('“Slower after a switch” compares the first ten letters of each line with the rest of it. The closer to 0%, the easier you change layouts.')}
           </p>
         </Card.Body>
       </Card>
-      <nav className="result-navbar" aria-label="Practice">
-        <Button onClick={onAgain}>Train Again</Button>
-        <Link to={ROUTES.DASHBOARD} className="btn btn-secondary">Back to Dashboard</Link>
+      <nav className="result-navbar" aria-label={t('Practice')}>
+        <Button onClick={onAgain}>{t('Train Again')}</Button>
+        <Link to={ROUTES.DASHBOARD} className="btn btn-secondary">{t('Back to Dashboard')}</Link>
       </nav>
     </>
   );
@@ -72,7 +72,7 @@ const Training = ({ words, settings, earlierResults }) => {
     if (all.length < lines.length) return;
     const result = summaryOf(all, newLayout);
     setResults((previous) => [...previous, result]);
-    saver.save(() => savePracticeResult({
+    saver.save(savePracticeResult({
       kind: 'switch', layout: newLayout, score: result.newSpeed, old_score: result.oldSpeed,
       accuracy: result.accuracy, slowdown: result.slowdown, error_keys: result.errorKeys,
     }));
@@ -85,9 +85,9 @@ const Training = ({ words, settings, earlierResults }) => {
 
   return (
     <>
-      <SaveError saver={saver} what="Your result wasn't saved." />
+      <SaveError saver={saver} what={t("Your result wasn't saved.")} />
       <p className="visually-hidden" role="status">
-        {line ? `Line ${number + 1} of ${LINES}, on ${layoutName(line.layout)}` : 'Round finished.'}
+        {line ? t('Line {number} of {total}, on {layout}', { number: number + 1, total: LINES, layout: layoutName(line.layout) }) : t('Round finished.')}
       </p>
       {summary ? (
         <Summary summary={summary} newLayout={newLayout} oldLayout={oldLayout} earlier={results.slice(0, -1)} onAgain={startAgain} />
@@ -99,10 +99,10 @@ const Training = ({ words, settings, earlierResults }) => {
                 <span key={layout} className={layout === line.layout ? 'current' : ''}>{layoutName(layout)}</span>
               ))}
             </div>
-            <span>Line {number + 1} of {LINES}</span>
+            <span>{t('Line {number} of {total}', { number: number + 1, total: LINES })}</span>
           </div>
           <TypingArea text={line.text} round={lines[0].text + number} settings={settings} learningLayout={line.layout} onFinish={finishLine} continues>
-            <p className="next-line">{next ? <>Then on {layoutName(next.layout)}: <span>{next.text}</span></> : 'This is the last line.'}</p>
+            <p className="next-line">{next ? rich('Then on {layout}: {text}', { layout: layoutName(next.layout), text: <span>{next.text}</span> }) : t('This is the last line.')}</p>
           </TypingArea>
         </>
       )}
@@ -114,29 +114,30 @@ const SwitchTrainingPage = () => {
   const { fetchSettings } = useFetchSettings(false);
   const { data, error, reload } = useLoad(() => Promise.all([getPracticeWords(), fetchSettings(), getPracticeResults('switch')]));
 
-  if (error) return <LoadError title="We couldn't load Switch Training" error={error} onRetry={reload} />;
+  if (error) return <LoadError title={t("We couldn't load Switch Training")} error={error} onRetry={reload} />;
   if (!data) return <Loading />;
 
   const [words, settings, results] = data;
   const { user_learning_layout: newLayout, keyboard_layout: oldLayout } = settings;
+  const { needs_top_row: needsTopRow } = words;
 
   return (
     <div className="lesson-page">
-      <h1>Switch Training</h1>
+      <h1>{t('Switch Training')}</h1>
       {newLayout === oldLayout ? (
         <>
           <p>
-            This goes back and forth between your new layout and your old one. Settings has {layoutName(newLayout)} for
-            both, so there is nothing to switch between yet.
+            {t('This goes back and forth between your new layout and your old one. Settings has {layout} for both, so there is nothing to switch between yet.', { layout: layoutName(newLayout) })}
           </p>
-          <Link to={ROUTES.SETTINGS} className="btn btn-primary">Choose Your Layouts</Link>
+          <Link to={ROUTES.SETTINGS} className="btn btn-primary">{t('Choose Your Layouts')}</Link>
         </>
       ) : (
         <>
           <p>
-            Every line changes the layout: {layoutName(newLayout)}, then {layoutName(oldLayout)}, and back. Your computer
-            stays on {layoutName(oldLayout)} the whole time. The {layoutName(newLayout)} lines use the keys from the
-            lessons you completed.
+            {t('Every line changes the layout: {newLayout}, then {oldLayout}, and back. Your computer stays on {oldLayout} the whole time.', { newLayout: layoutName(newLayout), oldLayout: layoutName(oldLayout) })}{' '}
+            {t(needsTopRow
+              ? 'The {layout} lines use the home row and the top row, because the home row alone makes too few words.'
+              : 'The {layout} lines use the keys from the lessons you completed.', { layout: layoutName(newLayout) })}
           </p>
           <Training words={words} settings={settings} earlierResults={results} />
         </>

@@ -1,3 +1,5 @@
+import { t } from '../../i18n/language';
+
 // Screen readers skip most punctuation, and read "S" and "s" the same
 const NAMES = {
   ' ': 'space', '`': 'backtick', '~': 'tilde', '!': 'exclamation mark', '@': 'at sign', '#': 'hash',
@@ -10,5 +12,7 @@ const NAMES = {
 };
 
 /** How to say a character out loud, such as "comma" or "capital S". */
-export const spokenName = (character) =>
-  NAMES[character] || (/[A-Z]/.test(character) ? `capital ${character}` : character);
+export const spokenName = (character) => {
+  if (NAMES[character]) return t(NAMES[character]);
+  return character === character.toLowerCase() ? character : t('capital {letter}', { letter: character });
+};

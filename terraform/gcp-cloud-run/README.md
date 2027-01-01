@@ -1,6 +1,6 @@
 # keyboardbilingual.com on Google Cloud Run
 
-`./deploy.sh` in the main folder does everything. It prepares what Terraform needs and then runs Terraform here.
+`./deploy.sh` in the main folder does everything. It prepares what Terraform needs and then runs Terraform here. `./destroy.sh` takes it all off the internet again.
 
 | File | What it does |
 |---|---|
@@ -8,7 +8,7 @@
 | `database.tf` | Runs `backend/setup_database.py` as a Cloud Run job, before the backend is updated |
 | `backend.tf`, `frontend.tf` | The two services |
 | `variables.tf` | Addresses and names. Nothing secret |
-| `imports.tf` | Connects Terraform to the services that existed before |
+| `common.sh` | Names and helpers for `deploy.sh` and `destroy.sh` |
 
 ## Where things are kept
 
@@ -44,4 +44,16 @@ The commit has to be one that has `deploy.sh`. `git checkout main` brings you ba
 
 ## Domains
 
-The domains point to the services through Cloud Run's domain mappings and the DNS records, which Terraform doesn't manage. It refuses to delete the services, because that would drop their domains.
+The domains point to the services through Cloud Run's domain mappings. `deploy.sh` creates the ones that are missing, and `destroy.sh` deletes them. The DNS records are the same every time, so they never have to change.
+
+## Taking it offline and back
+
+```bash
+./destroy.sh
+```
+
+It shows what it deletes and only goes on after you type `keyboardbilingual.com`. This stays: the database at Supabase, the logins at Amazon Cognito, the secrets, Terraform's records, and the empty image repository. learn-colemak.vercel.app stays online, but nobody can log in there, because it uses the same backend.
+
+`./deploy.sh` brings everything back. The services are online after a few minutes, but the domains can take from 15 minutes to 24 hours, because Google makes new certificates.
+
+Terraform by itself refuses to delete the two services. `destroy.sh` lifts that with a file that only exists while it runs.

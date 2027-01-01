@@ -1,53 +1,44 @@
 import { lazy, Suspense, useContext } from 'react';
 import Button from 'react-bootstrap/Button';
-import Container from 'react-bootstrap/Container';
-import Nav from 'react-bootstrap/Nav';
-import Navbar from 'react-bootstrap/Navbar';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Context } from "../../App";
 import ROUTES from '../../Routes';
-import logo from '/logo-small.webp';
+import logo from '/logo.svg';
+import { LANGUAGES, chooseLanguage, getLanguage, t } from '../../i18n/language';
 
-const MenuUnavailable = () => <Button onClick={() => window.location.reload()}>Reload Page</Button>;
+const HeaderUnavailable = () => (
+    <div className="header-end"><Button onClick={() => window.location.reload()}>{t('Reload Page')}</Button></div>
+);
 
 // Visitors who aren't signed in don't have to download it
-const AccountMenu = lazy(() => import('./AccountMenu').catch(() => ({ default: MenuUnavailable })));
+const SignedInHeader = lazy(() => import('./SignedInHeader').catch(() => ({ default: HeaderUnavailable })));
 
 const Header = () => {
     const [signedIn] = useContext(Context);
-    const navigate = useNavigate();
+    const language = getLanguage();
 
     return (
-        <Navbar expand="sm" className="mb-3 shadow-sm">
-            <Container fluid className="d-flex align-items-center">
-                <Navbar.Brand as={Link} to={signedIn ? ROUTES.DASHBOARD : ROUTES.HOME}>
-                    <img src={logo} alt="Keyboard Bilingual" width="45" height="45" />
-                </Navbar.Brand>
-                <Nav className="ms-auto d-flex align-items-center">
-                    {signedIn ? (
-                        <Suspense fallback={null}>
-                            <AccountMenu />
-                        </Suspense>
-                    ) : (
-                        <div className="d-flex">
-                            <Button
-                                variant="secondary"
-                                className="me-2"
-                                onClick={() => navigate(ROUTES.LOGIN)}
-                            >
-                                Log In
-                            </Button>
-                            <Button
-                                variant="primary"
-                                onClick={() => navigate(ROUTES.SIGNUP)}
-                            >
-                                Sign Up
-                            </Button>
-                        </div>
-                    )}
-                </Nav>
-            </Container>
-        </Navbar>
+        <header className="site-header">
+            <div className="site-header-inner">
+                <Link to={signedIn ? ROUTES.DASHBOARD : ROUTES.HOME} className="brand" aria-label={signedIn ? t('Keyboard Bilingual, Dashboard') : 'Keyboard Bilingual'}>
+                    <img src={logo} alt="" width="34" height="34" />
+                    {!signedIn && <span>Keyboard Bilingual</span>}
+                </Link>
+                {signedIn ? (
+                    <Suspense fallback={null}>
+                        <SignedInHeader />
+                    </Suspense>
+                ) : (
+                    <div className="header-end">
+                        {LANGUAGES.filter(([code]) => code !== language).map(([code, name]) => (
+                            <button key={code} type="button" className="language-link" lang={code} aria-label={name} onClick={() => chooseLanguage(code)}><span>{name}</span></button>
+                        ))}
+                        <Link to={ROUTES.LOGIN} className="btn btn-secondary">{t('Log In')}</Link>
+                        <Link to={ROUTES.SIGNUP} className="btn btn-primary">{t('Sign Up')}</Link>
+                    </div>
+                )}
+            </div>
+        </header>
     );
 };
 

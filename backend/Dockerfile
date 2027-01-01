@@ -24,5 +24,5 @@ USER app
 # Expose the port that the app runs on
 EXPOSE 5000
 
-# Command to run the application
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--no-control-socket", "run:app"]
+# Command to run the application. Without threads, everyone would wait while one person logs in.
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--threads", "8", "--timeout", "60", "--no-control-socket", "run:app"]
