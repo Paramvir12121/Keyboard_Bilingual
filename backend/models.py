@@ -81,7 +81,10 @@ class Setting(db.Model):
     show_own_letters = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
     key_hint = db.Column(db.String(20), nullable=False, default='off', server_default='off')
     passage_length = db.Column(db.String(20), nullable=False, default='medium', server_default='medium')  # of stories
-    language = db.Column(db.String(5), nullable=False, default='en', server_default='en')  # of the website and its lessons
+    language = db.Column(db.String(5), nullable=False, default='en', server_default='en')  # of the website
+    typing_language = db.Column(db.String(5))  # of what there is to type. Empty for the same as the website
+    # What they want: 'layout', 'language' or 'speed', see goalOf in the frontend. '' before they were asked
+    goal = db.Column(db.String(20), nullable=False, default='', server_default='')
     accents_required = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())  # or e counts for é
     show_advice = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())  # the hands before a lesson
     # Where the lessons start, as the placement test found: 'colemak:Top Row'. '-' for someone who skipped it, '' before it
@@ -147,6 +150,7 @@ class PracticeResult(db.Model):
     old_score = db.Column(db.Integer)  # switch training: words per minute on the old layout
     slowdown = db.Column(db.Integer)  # switch training: percent slower just after a switch
     error_keys = db.Column(db.String(200), nullable=False, default='')  # as in user_lessons
+    language = db.Column(db.String(5))  # of the words. Empty for stories, which have their own, and for older results
     # Which passage of which story it was. Empty for everything else, and for stories typed before these existed.
     story = db.Column(db.String(50))
     chapter = db.Column(db.Integer)

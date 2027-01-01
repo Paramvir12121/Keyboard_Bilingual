@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import TypingArea from '../../components/typing/TypingArea';
-import { getLanguage, t } from '../../i18n/language';
+import { typingLanguage } from '../../hooks/goal';
+import { t } from '../../i18n/language';
 
 const TEXTS = {
   en: ['take your time and let each finger find its key', 'the quick brown fox jumps over the lazy dog'],
@@ -10,7 +11,7 @@ const TEXTS = {
 /** A lesson in small, with the settings as they are now. Nothing typed here is saved. */
 const TryIt = ({ settings }) => {
   const [round, setRound] = useState(0);
-  const texts = TEXTS[getLanguage()];
+  const texts = TEXTS[typingLanguage(settings)];
 
   return (
     <section className="try-it" aria-labelledby="try-it-title">

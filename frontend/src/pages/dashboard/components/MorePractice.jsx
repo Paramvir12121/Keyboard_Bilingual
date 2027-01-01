@@ -4,14 +4,16 @@ import STORIES from '../../stories/stories.json';
 import { chapterLabel, isFinished } from '../../stories/storyPlace';
 import { t } from '../../../i18n/language';
 
-/** What there is besides lessons. `storyPlaces` holds the story that was typed last first. */
-const MorePractice = ({ storyPlaces }) => {
+/** What there is besides lessons, for a goal of goalOf. `storyPlaces` holds the story that was typed last first. */
+const MorePractice = ({ storyPlaces, goal }) => {
   const place = storyPlaces.find(({ story }) => STORIES.some(({ id }) => id === story));
   const story = place && STORIES.find(({ id }) => id === place.story);
   const isOpen = story && !isFinished(story, place);
 
   const activities = [
-    [ROUTES.SWITCH_TRAINING, 'Switch Training', 'Go back and forth between your new layout and your old one, to keep both.'],
+    goal === 'layout'
+      ? [ROUTES.SWITCH_TRAINING, 'Switch Training', 'Go back and forth between your new layout and your old one, to keep both.']
+      : [ROUTES.SPEED_TEST, 'Speed Tests', 'Common words, always the same ones, to compare your speed.'],
     [ROUTES.WEAK_KEYS, 'Weak Keys', 'Words made of the keys you missed most lately.'],
     isOpen
       ? [ROUTES.STORY_PAGE(story.id), t('Continue {title}', { title: story.title }), story.chapters.length > 1 ? t('You stopped in {chapter}.', { chapter: chapterLabel(story, place.chapter) }) : t('You have started it.')]

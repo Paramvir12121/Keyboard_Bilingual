@@ -8,6 +8,7 @@ import { newSession, pause, resume, statsOf, stop, typeCharacter, wantedCharacte
 import AccentHint from './AccentHint';
 import UnknownKey from './UnknownKey';
 import useTypedKeys from './useTypedKeys';
+import { typingLanguage } from '../../hooks/goal';
 import { t } from '../../i18n/language';
 
 const reducer = (session, { start, isPaused, isOver, character, isDead, time }) => {
@@ -28,11 +29,11 @@ const IDLE = 10000; // this long without a key means that the user is away
  * at the end of the one before. `children` go between the text and the keyboard. `onlyInField` leaves
  * the keys to the rest of the page until the user clicks the text. `canPause` adds a button that stops the
  * clock, also with Esc. It also stops when the user goes to another tab or types nothing for a while.
- * Typing on starts it again. After `limit` seconds it is over. `children` can also be a function of the session.
+ * Typing on starts it again. `language` is that of the text. After `limit` seconds it is over. `children` can also be a function of the session.
  */
 const TypingArea = ({
   text, round, settings, learningLayout, onFinish, onStart, continues = false, children, onlyInField, hint, fieldLabel, canPause = false,
-  limit, showsClock = true,
+  limit, showsClock = true, language = typingLanguage(settings),
 }) => {
   const accentsRequired = settings.accents_required !== false;
   const start = { text, layout: learningLayout, accentsRequired };
@@ -137,6 +138,7 @@ const TypingArea = ({
       </p>
       <TextDisplay
         displayText={session.text}
+        language={language}
         cursorIndex={session.cursor}
         isWrongKey={session.isWrong}
         onType={type}

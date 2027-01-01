@@ -11,7 +11,30 @@ import { getHistory, getStoryPlaces } from '../../hooks/practice';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
 import ROUTES from '../../Routes';
-import { t } from '../../i18n/language';
+import { missedKeys, accuracyNow, resultsOn, speedNow } from '../../components/stats/statistics';
+import { goalOf, nextPractice } from '../../hooks/goal';
+import { listOf, t } from '../../i18n/language';
+
+/** What helps most to type faster on a layout that the user knows. undefined if that is the next lesson. */
+const practiceFor = ({ user_learning_layout: layout }, history) => {
+  const results = resultsOn(history || [], layout);
+  if (!results.length) return undefined;
+  const missed = missedKeys(results).filter((key) => key !== t('Space'));
+  return {
+    weak: {
+      title: t('Weak Keys: {keys}', { keys: listOf(missed.slice(0, 3)) }),
+      description: t('You missed these most. Practice them in real words.'),
+      action: t('Practice These Keys'),
+      path: ROUTES.WEAK_KEYS,
+    },
+    tests: {
+      title: t('Speed Tests'),
+      description: t('You missed few keys, so you can work on your speed.'),
+      action: t('Choose a Speed Test'),
+      path: ROUTES.SPEED_TEST,
+    },
+  }[nextPractice({ speed: speedNow(results), accuracy: accuracyNow(results), missed })];
+};
 
 const Dashboard = () => {
   const { fetchSettings } = useFetchSettings(false);
@@ -25,18 +48,21 @@ const Dashboard = () => {
   // The first login: the setup with the placement test comes first. Taken or skipped, it isn't '' anymore
   if (userSettingsData.placement === '' && !lessonData.has_results) return <Navigate to={ROUTES.SETUP_PAGE} replace />;
 
+  const goal = goalOf(userSettingsData);
+  const needsStart = userSettingsData.goal === 'speed' && history && !history.some(({ kind }) => kind === 'start');
   const isPlaced = userSettingsData.placement?.startsWith(`${userSettingsData.user_learning_layout}:`);
   return (
     <div>
       <h1 className="visually-hidden">{t('Dashboard')}</h1>
-      <NextLesson lessonData={lessonData}>
-        {/* For newcomers who skipped the setup, and for those who chose another layout in Settings */}
-        {!lessonData.has_results && !isPlaced && <Link to={ROUTES.SETUP_PAGE} className="btn btn-secondary">{t('Set Up My Lessons')}</Link>}
-        {lessonData.has_results && !isPlaced && !lessonData.completed_lessons.length && (
+      <NextLesson lessonData={lessonData} instead={userSettingsData.goal === 'speed' ? practiceFor(userSettingsData, history) : undefined}>
+        {/* For newcomers who only wanted to look around, and for those who changed something in Settings */}
+        {!userSettingsData.goal && !lessonData.has_results && !isPlaced && <Link to={ROUTES.SETUP_PAGE} className="btn btn-secondary">{t('Choose My Goal')}</Link>}
+        {needsStart && <Link to={`${ROUTES.SETUP_PAGE}?test`} className="btn btn-secondary">{t('Take the Speed Test')}</Link>}
+        {(userSettingsData.goal || lessonData.has_results) && userSettingsData.goal !== 'speed' && !isPlaced && !lessonData.completed_lessons.length && (
           <Link to={`${ROUTES.SETUP_PAGE}?test`} className="btn btn-secondary">{t('Take the Placement Test')}</Link>
         )}
       </NextLesson>
-      <MorePractice storyPlaces={storyPlaces} />
+      <MorePractice storyPlaces={storyPlaces} goal={goal} />
       <Stats history={history} settings={userSettingsData} />
       <LessonLists lessonData={lessonData} />
     </div>

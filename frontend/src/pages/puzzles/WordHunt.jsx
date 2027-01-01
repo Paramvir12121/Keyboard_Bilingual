@@ -4,7 +4,8 @@ import LetterInput from './LetterInput';
 import useLetters from './useLetters';
 import { fingerFor } from '../../components/keyboard/fingers';
 import { newHunt } from './puzzles';
-import { getLanguage, t } from '../../i18n/language';
+import { typingLanguage } from '../../hooks/goal';
+import { t } from '../../i18n/language';
 
 /** Find words made of a few letters. */
 const WordHunt = ({ words, dictionary, layout, settings }) => {
@@ -52,7 +53,7 @@ const WordHunt = ({ words, dictionary, layout, settings }) => {
     <>
       <p>
         {t('Find {goal} words with these letters. Each word needs at least three letters, and you can use a letter more than once. Press Enter after each word.', { goal })}
-        {getLanguage() === 'fr' && ` ${t("Accents don't count.")}`}
+        {typingLanguage(settings) === 'fr' && ` ${t("Accents don't count.")}`}
       </p>
       <LetterInput
         settings={settings}

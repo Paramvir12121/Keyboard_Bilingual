@@ -5,6 +5,7 @@ import { Fragment, createElement, useSyncExternalStore } from 'react';
 // Don't call `t` outside of components and functions: the words have to follow when the language changes.
 
 export const LANGUAGES = [['en', 'English'], ['fr', 'Français']]; // as in backend/lesson_data.py
+const NAMES = { en: 'English', fr: 'French' };
 const LOAD = { fr: () => import('./fr.json') };
 const STORED = 'language';
 const CHOSEN = 'languageChosen'; // by a visitor, which counts more than what an account has
@@ -79,6 +80,9 @@ export const t = (text, values = {}) =>
 /** The same for values that are elements, such as a link in a sentence. */
 export const rich = (text, values) => (dictionary[text] ?? text).split(/\{(\w+)\}/).map((part, i) =>
   createElement(Fragment, { key: i }, i % 2 ? values[part] : part));
+
+/** What a language is called in the user's own one. `inText` is for the middle of a sentence. */
+export const languageName = (code, inText = false) => (inText && language === 'fr' ? t(NAMES[code]).toLowerCase() : t(NAMES[code]));
 
 export const wpm = (speed) => t('{speed} WPM', { speed });
 export const percent = (number) => t('{number}%', { number });

@@ -9,7 +9,7 @@ from sqlalchemy.orm import joinedload
 from werkzeug.exceptions import HTTPException, NotFound, Unauthorized, Forbidden, BadRequest, InternalServerError
 
 from exts import db
-from lesson_data import LAYOUTS, ROWS, TOPICS, fresh_words, layout_lessons, new_keys, places_of, teaching_order
+from lesson_data import LAYOUTS, ROWS, TOPICS, fresh_words, layout_lessons, names_in, new_keys, places_of, same_letters, teaching_order, words_of
 from models import Lesson, UserLesson, Setting
 from namespaces.auth import login_required
 
@@ -27,6 +27,7 @@ lesson_model = lessons_ns.model('Lesson', {
     'keys': fields.String,
     'words': fields.String,
     'difficulty': fields.String,
+    'language': fields.String,  # of the words; the title and description are in that of the website
     'average_time': fields.Float,
     'success_rate': fields.Float,
     # The lessons before and after it for the same layout, if any
@@ -45,17 +46,20 @@ lesson_completion_model = lessons_ns.model('LessonCompletion', {
     'errors': fields.Integer(required=True),
     'error_keys': fields.Raw(required=True)  # Assuming error_keys is a dictionary
 })
-def lesson_to_dict(lesson):
+def lesson_to_dict(lesson, language):
+    """`language` is that of the website, which the lesson is described in."""
+    title, description = names_in(language, lesson)
     return {
         'id': lesson.id,
-        'title': lesson.title,
-        'description': lesson.description,
+        'title': title,
+        'description': description or lesson.description,
         'topic': lesson.topic,
         'subtopic': lesson.subtopic,
         'keyboard_type': lesson.keyboard_type,
         'keys': lesson.keys,
         'words': lesson.words,
         'difficulty': lesson.difficulty,
+        'language': lesson.language,
     }
 
 ########################### Functions ################################
@@ -129,9 +133,12 @@ def learning_layout(user_id):
     return layout_and_language(settings_of(user_id))[0]
 
 def layout_and_language(settings):
-    """The layout that someone learns, and the language of the website for them."""
+    """The layout that someone learns, and the language they type in."""
     layout = settings.user_learning_layout if settings else 'qwerty'
-    return layout if layout in LAYOUTS else 'qwerty', settings.language if settings else 'en'
+    return layout if layout in LAYOUTS else 'qwerty', (settings.typing_language or settings.language) if settings else 'en'
+
+def website_language(settings):
+    return settings.language if settings else 'en'
 
 def placed_topic(settings, layout):
     """The topic that the placement test chose for this layout, or None."""
@@ -211,7 +218,7 @@ class LessonList(Resource):
         complete_percent = int(round(complete_percent, 2))
 
         # Without the text to type, which is most of a lesson and only needed on its own page
-        lessons_data = [{name: value for name, value in lesson_to_dict(lesson).items() if name != 'words'}
+        lessons_data = [{name: value for name, value in lesson_to_dict(lesson, website_language(settings)).items() if name != 'words'}
                         for lesson in lessons]
         data = {"lessons": lessons_data, "completed_lessons": completed_lessons, "completion_percentage": complete_percent,
                 # Completed with the accuracy that the user aims for
@@ -229,7 +236,8 @@ class Placement(Resource):
     @handle_errors
     def get(self):
         """A piece of text for each topic, in the order of the lessons. The website stops where it gets too hard."""
-        layout, language = layout_and_language(settings_of(session['user_id']))
+        settings = settings_of(session['user_id'])
+        layout, language = layout_and_language(settings)
         by_topic = {}
         for lesson in layout_lessons(layout, language, seed=random.randrange(1, 10 ** 9)):
             # The last lesson of each that has loose words from all of the topic
@@ -240,7 +248,15 @@ class Placement(Resource):
             """Where someone starts who can type this topic. Punctuation isn't tested, so it comes up in any case."""
             following = [other for other in TOPICS[TOPICS.index(topic) + 1:] if other != 'Accents' or other in by_topic]
             return 'Speed Test' if topic == stages[-1] else following[0]
-        return {'layout': layout, 'stages': [{'topic': topic, 'words': by_topic[topic], 'next': after(topic)} for topic in stages]}, 200
+        following = {topic: after(topic) for topic in stages}
+        if settings and settings.goal == 'language' and same_letters(layout, settings.keyboard_layout):
+            # They know the letters already, so one piece with any words takes the place of the rows
+            words = [word for word in words_of(language) if len(word) > 2 and word.isascii() and word.isalpha()]
+            by_topic['Home Row'] = ' '.join(random.sample(words, 30))
+            following['Home Row'] = following['Bottom Row']
+            stages = [topic for topic in stages if topic not in ROWS[1:]]
+        return {'layout': layout, 'stages': [{'topic': topic, 'words': by_topic[topic], 'next': following[topic]}
+                                             for topic in stages]}, 200
 
 
 @lessons_ns.route('/<int:id>')
@@ -255,7 +271,7 @@ class LessonDetail(Resource):
                              key=teaching_order)
         position = same_layout.index(lesson)
         return {
-            **lesson_to_dict(lesson),
+            **lesson_to_dict(lesson, website_language(settings_of(session['user_id']))),
             'words': fresh_words(lesson) or lesson.words,
             'new_keys': new_keys(lesson, same_layout[:position]),
             'previous_id': same_layout[position - 1].id if position > 0 else None,

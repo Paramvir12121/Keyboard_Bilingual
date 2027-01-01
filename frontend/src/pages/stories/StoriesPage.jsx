@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import { getStoryPlaces } from '../../hooks/practice';
+import { typingLanguage } from '../../hooks/goal';
+import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
 import ROUTES from '../../Routes';
 import { SORTINGS, findStories } from './findStories';
 import STORIES from './stories.json';
 import { chapterName, existing, isFinished, percentDone, totalPassages } from './storyPlace';
-import { LANGUAGES, getLanguage, percent, t } from '../../i18n/language';
+import { LANGUAGES, getLanguage, languageName, percent, t } from '../../i18n/language';
 
 const sizeOf = (story) => {
   const chapters = story.chapters.length;
@@ -44,14 +46,12 @@ const StoryItem = ({ story, place }) => {
   );
 };
 
-const StoriesPage = () => {
-  const { data: places, error, reload } = useLoad(getStoryPlaces);
+/** In the language that the user types in, or that of ?language=, until they choose another one. */
+const Stories = ({ places, settings }) => {
+  const [query] = useSearchParams();
   const [search, setSearch] = useState('');
   const [sorting, setSorting] = useState('recent');
-  const [language, setLanguage] = useState(getLanguage());
-
-  if (error) return <LoadError title={t("We couldn't load your stories")} error={error} onRetry={reload} />;
-  if (!places) return <Loading />;
+  const [language, setLanguage] = useState(() => query.get('language') ?? typingLanguage(settings));
 
   const placeIn = (story) => {
     const place = places.find((candidate) => candidate.story === story.id);
@@ -85,7 +85,7 @@ const StoriesPage = () => {
         <Form.Group controlId="story-language">
           <Form.Label>{t('Language')}</Form.Label>
           <Form.Select value={language} onChange={({ target }) => setLanguage(target.value)}>
-            {LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            {LANGUAGES.map(([code]) => <option key={code} value={code}>{languageName(code)}</option>)}
             <option value="">{t('All Languages')}</option>
           </Form.Select>
         </Form.Group>
@@ -104,6 +104,14 @@ const StoriesPage = () => {
       <Link to={ROUTES.DASHBOARD}>{t('Back to Dashboard')}</Link>
     </div>
   );
+};
+
+const StoriesPage = () => {
+  const { fetchSettings } = useFetchSettings(false);
+  const { data, error, reload } = useLoad(() => Promise.all([getStoryPlaces(), fetchSettings()]));
+  if (error) return <LoadError title={t("We couldn't load your stories")} error={error} onRetry={reload} />;
+  if (!data) return <Loading />;
+  return <Stories places={data[0]} settings={data[1]} />;
 };
 
 export default StoriesPage;

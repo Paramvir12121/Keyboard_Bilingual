@@ -8,7 +8,7 @@ import { t } from '../../../i18n/language';
 
 /** `onTogglePause` is only there where the clock can be stopped. */
 const TextDisplay = ({
-  displayText, cursorIndex, isWrongKey, onType, seconds, size = 'medium', hint, fieldLabel, paused, onTogglePause, limit, showsClock = true,
+  displayText, language, cursorIndex, isWrongKey, onType, seconds, size = 'medium', hint, fieldLabel, paused, onTogglePause, limit, showsClock = true,
 }) => {
   const capsLock = useCapsLock();
   const textRef = useRef(null);
@@ -88,8 +88,8 @@ const TextDisplay = ({
       <Card.Body>
         <div style={{ position: 'relative' }}>
           {/* Screen readers get whole words instead of one piece per letter */}
-          <p className="visually-hidden">{displayText}</p>
-          <div ref={textRef} style={{ display: 'flex', flexWrap: 'wrap' }} aria-hidden="true">
+          <p className="visually-hidden" lang={language}>{displayText}</p>
+          <div ref={textRef} lang={language} style={{ display: 'flex', flexWrap: 'wrap' }} aria-hidden="true">
             {renderedText}
           </div>
           <div

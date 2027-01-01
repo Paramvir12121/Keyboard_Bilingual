@@ -5,19 +5,20 @@ import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
 import { getPracticeWords } from '../../hooks/practice';
 import useFetchSettings from '../../hooks/useFetchSettings';
+import { typingLanguage } from '../../hooks/goal';
 import useLoad from '../../hooks/useLoad';
 import ROUTES from '../../Routes';
 import FingerCode from './FingerCode';
 import WordHunt from './WordHunt';
 import { plainWords } from './puzzles';
-import { getLanguage, t } from '../../i18n/language';
+import { t } from '../../i18n/language';
 
 const PUZZLES = { 'Finger Code': FingerCode, 'Word Hunt': WordHunt };
 
 /** More words than the lessons have, to accept what people find. Without them, only the lessons' words count. */
-const loadDictionary = async () => {
+const loadDictionary = async (language) => {
   try {
-    const response = await fetch(getLanguage() === 'fr' ? '/words-fr.txt' : '/words.txt');
+    const response = await fetch(language === 'fr' ? '/words-fr.txt' : '/words.txt');
     if (!response.ok) throw new Error(response.status);
     return new Set((await response.text()).split('\n'));
   } catch (error) {
@@ -28,7 +29,10 @@ const loadDictionary = async () => {
 
 const PuzzlesPage = () => {
   const { fetchSettings } = useFetchSettings(false);
-  const { data, error, reload } = useLoad(() => Promise.all([getPracticeWords(), fetchSettings(), loadDictionary()]));
+  const { data, error, reload } = useLoad(() => {
+    const loading = fetchSettings();
+    return Promise.all([getPracticeWords(), loading, loading.then((settings) => loadDictionary(typingLanguage(settings)))]);
+  });
   const [name, setName] = useState('Finger Code');
 
   if (error) return <LoadError title={t("We couldn't load the puzzles")} error={error} onRetry={reload} />;

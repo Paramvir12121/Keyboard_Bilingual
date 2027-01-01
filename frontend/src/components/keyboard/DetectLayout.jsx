@@ -20,7 +20,7 @@ const next = (keys) => {
 };
 
 /** What the browser says about each key: only Chrome, Edge and the like do, and only on computers. */
-const askBrowser = async () => {
+export const askBrowser = async () => {
   try {
     const map = await navigator.keyboard.getLayoutMap();
     return closestLayout(Object.fromEntries(map));
@@ -32,10 +32,10 @@ const askBrowser = async () => {
 /**
  * Finds out what the keyboard types, by asking the browser or else from the first keys of the middle
  * row. Browsers name the first layout in the computer's list, even if another one is in use: so typing
- * is also offered after that.
+ * is also offered after that. `startsTyping` is for when the browser was asked before.
  */
-const DetectLayout = ({ current, onDetect }) => {
-  const [typed, setTyped] = useState(null); // the keys, while the user presses them
+const DetectLayout = ({ current, onDetect, startsTyping = false }) => {
+  const [typed, setTyped] = useState(startsTyping ? [] : null); // the keys, while the user presses them
   const [message, setMessage] = useState('');
 
   const show = (found) => {

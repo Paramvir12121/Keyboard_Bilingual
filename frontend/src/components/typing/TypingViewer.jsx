@@ -82,6 +82,7 @@ const TypingViewer = ({ lesson, settings, pathFor, earlierSpeeds, onRetake, isBu
           text={text}
           settings={isHidden ? { ...settings, show_keyboard: false } : settings}
           learningLayout={learningLayout}
+          language={lesson.language}
           onFinish={setStats}
           onStart={() => setShowsAdvice(false)}
           canPause={!isSpeedTest}

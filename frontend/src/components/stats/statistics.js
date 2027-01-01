@@ -1,4 +1,5 @@
 // Everything the statistics say, calculated from the results of getHistory (oldest first).
+import STORIES from '../../pages/stories/stories.json';
 import { dateText, t } from '../../i18n/language';
 
 const LATEST = 5; // a speed is the average of this many results: one alone says little
@@ -18,19 +19,21 @@ export const dayName = (time, now = new Date()) => {
   return dateText(date, { month: 'short', day: 'numeric', year });
 };
 
+const resultOf = ({ kind, speed, accuracy, name, date, error_keys: errorKeys, story, chapter, passage }) =>
+  ({ kind, speed, accuracy, name, time: new Date(date).getTime(), errorKeys, story, chapter, passage });
+
+/** The results of a history, as for resultsOn, whatever the layout. */
+export const resultsIn = (history) => history.map(resultOf);
+
 /**
- * The results on one layout: { speed, accuracy, name, time, errorKeys }, and for a story also
+ * The results on one layout: { kind, speed, accuracy, name, time, errorKeys }, and for a story also
  * { story, chapter, passage }. A round of Switch Training has
  * a speed for two layouts: the one being learned and `own`, that of the user's keyboard.
  */
 export const resultsOn = (history, layout, own) => history.flatMap((result) => {
-  const time = new Date(result.date).getTime();
-  if (result.layout === layout) {
-    const { speed, accuracy, name, story, chapter, passage } = result;
-    return [{ speed, accuracy, name, time, errorKeys: result.error_keys, story, chapter, passage }];
-  }
+  if (result.layout === layout) return [resultOf(result)];
   if (layout === own && typeof result.old_speed === 'number') {
-    return [{ speed: result.old_speed, accuracy: null, name: result.name, time, errorKeys: [] }];
+    return [{ speed: result.old_speed, accuracy: null, name: result.name, time: new Date(result.date).getTime(), errorKeys: [] }];
   }
   return [];
 });
@@ -66,17 +69,26 @@ export const countDays = (results) => {
 export const daysPracticed = (days, length, now = new Date()) =>
   Array.from({ length }, (_, daysAgo) => dayOf(now, daysAgo)).filter((day) => days.has(day)).length;
 
-/** The key missed most often lately, or ''. Results hold entries such as 'a:3', and ',:1' for the comma. */
-export const mostMissedKey = (results) => {
+/** From { a: 3, b: 5 } to ['B', 'A']: what is on the keys, the one missed most often first. */
+export const sortedKeys = (counts) => {
+  const total = {}; // capitals are on the same key
+  Object.entries(counts).forEach(([key, count]) => { total[key.toUpperCase()] = (total[key.toUpperCase()] || 0) + count; });
+  return Object.entries(total).sort((a, b) => b[1] - a[1]).map(([key]) => (key === ' ' ? t('Space') : key));
+};
+
+/** The keys missed most often lately, as on them. Results hold entries such as 'a:3', and ',:1' for the comma. */
+export const missedKeys = (results) => {
   const counts = {};
   results.slice(-RECENT_RESULTS).flatMap(({ errorKeys }) => errorKeys).forEach((entry) => {
-    const key = entry[0].toLowerCase();
+    const key = entry[0];
     counts[key] = (counts[key] || 0) + Number(entry.slice(2));
   });
-  const [key, count] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] || [];
-  if (!count) return '';
-  return key === ' ' ? t('Space') : key.toUpperCase();
+  return sortedKeys(counts);
 };
+
+/** The results in one language. Those from before this was stored were in the language of the website. */
+export const historyIn = (language, history, website) => history.filter((result) =>
+  (STORIES.find(({ id }) => id === result.story)?.language || result.language || website) === language);
 
 /** The average at each result, to draw through them. */
 export const averages = (results) => results.map((_, i) => averageOf(results.slice(Math.max(0, i + 1 - LATEST), i + 1).map(({ speed }) => speed)));

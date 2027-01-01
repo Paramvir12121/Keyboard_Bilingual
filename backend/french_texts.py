@@ -306,3 +306,36 @@ ACCENTS = {
         ('Tous les accents', 'éèêàçâîôû', 'Tous les accents, dans de vrais mots.'),
     ),
 }
+
+# The same lessons for someone whose website is in English: title, what to do
+_DIAERESIS = ('Diaeresis', 'Type the two dots first, then the letter.')
+_CIRCUMFLEX_IN_ENGLISH = (
+    ('Circumflex, Lesson 1', 'Type the circumflex first, then the letter.'),
+    ('Circumflex, Lesson 2', 'The circumflex on all five vowels.'),
+)
+_U_GRAVE = ('The Ù Key', 'This key is only for a single word, but a common one.')
+_ALL_ACCENTS = ('All Accents', 'Every accent, in real words.')
+ACCENTS_IN_ENGLISH = {
+    'azerty': (
+        ('Accents with One Key, Lesson 1', 'A single key each for É and È, on the number row.'),
+        ('Accents with One Key, Lesson 2', 'The four accents on the number row.'),
+        _U_GRAVE, *_CIRCUMFLEX_IN_ENGLISH, _DIAERESIS, _ALL_ACCENTS,
+    ),
+    'canada': (
+        ('The Acute Accent', 'A single key for É, on the bottom row.'),
+        ('Grave Accent, Lesson 1', 'Type the grave accent first, then the letter.'),
+        ('The Cedilla', 'Type the cedilla first, then the letter C.'),
+        *_CIRCUMFLEX_IN_ENGLISH, _DIAERESIS, _ALL_ACCENTS,
+    ),
+    'canadamulti': (
+        ('Accents with One Key, Lesson 1', 'A single key each for É and È.'),
+        ('Accents with One Key, Lesson 2', 'É, È, Ç and À each have their own key.'),
+        _U_GRAVE, *_CIRCUMFLEX_IN_ENGLISH, _DIAERESIS, _ALL_ACCENTS,
+    ),
+    'bepo': (
+        ('Accents with One Key, Lesson 1', 'A single key each for É and È, on the top row.'),
+        ('Accents with One Key, Lesson 2', 'The five accents that have their own key.'),
+        ('Circumflex', 'Type the circumflex first, then the letter.'),
+        _ALL_ACCENTS,
+    ),
+}

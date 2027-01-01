@@ -47,7 +47,8 @@ The application uses a relational database with the following key models:
 - **Weak Keys** - Words made of the keys you missed most lately
 - **Stories** - Type 17 classics, from The Gift of the Magi to Dracula, and go on from any browser
 - **Word Puzzles** - Find words from the fingers that type them, or from a few letters
-- **Placement Test** - Up to a minute of typing at the first login finds the lesson to start with; it can be skipped
+- **Goals** - The first login asks what you want: learn a new layout, type in another language, or type faster on the keyboard you have. Questions, lessons and stats follow from it, and Settings can change it
+- **Placement Test** - Up to a minute of typing finds the lesson to start with, or the speed you start at; it can be skipped
 - **Capitals, Numbers, Punctuation and Letter Groups** - Lessons after the three rows, on every layout
 - **Advice Before Each Lesson** - Drawn hands show which finger presses which key, with a tip for the lesson. Can be turned off in Settings
 - **New Keys First** - Before a lesson with new keys, each one is shown with its finger and pressed a few times

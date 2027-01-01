@@ -4,7 +4,8 @@ import LetterInput from './LetterInput';
 import useLetters from './useLetters';
 import { fingerFor, fingerName } from '../../components/keyboard/fingers';
 import { newCodeWord, sameFinger } from './puzzles';
-import { getLanguage, t } from '../../i18n/language';
+import { typingLanguage } from '../../hooks/goal';
+import { t } from '../../i18n/language';
 
 /** Find a word from the fingers that type it. */
 const FingerCode = ({ words, dictionary, layout, keys, settings }) => {
@@ -74,7 +75,7 @@ const FingerCode = ({ words, dictionary, layout, keys, settings }) => {
     <>
       <p>
         {t("Each box is a letter, and says which finger types it. Look at that finger's keys below and find the word. It only uses {letters}.", { letters: [...keys].filter((key) => /[a-z]/.test(key)).join(' ').toUpperCase() })}
-        {getLanguage() === 'fr' && ` ${t("Accents don't count.")}`}
+        {typingLanguage(settings) === 'fr' && ` ${t("Accents don't count.")}`}
       </p>
       <LetterInput
         settings={settings}

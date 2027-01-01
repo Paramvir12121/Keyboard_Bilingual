@@ -95,6 +95,12 @@ export const strokesFor = (character, layout) => {
 
 export const canType = (character, layout) => strokesFor(character, layout).length > 0;
 
+/** Whether a layout is made for French: it types é, if only with two keys. */
+export const hasAccents = (layout) => canType('é', layout);
+
+/** The first six letters of the top row, as in Q W E R T Y. */
+export const topRow = (layout) => [...'QWERTY'].map((key) => charactersOf(layout)[KEY_IDS.indexOf(`key${key}`)]);
+
 const REPLACEMENTS = { '[': '(', ']': ')', '{': '(', '}': ')', '&': '+' };
 
 /** A text without the signs that a layout has no key for. It stays as long as it was. Accents stay: see typingSession.js. */

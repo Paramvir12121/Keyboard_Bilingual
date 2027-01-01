@@ -272,6 +272,7 @@ class English:
     mindful_order = MINDFUL_ORDER
     speed_tests = SPEED_TESTS
     accents = {}
+    accent_names = french_texts.ACCENTS_IN_ENGLISH
 
     @staticmethod
     def list_of(keys):
@@ -326,8 +327,12 @@ class English:
                 'Notice which finger moves, and let the others rest.')
 
     @staticmethod
-    def row(topic):
-        return topic.lower()
+    def row_name(topic):
+        return topic
+
+    @classmethod
+    def row(cls, topic):
+        return cls.row_name(topic).lower()
 
 
 class French(English):
@@ -342,6 +347,7 @@ class French(English):
     mindful_order = FRENCH_MINDFUL_ORDER
     speed_tests = french_texts.SPEED_TESTS
     accents = french_texts.ACCENTS
+    accent_names = {layout: tuple((title, focus) for title, _, focus in lessons) for layout, lessons in accents.items()}
 
     @staticmethod
     def list_of(keys):
@@ -396,18 +402,18 @@ class French(English):
         return french_texts.FINGER_FOCUS.format(hand=french_texts.HANDS[hand])
 
     @staticmethod
-    def row(topic):
-        return french_texts.ROW_NAMES[topic].lower()
+    def row_name(topic):
+        return french_texts.ROW_NAMES[topic]
 
 
 TEXTS = {'en': English, 'fr': French}
 
 
-def extra_titles(language):
-    """The names of the lessons after the rows, in the order to take them."""
-    say = TEXTS[language]
+def extra_titles(language, names=None):
+    """The names of the lessons after the rows, in the order to take them. `names` as for layout_lessons."""
+    say = TEXTS[names or language]
     return (*(say.groups[0].format(groups=' '.join(groups).upper()) for groups in extra_texts.LETTER_GROUPS[language]),
-            *(title for title, _ in say.capitals), *(title for title, *_ in extra_texts.PUNCTUATION[language]),
+            *(title for title, _ in say.capitals), *(title for title, *_ in extra_texts.PUNCTUATION[say.code]),
             *(title for title, _ in say.numbers))
 
 
@@ -428,15 +434,15 @@ def numbers_of(digits, count, random):
     return chosen
 
 
-def layout_lessons(layout, language='en', seed=None):
+def layout_lessons(layout, language='en', seed=None, names=None):
     """The lessons of a layout, each with its `former_title` if it had another. A `seed` chooses other words
-    for those lessons that have real words."""
-    say = TEXTS[language]
-    all_words, names = list(say.words), list(extra_texts.NAMES[language])
+    for those lessons that have real words. `names` is another language for titles and descriptions only."""
+    say, tell = TEXTS[language], TEXTS[names or language]
+    all_words, people = list(say.words), list(extra_texts.NAMES[language])
     random = Random(seed or 0)
     if seed is not None:
         random.shuffle(all_words)
-        random.shuffle(names)
+        random.shuffle(people)
     lessons = []
     typeable = {}  # the words for each set of known keys, because most lessons share theirs
     known = set()
@@ -444,7 +450,7 @@ def layout_lessons(layout, language='en', seed=None):
     more_keys = MORE_KEYS.get(layout, ('', '', ''))
 
     def add(title, topic, part, number, keys, difficulty, description, words):
-        add_titled(title, topic, part, keys, difficulty, description, words, say.former_title(topic, part, number))
+        add_titled(title, topic, part, keys, difficulty, description, words, tell.former_title(topic, part, number))
 
     def add_titled(title, topic, part, keys, difficulty, description, words, former_title=None):
         lessons.append({
@@ -454,7 +460,7 @@ def layout_lessons(layout, language='en', seed=None):
             'subtopic': part,
             'keyboard_type': layout,
             'language': language,
-            'description': f'{description} ({say.layout_names[layout]})',
+            'description': f'{description} ({tell.layout_names[layout]})',
             'keys': ' '.join(keys),
             'words': ' '.join(words),
             'difficulty': difficulty,
@@ -476,15 +482,15 @@ def layout_lessons(layout, language='en', seed=None):
         for part in ('Left Side', 'Right Side', 'Middle'):
             keys = [row[position] for position in PARTS[part][1]]
             known |= set(keys)
-            key_names = say.list_of(keys)
-            titles = [title.format(keys=' '.join(keys).upper()) for title in say.steps]
-            add(titles[0], topic, part, 1, keys, 'easy', say.first.format(keys=key_names), patterns(keys, (1, 2, 3)))
+            key_names = tell.list_of(keys)
+            titles = [title.format(keys=' '.join(keys).upper()) for title in tell.steps]
+            add(titles[0], topic, part, 1, keys, 'easy', tell.first.format(keys=key_names), patterns(keys, (1, 2, 3)))
             longer = patterns(keys, (4,)) + find(keys, set(keys), 12)
             if len(longer) < 20:
                 longer += patterns(keys, (3,))
-            add(titles[1], topic, part, 2, keys, 'medium', say.patterns.format(keys=key_names), longer)
+            add(titles[1], topic, part, 2, keys, 'medium', tell.patterns.format(keys=key_names), longer)
             words = find(keys, known, LESSON_LENGTH)
-            description, title = (say.known, titles[2]) if words else (say.patterns, titles[3])
+            description, title = (tell.known, titles[2]) if words else (tell.patterns, titles[3])
             if len(words) < 30:  # some keys, such as J K L ;, make few words
                 words += patterns(keys, (3, 2))[:30 - len(words)]
             for key in keys:  # no word fits Q yet when U comes later
@@ -508,17 +514,17 @@ def layout_lessons(layout, language='en', seed=None):
             for key in row:
                 if not any(key in word for word in words):
                     words += [key * 2, key + row[0] + key]
-        row_name = french_texts.ROW_NAMES[topic] if language == 'fr' else topic
-        add(say.whole_row.format(row=row_name, keys=' '.join(inner).upper()), topic, 'Complete', 1, row, 'medium', say.whole.format(row=say.row(topic), keys=say.list_of(inner)), first)
-        add(say.whole_row_again.format(row=row_name), topic, 'Complete', 2, row, 'hard', say.all_of.format(row=say.row(topic)), second)
+        row_name = tell.row_name(topic)
+        add(tell.whole_row.format(row=row_name, keys=' '.join(inner).upper()), topic, 'Complete', 1, row, 'medium', tell.whole.format(row=tell.row(topic), keys=tell.list_of(inner)), first)
+        add(tell.whole_row_again.format(row=row_name), topic, 'Complete', 2, row, 'hard', tell.all_of.format(row=tell.row(topic)), second)
 
         texts = say.row_texts[layout].get(topic) or [on_layout(text) for text in say.bottom_row_texts]
-        for number, (focus, text) in enumerate(zip(say.row_focus[topic], texts), start=1):
-            add_titled(say.mindful_title(topic, number), topic, MINDFUL, [key for key in row if key in text],
-                       'easy', focus, text.split(), say.former_mindful_title(topic, number))
+        for number, (focus, text) in enumerate(zip(tell.row_focus[topic], texts), start=1):
+            add_titled(tell.mindful_title(topic, number), topic, MINDFUL, [key for key in row if key in text],
+                       'easy', focus, text.split(), tell.former_mindful_title(topic, number))
 
     letters = known
-    for number, (title, keys, focus) in enumerate(say.accents.get(layout, ())):
+    for number, ((_, keys, _), (title, focus)) in enumerate(zip(say.accents.get(layout, ()), tell.accent_names.get(layout, ()))):
         known = known | set(keys)
         words = find(keys, letters | set(keys), LESSON_LENGTH)
         if len(words) < 20:  # ù is only in one word
@@ -526,7 +532,7 @@ def layout_lessons(layout, language='en', seed=None):
             words = [word for place, other in enumerate(others) for word in (words[place % len(words)], other)]
         add_titled(title, 'Accents', 'Accents', keys, DIFFICULTIES[min(number, 1)], focus, words)
 
-    titles = iter(extra_titles(language))
+    titles = iter(extra_titles(language, names))
     used = set()
     for groups in extra_texts.LETTER_GROUPS[language]:
         words = []
@@ -535,37 +541,38 @@ def layout_lessons(layout, language='en', seed=None):
                        and word.isalpha()][:8]
             words += [group, group, *fitting]
             used |= set(fitting)
-        add_titled(next(titles), 'Letter Groups', 'Letter Groups', list(dict.fromkeys(''.join(groups))), 'medium', say.groups[1], words)
+        add_titled(next(titles), 'Letter Groups', 'Letter Groups', list(dict.fromkeys(''.join(groups))), 'medium', tell.groups[1], words)
 
     hands = [[key for row, more in zip(rows, more_keys) for key in row[start:start + 5] + (more if start else '') if key.isascii() and key.isalpha()]
              for start in (0, 5)]
-    for hand, (_, focus) in zip(hands, say.capitals):
+    for hand, (_, focus) in zip(hands, tell.capitals):
         first = hand[:4]  # on the home row, or close to it
-        queues = [[name for name in names if name[0].lower() == key] for key in hand]
+        queues = [[name for name in people if name[0].lower() == key] for key in hand]
         capitals = [queue[turn] for turn in range(3) for queue in queues if len(queue) > turn][:LESSON_LENGTH - 8]
         add_titled(next(titles), 'Capital Letters', 'Capital Letters', [key.upper() for key in first], 'medium', focus,
                    [text for key in first for text in (key + key.upper() + key, key.upper() * 2)] + capitals)
-    queues = [[name for name in names if name[0].lower() == key][::-1] for hands_keys in zip(*hands) for key in hands_keys]
-    add_titled(next(titles), 'Capital Letters', 'Capital Letters', ['all'], 'hard', say.capitals[2][1],
+    queues = [[name for name in people if name[0].lower() == key][::-1] for hands_keys in zip(*hands) for key in hands_keys]
+    add_titled(next(titles), 'Capital Letters', 'Capital Letters', ['all'], 'hard', tell.capitals[2][1],
                [name for queue in queues for name in queue[:2]][:LESSON_LENGTH])
-    add_titled(next(titles), 'Capital Letters', SENTENCES, ['all'], 'hard', say.capitals[3][1],
+    add_titled(next(titles), 'Capital Letters', SENTENCES, ['all'], 'hard', tell.capitals[3][1],
                extra_texts.CAPITAL_SENTENCES[language].split())
-    for _, signs, focus, text in extra_texts.PUNCTUATION[language]:
+    for (_, signs, _, text), (_, _, focus, _) in zip(extra_texts.PUNCTUATION[language], extra_texts.PUNCTUATION[tell.code]):
         add_titled(next(titles), 'Punctuation', SENTENCES, list(signs), 'medium', focus, text.split())
-    for digits, (_, focus) in zip(extra_texts.DIGITS, say.numbers):
+    for digits, (_, focus) in zip(extra_texts.DIGITS, tell.numbers):
         add_titled(next(titles), 'Numbers', 'Numbers', list(digits), 'medium', focus,
                    [digit * 2 for digit in digits if digit != '8'] + numbers_of(list(digits), 32, random))
-    add_titled(next(titles), 'Numbers', 'Numbers', list(''.join(extra_texts.DIGITS)), 'hard', say.numbers[2][1],
+    add_titled(next(titles), 'Numbers', 'Numbers', list(''.join(extra_texts.DIGITS)), 'hard', tell.numbers[2][1],
                numbers_of(list(''.join(extra_texts.DIGITS)), LESSON_LENGTH, random))
-    add_titled(next(titles), 'Numbers', SENTENCES, ['all'], 'hard', say.numbers[3][1], extra_texts.NUMBER_SENTENCES[language].split())
+    add_titled(next(titles), 'Numbers', SENTENCES, ['all'], 'hard', tell.numbers[3][1], extra_texts.NUMBER_SENTENCES[language].split())
 
-    practice = {title: ('all', focus, on_layout(text).split()) for title, focus, text in say.practice_texts}
+    practice = {title: ('all', focus, on_layout(text).split())
+                for (title, focus, _), (*_, text) in zip(tell.practice_texts, say.practice_texts)}
     for hand, fingers in FINGERS.items():
         finger_keys = [[row[column] for row in rows for column in columns if row[column] != '^'] for columns in fingers]
-        practice[say.finger_title(hand)] = (
-            sum(finger_keys, []), say.finger_focus(hand),
+        practice[tell.finger_title(hand)] = (
+            sum(finger_keys, []), tell.finger_focus(hand),
             [word for keys in finger_keys for word in steady_finger_words(tuple(keys), frozenset(letters), LESSON_LENGTH // 4, language)])
-    for title in say.mindful_order:
+    for title in tell.mindful_order:
         keys, focus, words = practice[title]
         # Without the keys that this language doesn't use, such as É in English
         keys = [keys] if keys == 'all' else [key for key in keys if key in ''.join(words)]
@@ -573,13 +580,13 @@ def layout_lessons(layout, language='en', seed=None):
     return lessons
 
 
-def speed_tests(language):
-    """Those that every layout has."""
+def speed_tests(language, names=None):
+    """Those that every layout has. `names` as for layout_lessons."""
     return [{
         'title': title, 'former_title': FORMER_SPEED_TESTS.get(title), 'topic': 'Speed Test', 'subtopic': 'Common Words',
         'keyboard_type': 'all', 'language': language,
         'description': description, 'keys': 'all', 'words': words, 'difficulty': difficulty,
-    } for title, difficulty, description, words in TEXTS[language].speed_tests]
+    } for (title, _, description, _), (_, difficulty, _, words) in zip(TEXTS[names or language].speed_tests, TEXTS[language].speed_tests)]
 
 
 def all_lessons():
@@ -599,6 +606,29 @@ def places_of(layout):
             places[language, lesson['title']] = (*kind, counts[kind])
             counts[kind] += 1
     return places
+
+
+@lru_cache
+def names_of(layout, language, names):
+    """The title and the description in the language `names`, for the title of each lesson in `language`."""
+    def lessons(other):
+        return speed_tests(language, other) if layout == 'all' else layout_lessons(layout, language, names=other)
+    return {own['title']: (told['title'], told['description']) for own, told in zip(lessons(language), lessons(names))}
+
+
+def names_in(language, lesson):
+    """The title and description of a lesson for a website in `language`. None for the description if the lesson
+    has to be asked itself: because it is in that language, or from before those in this file."""
+    if lesson.language != language and (lesson.keyboard_type in LAYOUTS or lesson.keyboard_type == 'all'):
+        return names_of(lesson.keyboard_type, lesson.language, language).get(lesson.title, (lesson.title, None))
+    return lesson.title, None
+
+
+def same_letters(layout, other):
+    """Whether someone who types on one layout knows where all letters are on the other."""
+    def letters(code):
+        return [[key if key.isascii() and key.isalpha() else '' for key in row] for row in LAYOUTS[code]]
+    return layout == other or (other in LAYOUTS and letters(layout) == letters(other))
 
 
 EXTRA_ORDER = tuple(title for language in LANGUAGES for title in extra_titles(language))

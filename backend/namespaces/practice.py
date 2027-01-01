@@ -11,14 +11,15 @@ from flask_restx import Namespace, Resource
 from sqlalchemy.exc import IntegrityError
 
 from exts import db
-from lesson_data import LAYOUTS, MORE_KEYS, ROWS, TOPICS, finger_words, keys_in_order, words_of
+from lesson_data import LAYOUTS, MORE_KEYS, ROWS, TOPICS, finger_words, keys_in_order, names_in, words_of
 from models import Lesson, PracticeResult, StoryProgress, UserLesson
 from namespaces.auth import login_required
-from namespaces.lessons import bounded_number, error_keys_to_list, error_keys_to_text, layout_and_language, learning_layout, placed_topic, settings_of
+from namespaces.lessons import (bounded_number, error_keys_to_list, error_keys_to_text, layout_and_language, learning_layout,
+                                placed_topic, settings_of, website_language)
 
 practice_ns = Namespace('practice', description='Practice besides lessons.')
 
-KINDS = {'switch': 'Switch Training', 'weak': 'Weak Keys', 'story': 'Story'}
+KINDS = {'switch': 'Switch Training', 'weak': 'Weak Keys', 'story': 'Story', 'start': 'Starting Point'}
 RECENT_RESULTS = 30  # weak keys come from these, so a key you have learned drops out again
 WEAK_KEYS = 4
 DIGITS = '0123456789'
@@ -70,18 +71,21 @@ def missed_keys(user_id, layout):
 
 def lesson_history(user_id):
     """Everything typed in lessons and speed tests, oldest first."""
-    rows = (db.session.query(UserLesson, Lesson.title, Lesson.keyboard_type)
+    rows = (db.session.query(UserLesson, Lesson.title, Lesson.keyboard_type, Lesson.language)
             .join(Lesson, UserLesson.lesson_id == Lesson.id)
             .filter(UserLesson.user_id == user_id, UserLesson.score.isnot(None), UserLesson.completed_at.isnot(None))
             .order_by(UserLesson.id).all())
     # Speed tests are the same for every layout, and older results don't say which one it was: most
     # likely that of the lesson before
-    layout = next((kind for _, _, kind in rows if kind != 'all'), None) or learning_layout(user_id)
+    settings = settings_of(user_id)
+    layout = next((kind for _, _, kind, _ in rows if kind != 'all'), None) or layout_and_language(settings)[0]
     history = []
-    for result, title, keyboard_type in rows:
+    for row in rows:
+        result, _, keyboard_type, language = row
         layout = (result.user_learning_layout or layout) if keyboard_type == 'all' else keyboard_type
         history.append({
-            'kind': 'lesson', 'name': title, 'layout': layout, 'date': result.completed_at,
+            'kind': 'lesson', 'name': names_in(website_language(settings), row)[0], 'layout': layout, 'language': language,
+            'date': result.completed_at,
             'speed': result.score, 'accuracy': None if result.accuracy is None else round(result.accuracy),
             'old_speed': None, 'error_keys': error_keys_to_list(result.error_keys),
         })
@@ -91,7 +95,8 @@ def lesson_history(user_id):
 def practice_history(user_id):
     """Everything typed besides lessons, oldest first. `old_speed` is about the user's own keyboard."""
     return [{
-        'kind': result.kind, 'name': KINDS[result.kind], 'layout': result.layout, 'date': result.created_at,
+        'kind': result.kind, 'name': KINDS[result.kind], 'layout': result.layout, 'language': result.language,
+        'date': result.created_at,
         'speed': result.score, 'accuracy': result.accuracy, 'old_speed': result.old_score,
         'error_keys': error_keys_to_list(result.error_keys),
         'story': result.story, 'chapter': result.chapter, 'passage': result.passage,
@@ -125,6 +130,7 @@ def new_result(data, kind, story=None):
         practice_ns.abort(400, 'This result is not possible.')
     return PracticeResult(
         user_id=session['user_id'], kind=kind, layout=layout,
+        language=None if kind == 'story' else layout_and_language(settings_of(session['user_id']))[1],
         score=round(bounded_number(data, 'score', 400)),
         accuracy=round(bounded_number(data, 'accuracy', 100)),
         old_score=optional('old_score', 400), slowdown=optional('slowdown', 10000),

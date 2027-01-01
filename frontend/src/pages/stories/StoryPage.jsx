@@ -196,6 +196,7 @@ const StoryReader = ({ story, settings, savedAt }) => {
           {!error && !passages && <Loading />}
           {passages && (
             <TypingArea
+              language={story.language}
               text={texts[part]}
               round={`${place.chapter}-${place.passage}-${length}-${part}`}
               settings={isFocused ? { ...settings, show_keyboard: false } : settings}

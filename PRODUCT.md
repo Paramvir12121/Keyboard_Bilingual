@@ -9,6 +9,8 @@ web
 ## Users
 Primary: anyone curious about typing on a different keyboard layout. They may never have heard of Colemak or Dvorak, so layouts and terms need explaining from scratch. Their job: pick a layout to learn and practise it in short lessons until they can type on it.
 
+Also: people who want to type in another language (French or English), and people who want to type faster on the layout they already have. Nobody has to learn a new layout.
+
 ## Product Purpose
 Keyboard Bilingual teaches a new keyboard layout through structured lessons with live feedback, results and progress tracking. Success means someone can type on the new layout and still type on their old one.
 
@@ -16,14 +18,16 @@ Keyboard Bilingual teaches a new keyboard layout through structured lessons with
 You keep both layouts. You learn a new one without losing the one you already use, practising on the keyboard you already own.
 
 ## Operating Context
-- Sign up, choose the layout to learn and the layout of the physical keyboard, then set a typing speed goal.
+- Sign up, say what you want to do, answer one or two questions about it, take a test of up to a minute, then set a typing speed goal.
 - The dashboard leads with the next lesson, then what there is besides lessons, then all statistics and all lessons grouped by topic. A lesson shows the text and an on-screen keyboard, followed by a results page that compares it with the last tries.
 - Stats are on the dashboard, not on a page of their own. They are about one layout at a time and include all practice. They lead with the new layout next to the old one. No rankings, and no streaks that start over after a missed day.
 - Lessons are made for a physical keyboard. On a phone, tapping the text opens the phone's keyboard, which works but does not teach finger positions.
 
 ## Capabilities and Constraints
 - Layouts offered: QWERTY, Colemak, Colemak DH, Dvorak and Workman. Each has 63 lessons that only use keys taught so far (some French ones more, for accents): the three rows, letter groups, capitals, punctuation, numbers and mindful lessons, plus three shared speed tests. 14 of them are mindful lessons: calm, connected texts to type slowly (two after each row, eight in the topic Mindful Practice). Their descriptions say what to pay attention to and make no health claims.
-- The first login opens the setup: the layout to learn, the one in use, then a placement test of up to a minute. It suggests a lesson and locks nothing. It can be skipped, and its result isn't part of the statistics.
+- The first login opens the setup, which asks for the goal first. *Learn a new layout*: the layout to learn, the keyboard, a placement test. *Type in another language*: the language, how to type its accents if the keyboard has none, a test in that language (words and accents only for those who know the letters). *Type faster*: the keyboard and a speed test, whose result is the starting point and decides between lessons (under 25 WPM), Weak Keys (under 90% accuracy) and speed tests. The browser is asked for the keyboard, so most people only confirm it. All end with something to start with and a speed goal a little above the test. Nothing is locked, and the test can be skipped. "Just Look Around" goes to the dashboard. Placement tests aren't part of the statistics; the starting point is.
+- The goal (`goalOf` in `frontend/src/hooks/goal.js`) decides what the dashboard compares: the new layout with the old one, one language with the other, or now with the start. Switch Training is offered there only for a new layout. Settings can change the goal; results are always kept. People from before the question count as learning a new layout if their two layouts differ, and as typing faster otherwise.
+- The language someone types in is separate from that of the menus. Lessons have their title and description in the language of the menus.
 - A lesson is completed once it was typed to the end, and mastered with the accuracy goal from Settings. Lessons with real words choose new ones each time; patterns, sentences and speed tests stay the same.
 - Besides lessons: Switch Training (lines that take turns between the new and the old layout), Weak Keys (words with the keys missed most in the last 30 results), Stories (17 books and short stories whose copyright has ended, with search and sorting; the place and the score are saved after every passage and work in every browser; the clock can be paused, and pauses by itself when the user leaves; Short, Medium and Long decide how much is typed at a time, but places and scores are always about the same passages; a chapter ends with a summary; focus mode hides everything but the text; any passage can be typed again without losing the place) and Word Puzzles (Finger Code and Word Hunt, without a clock; nothing about them is stored).
 - Terms used in the product: "learning layout" (the one being learned) and "keyboard layout" (the one on the physical keyboard).

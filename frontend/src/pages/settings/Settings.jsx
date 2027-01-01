@@ -14,7 +14,8 @@ import useSave from '../../hooks/useSave';
 import ROUTES from '../../Routes';
 import { NumberRow, SelectRow, SwitchRow } from './SettingRow';
 import TryIt from './TryIt';
-import { LANGUAGES, getLanguage, rich, t } from '../../i18n/language';
+import { AIMS, goalOf, typingLanguage } from '../../hooks/goal';
+import { LANGUAGES, getLanguage, languageName, rich, t } from '../../i18n/language';
 
 const TEXT_SIZES = [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']];
 const KEY_HINTS = [['off', 'Never'], ['mistake', 'After a mistake'], ['always', 'Always']];
@@ -64,24 +65,25 @@ const Settings = () => {
     const show = (name, value) => setChanges((previous) => ({ ...previous, [name]: value }));
 
     // Only what was changed, so that another open tab doesn't put back old values
-    const save = (label, name, value) => {
+    const save = (label, name, value, others) => {
         setSaved('');
         saver.save(async () => {
             if (name === 'language') savedBefore = label;
-            await updateSettings({ [name]: value });
+            await updateSettings({ [name]: value, ...others });
             setSaved(label);
         });
     };
 
-    /** What the rows need for one setting. */
-    const bind = (name, id, label) => ({
+    /** What the rows need for one setting. `othersFor` gives further settings that have to change with it. */
+    const bind = (name, id, label, othersFor = () => ({})) => ({
         id,
         label: t(label),
         value: settings[name],
         checked: settings[name],
         onChange: (value) => {
-            show(name, value);
-            save(label, name, value);
+            const others = othersFor(value);
+            setChanges((previous) => ({ ...previous, ...others, [name]: value }));
+            save(label, name, value, others);
         },
     });
 
@@ -107,6 +109,13 @@ const Settings = () => {
     };
     const allSounds = bind('sounds_enabled', 'sounds', 'Play Sounds');
     const { user_learning_layout: learning, keyboard_layout: own } = settings;
+    const goal = goalOf(settings);
+    const isNew = loaded.goal !== undefined; // an older version of the backend has neither goals nor a language to type in
+    const typing = typingLanguage(settings);
+    const learningRow = bind('user_learning_layout', 'learning-layout', 'Learning Layout',
+        (layout) => (isNew && goal === 'speed' && layout !== own ? { goal: 'layout' } : {}));
+    const keyboardRow = bind('keyboard_layout', 'keyboard-layout', 'Keyboard Layout',
+        (layout) => (isNew && goal === 'speed' ? { user_learning_layout: layout } : {}));
 
     return (
         <div className="settings-page">
@@ -116,29 +125,53 @@ const Settings = () => {
             </header>
 
             <div className="settings-typing">
+                {isNew && (
+                    <Group title={t('Your Goal')}>
+                        <SelectRow
+                            {...bind('goal', 'goal', 'What You Want to Do', (value) => (value === 'speed' ? { user_learning_layout: own } : {}))}
+                            value={goal}
+                            options={AIMS.map(([code, name]) => [code, t(name)])}
+                            help={t({
+                                layout: 'Choose the layout you want to learn below. Your results on every layout are kept.',
+                                language: 'Choose the language you want to type in below. Your results are kept.',
+                                speed: 'Your lessons are on the layout of your keyboard. Your results on other layouts are kept.',
+                            }[goal])}
+                        />
+                        <p><Link to={ROUTES.SETUP_PAGE}>{t('Go Through the Setup Again')}</Link></p>
+                    </Group>
+                )}
+
                 <Group title={t('Language')}>
                     <SelectRow
-                        {...bind('language', 'language', 'App Language')}
+                        {...bind('language', 'language', 'App Language', () => (isNew ? { typing_language: typing } : {}))}
                         options={LANGUAGES}
                         autoFocus={hasNewLanguage}
-                        help={t('Also changes the language of the lessons, tests and puzzles.')}
+                        help={t('The language of the menus.')}
                     />
+                    {isNew && (
+                        <SelectRow
+                            {...bind('typing_language', 'typing-language', 'Language You Type In')}
+                            value={typing}
+                            options={LANGUAGES.map(([code]) => [code, languageName(code)])}
+                            help={t('The language of the lessons, tests and puzzles.')}
+                        />
+                    )}
                 </Group>
 
                 <Group title={t('Layouts')}>
                     <SelectRow
-                        {...bind('user_learning_layout', 'learning-layout', 'Learning Layout')}
+                        {...learningRow}
                         options={layoutOptions}
                         help={learning === own
                             ? t('Your keyboard types {layout} too. Pick another layout to learn a new one.', { layout: layoutName(own) })
                             : t(LAYOUTS.find(({ code }) => code === learning)?.description || '')}
                     />
                     <SelectRow
-                        {...bind('keyboard_layout', 'keyboard-layout', 'Keyboard Layout')}
+                        {...keyboardRow}
                         options={layoutOptions}
                         help={t('What your keyboard types now. Choose QWERTY for UK and international keyboards too.')}
                     >
-                        <DetectLayout current={own} onDetect={bind('keyboard_layout', 'keyboard-layout', 'Keyboard Layout').onChange} />
+                        <DetectLayout current={own} onDetect={keyboardRow.onChange} />
                     </SelectRow>
                 </Group>
 
@@ -146,7 +179,7 @@ const Settings = () => {
                     <SelectRow {...bind('font_size', 'text-size', 'Text Size')} options={translated(TEXT_SIZES)} />
                     <SwitchRow {...bind('show_keyboard', 'show-keyboard', 'Show Keyboard')} help={t('Turn it off to type from memory. Word Puzzles always show it.')} />
                     <SwitchRow {...bind('show_advice', 'show-advice', 'Show Advice Before Lessons')} help={t('Which fingers to use, with a picture of your hands.')} />
-                    {settings.language === 'fr' && (
+                    {typing === 'fr' && (
                         <SwitchRow {...bind('accents_required', 'accents', 'Accents Required')} help={t('When off, e also counts for é, è and ê.')} />
                     )}
                     {settings.show_keyboard && (
