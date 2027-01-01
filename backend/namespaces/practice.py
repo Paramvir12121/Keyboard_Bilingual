@@ -4,7 +4,7 @@ The stories themselves are files of the website (frontend/public/story-texts). O
 someone stopped is stored here.
 """
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask import request, session
 from flask_restx import Namespace, Resource
@@ -12,9 +12,9 @@ from sqlalchemy.exc import IntegrityError
 
 from exts import db
 from lesson_data import LAYOUTS, MORE_KEYS, ROWS, TOPICS, finger_words, keys_in_order, words_of
-from models import Lesson, PracticeResult, Setting, StoryProgress, UserLesson
+from models import Lesson, PracticeResult, StoryProgress, UserLesson
 from namespaces.auth import login_required
-from namespaces.lessons import bounded_number, error_keys_to_list, error_keys_to_text, layout_and_language, learning_layout, placed_topic
+from namespaces.lessons import bounded_number, error_keys_to_list, error_keys_to_text, layout_and_language, learning_layout, placed_topic, settings_of
 
 practice_ns = Namespace('practice', description='Practice besides lessons.')
 
@@ -26,11 +26,11 @@ SIGNS = "?!:-'.,"  # those that can be practiced after a word
 FEWEST_WORDS = 12  # AZERTY's home row has no vowels, so nobody can practice words with it alone
 
 
-def known_keys(user_id, layout):
+def known_keys(user_id, settings, layout):
     """The keys of the lessons that were completed or that the placement test skipped, and at least the home row."""
     keys_of_layout = set(keys_in_order(layout))
     known = set(LAYOUTS[layout][0] + MORE_KEYS.get(layout, ('',))[0])
-    topic = placed_topic(Setting.query.filter_by(user_id=user_id).first(), layout)
+    topic = placed_topic(settings, layout)
     if topic and topic not in (*ROWS, 'Accents'):
         return keys_of_layout
     for row, keys, more in zip(ROWS, LAYOUTS[layout], MORE_KEYS.get(layout, ('', '', ''))):
@@ -44,8 +44,12 @@ def known_keys(user_id, layout):
     return known & keys_of_layout
 
 
+def practicable_keys(layout):
+    return {*keys_in_order(layout), *DIGITS, *SIGNS}
+
+
 def missed_keys(user_id, layout):
-    """How often each key of the layout was missed in the latest results, most often first."""
+    """How often each key was missed in the latest results, most often first. Only those that can be practiced."""
     lessons = (db.session.query(UserLesson.completed_at, UserLesson.error_keys)
                .join(Lesson, UserLesson.lesson_id == Lesson.id)
                .filter(UserLesson.user_id == user_id, Lesson.keyboard_type == layout)
@@ -55,11 +59,11 @@ def missed_keys(user_id, layout):
               .order_by(PracticeResult.id.desc()).limit(RECENT_RESULTS))
     latest = sorted([*lessons, *others], key=lambda row: row[0] or datetime.min, reverse=True)
     counts = Counter()
-    keys_of_layout = set(keys_in_order(layout))
+    possible = practicable_keys(layout)
     for _, error_keys in latest[:RECENT_RESULTS]:
         for entry in error_keys_to_list(error_keys):
             key = entry[0].lower()
-            if key in keys_of_layout:
+            if key in possible:
                 counts[key] += int(entry[2:])
     return counts.most_common()
 
@@ -134,8 +138,9 @@ class PracticeWords(Resource):
     @login_required
     def get(self):
         """The keys someone has learned on their new layout, and real words made of them."""
-        layout, language = layout_and_language(session['user_id'])
-        known = known_keys(session['user_id'], layout)
+        settings = settings_of(session['user_id'])
+        layout, language = layout_and_language(settings)
+        known = known_keys(session['user_id'], settings, layout)
         all_words = [word for word in words_of(language) if len(word) > 2 and word.isalpha()]
         words = [word for word in all_words if set(word) <= known]
         needs_top_row = len(words) < FEWEST_WORDS
@@ -157,14 +162,15 @@ class WeakKeys(Resource):
     @login_required
     def get(self):
         """The keys missed most in recent results, or those in ?keys=, and words to practice them."""
-        layout, language = layout_and_language(session['user_id'])
+        settings = settings_of(session['user_id'])
+        layout, language = layout_and_language(settings)
         missed = missed_keys(session['user_id'], layout)
-        possible = {*keys_in_order(layout), *DIGITS, *SIGNS}
+        possible = practicable_keys(layout)
         chosen = [key for key in dict.fromkeys(request.args.get('keys', '').lower()) if key in possible]
         missed = [(key, dict(missed).get(key, 0)) for key in chosen] if chosen else missed
         missed = missed[:WEAK_KEYS]
         keys = [key for key, _ in missed]
-        known = known_keys(session['user_id'], layout) | set(keys)
+        known = known_keys(session['user_id'], settings, layout) | set(keys)
         words = finger_words([key for key in keys if key not in DIGITS], known, 32, words_of(language))
         # Too few words have Q, or J before its row is learned: fill up with the key next to others
         others = sorted((known if words else set(DIGITS)) - set(keys)) or keys
@@ -246,13 +252,16 @@ class StoryPlace(Resource):
         if not is_place(story, *place):
             practice_ns.abort(400, 'This place in the story does not exist.')
         result = data.get('result')
+        # Seconds since it was typed, if the login had expired. Meanwhile, another browser can have gone on.
+        typed_at = datetime.utcnow() - timedelta(seconds=bounded_number(data, 'age', 10 ** 9))
         for attempt in range(2):
             progress = StoryProgress.query.filter_by(user_id=session['user_id'], story=story).first()
             if not progress:
                 progress = StoryProgress(user_id=session['user_id'], story=story)
                 db.session.add(progress)
-            progress.chapter, progress.passage = place
-            progress.updated_at = datetime.utcnow()
+            if not progress.updated_at or progress.updated_at <= typed_at:
+                progress.chapter, progress.passage = place
+                progress.updated_at = typed_at
             if isinstance(result, dict):
                 db.session.add(new_result(result, 'story', story))
             try:

@@ -53,6 +53,7 @@ const LayoutDemo = () => {
       observer.disconnect();
       clearTimeout(timer);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- second never changes
   }, [touched]);
 
   const choose = (code) => {

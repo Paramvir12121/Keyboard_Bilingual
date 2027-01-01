@@ -20,6 +20,7 @@ const useLoad = (load, dependencies = []) => {
         if (isCurrent) setState({ data: null, error });
       });
     return () => { isCurrent = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load is new for every render: the caller says what it depends on
   }, [...dependencies, attempt]);
 
   return { ...state, reload: () => setAttempt((count) => count + 1) };

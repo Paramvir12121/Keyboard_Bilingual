@@ -4,14 +4,7 @@ import ROUTES from '../../Routes';  // Import the routes
 import { percent, t, wpm } from '../../i18n/language';
 
 // `heading` is the level below the heading above the cards
-const LessonList = ({ id, title, description, completed, mastered, userTypingData = [], to = ROUTES.LESSON_PAGE(id), heading: Heading = 'h3' }) => {
-    // Filter the userTypingData to get all the entries for the current lesson
-    const lessonTypingData = userTypingData.filter(data => data.lesson_id === id);
-
-    // Find the highest score and accuracy from the filtered data
-    const highestScore = Math.max(0, ...lessonTypingData.map(data => data.score));
-    const highestAccuracy = Math.max(0, ...lessonTypingData.map(data => data.accuracy));
-
+const LessonList = ({ id, title, description, completed, mastered, best, to = ROUTES.LESSON_PAGE(id), heading: Heading = 'h3' }) => {
     return (
         <div className={`lesson-card ${completed ? 'completed-lesson' : ''}`}>
             <div className="lesson-info">
@@ -21,11 +14,11 @@ const LessonList = ({ id, title, description, completed, mastered, userTypingDat
                 </Heading>
                 <p>{description}</p>
             </div>
-            {completed && lessonTypingData.length > 0 && (
+            {completed && best && (
                 <div className="lesson-best">
                     <strong className={mastered ? 'mastered' : ''}><Icon name={mastered ? 'star' : 'check'} /> {mastered ? t('Mastered') : t('Completed')}</strong>
-                    <span>{t('Best Speed: {speed}', { speed: wpm(highestScore) })}</span>
-                    <span>{t('Best Accuracy: {accuracy}', { accuracy: percent(highestAccuracy) })}</span>
+                    <span>{t('Best Speed: {speed}', { speed: wpm(best.speed) })}</span>
+                    <span>{t('Best Accuracy: {accuracy}', { accuracy: percent(best.accuracy) })}</span>
                 </div>
             )}
         </div>

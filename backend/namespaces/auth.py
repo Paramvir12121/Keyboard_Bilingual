@@ -2,12 +2,14 @@ import base64
 import hashlib
 import hmac
 import time
-from functools import wraps
+from datetime import datetime
+from functools import lru_cache, wraps
 
 import boto3
 import jwt
+from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
-from flask import current_app, jsonify, make_response, request, session
+from flask import current_app, g, jsonify, make_response, request, session
 from flask_limiter.util import get_remote_address
 from flask_restx import Resource, Namespace, fields
 from sqlalchemy import func
@@ -48,16 +50,32 @@ COGNITO_ERRORS = {
 }
 
 
-# Function to get a Cognito client
+# What a call to Cognito can raise: an answer that says no, or no answer at all
+COGNITO_FAILURES = (ClientError, BotoCoreError)
+
+
+@lru_cache
+def cognito_client(region):
+    """Making one takes a while, and threads can share it, but not the session that it comes from."""
+    # By default, it would wait for minutes when Cognito can't be reached
+    return boto3.session.Session().client('cognito-idp', region_name=region, config=Config(
+        connect_timeout=5, read_timeout=15, retries={'total_max_attempts': 2}))
+
+
 def get_cognito_client():
-    return boto3.client('cognito-idp', region_name=current_app.config['COGNITO_REGION'])
+    return cognito_client(current_app.config['COGNITO_REGION'])
+
 
 def error_code(error):
-    return error.response['Error']['Code']
+    """Cognito's name for what went wrong, or that of the exception if Cognito didn't answer."""
+    return error.response['Error']['Code'] if isinstance(error, ClientError) else type(error).__name__
 
 # Reusable error handling
 def handle_cognito_error(error):
     code = error_code(error)
+    if isinstance(error, BotoCoreError):
+        current_app.logger.error('Could not reach Cognito: %s', error)
+        return {'message': 'The login service does not answer. Please try again in a few minutes.'}, 503
     if code == 'InvalidPasswordException':
         # Cognito explains which password rule was missed
         return {'message': error.response['Error']['Message']}, 400
@@ -136,7 +154,7 @@ def refresh_token_if_needed(f):
                         'SECRET_HASH': cognito_secret_hash(username)
                     }
                 )
-            except ClientError as error:
+            except COGNITO_FAILURES as error:
                 if error_code(error) in ('NotAuthorizedException', 'UserNotFoundException'):
                     session.clear()
                     return {"message": SESSION_EXPIRED}, 401
@@ -169,9 +187,18 @@ def login_required(f):
     200 with empty fields and logged-out visitors look logged in."""
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if session.get('user_id') is None:
+        user_id = session.get('user_id')
+        # The account can be deleted in another browser
+        g.user = None if user_id is None else db.session.get(User, user_id)
+        if not g.user:
+            if user_id is not None:
+                session.clear()
             # Return a full Response object
             return make_response(jsonify({"message": "Authentication Required"}), 401)
+        # A change saves the session and its cookie for another 30 days. Once a day is enough.
+        today = datetime.utcnow().date().isoformat()
+        if session.get('extended') != today:
+            session['extended'] = today
         return f(*args, **kwargs)
     return decorated_function
 
@@ -285,7 +312,7 @@ class SignUp(Resource):
                 db.session.add(TermsAcceptance(cognito_id=created['UserSub'], version=accepted_terms))
                 db.session.commit()
             return {'message': 'Almost done. We have emailed you a code to confirm your address.'}, 200
-        except ClientError as error:
+        except COGNITO_FAILURES as error:
             if error_code(error) != 'UsernameExistsException':
                 return handle_cognito_error(error)
 
@@ -297,7 +324,7 @@ class SignUp(Resource):
                 Username=username,
             )
             return {'message': 'You already signed up with this username. We have sent a new code to the email you used.'}, 200
-        except ClientError as error:
+        except COGNITO_FAILURES as error:
             if error_code(error) == 'InvalidParameterException':  # already confirmed
                 return USERNAME_TAKEN, 409
             return handle_cognito_error(error)
@@ -315,7 +342,7 @@ class SignupResendCode(Resource):
                 SecretHash=cognito_secret_hash(username),
                 Username=username,
             )
-        except ClientError as error:
+        except COGNITO_FAILURES as error:
             # An unknown or already confirmed account gets the same answer as a real one
             if error_code(error) not in ('UserNotFoundException', 'InvalidParameterException'):
                 return handle_cognito_error(error)
@@ -334,7 +361,7 @@ class SignupConfirmation(Resource):
                 SecretHash=cognito_secret_hash(username),
                 ConfirmationCode=verification_code.strip(),
             )
-        except ClientError as error:
+        except COGNITO_FAILURES as error:
             if error_code(error) in ('UserNotFoundException', 'NotAuthorizedException'):
                 return {'message': BAD_CODE}, 400
             return handle_cognito_error(error)
@@ -348,9 +375,7 @@ def language_at_login(user, data):
     language = data.get('language')
     settings = Setting.query.filter_by(user_id=user.id).first()
     if language in LANGUAGES and (not settings or data.get('language_chosen') is True):
-        if not settings:
-            settings = Setting(user_id=user.id)
-            db.session.add(settings)
+        settings = settings or Setting.get_or_create(user.id)
         settings.language = language
         db.session.commit()
     return settings.language if settings else 'en'
@@ -373,7 +398,7 @@ class Login(Resource):
                     'SECRET_HASH': cognito_secret_hash(username),
                 }
             )
-        except ClientError as error:
+        except COGNITO_FAILURES as error:
             return handle_cognito_error(error)
 
         auth_result = response.get('AuthenticationResult', {})
@@ -430,7 +455,7 @@ class ResetForgottenPasswordRequest(Resource):
                     SecretHash=cognito_secret_hash(username),
                     Username=username,
                 )
-            except ClientError as error:
+            except COGNITO_FAILURES as error:
                 # Any visible difference here would reveal whether the account exists
                 current_app.logger.warning('Password reset request failed: %s', error_code(error))
         return {'message': RESET_REQUESTED}, 201
@@ -453,7 +478,7 @@ class ResetForgottenPasswordConfirmation(Resource):
                 ConfirmationCode=verification_code.strip(),
                 Password=password,
             )
-        except ClientError as error:
+        except COGNITO_FAILURES as error:
             if error_code(error) in ('UserNotFoundException', 'NotAuthorizedException'):
                 return {'message': BAD_CODE}, 400
             return handle_cognito_error(error)
@@ -472,7 +497,7 @@ class Logout(Resource):
                     ClientId=current_app.config['COGNITO_CLIENT_ID'],
                     ClientSecret=current_app.config['COGNITO_CLIENT_SECRET'],
                 )
-            except (ClientError, BotoCoreError) as error:
+            except COGNITO_FAILURES as error:
                 current_app.logger.warning('Could not revoke the Cognito refresh token: %s', error)
         return {'message': 'Successfully logged out'}, 200
 
@@ -496,10 +521,7 @@ class GetUserProfile(Resource):
     @login_required
     @refresh_token_if_needed
     def get(self):
-        user = db.session.get(User, session['user_id'])
-        if not user:
-            return {"message": "User not found"}, 404
-        return {"username": user.username, "email": user.email,"subscriber": user.has_paid }, 200
+        return {"username": g.user.username, "email": g.user.email, "subscriber": g.user.has_paid}, 200
 
 @auth_ns.route('/deleteprofile')
 class DeleteProfile(Resource):
@@ -507,9 +529,7 @@ class DeleteProfile(Resource):
     @refresh_token_if_needed
     def delete(self):
         """Permanently delete the account in Cognito and everything stored about it here."""
-        user = db.session.get(User, session['user_id'])
-        if not user:
-            return {"message": "User not found"}, 404
+        user = g.user
         for model in (UserLesson, Setting, Payment, StoryProgress, PracticeResult):
             model.query.filter_by(user_id=user.id).delete()
         TermsAcceptance.query.filter_by(cognito_id=user.cognito_id).delete()
@@ -517,7 +537,7 @@ class DeleteProfile(Resource):
         db.session.flush()
         try:
             get_cognito_client().delete_user(AccessToken=session['access_token'])
-        except ClientError as error:
+        except COGNITO_FAILURES as error:
             db.session.rollback()
             current_app.logger.error('Could not delete a Cognito user: %s', error_code(error))
             return {'message': "We couldn't delete your account. Please log in again and retry."}, 502

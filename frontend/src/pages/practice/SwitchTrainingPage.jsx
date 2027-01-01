@@ -72,7 +72,7 @@ const Training = ({ words, settings, earlierResults }) => {
     if (all.length < lines.length) return;
     const result = summaryOf(all, newLayout);
     setResults((previous) => [...previous, result]);
-    saver.save(() => savePracticeResult({
+    saver.save(savePracticeResult({
       kind: 'switch', layout: newLayout, score: result.newSpeed, old_score: result.oldSpeed,
       accuracy: result.accuracy, slowdown: result.slowdown, error_keys: result.errorKeys,
     }));

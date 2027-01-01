@@ -19,11 +19,11 @@ const TOPIC_HELP = {
     'Speed Test': 'Common English words, to see how fast you are on the layout you are learning.',
 };
 
-// `lessonData` comes from getLessons, `userTypingData` from getUserLesonData
-const LessonLists = ({ lessonData, userTypingData }) => {
+// `lessonData` comes from getLessons
+const LessonLists = ({ lessonData }) => {
     const [chosenTopic, setChosenTopic] = useState('');
 
-    const { completed_lessons: completedLessons, mastered_lessons: masteredLessons = [], accuracy_goal: accuracyGoal } = lessonData;
+    const { completed_lessons: completedLessons, mastered_lessons: masteredLessons = [], accuracy_goal: accuracyGoal, best } = lessonData;
     // Mastered lessons go to the end, after the other completed ones
     const rank = ({ id }) => completedLessons.includes(id) + masteredLessons.includes(id);
     const groupedLessons = {};
@@ -72,7 +72,7 @@ const LessonLists = ({ lessonData, userTypingData }) => {
                                 description={lesson.description}
                                 completed={completedLessons.includes(lesson.id)}
                                 mastered={masteredLessons.includes(lesson.id)}
-                                userTypingData={userTypingData}
+                                best={best[lesson.id]}
                             />
                         ))}
                 </div>

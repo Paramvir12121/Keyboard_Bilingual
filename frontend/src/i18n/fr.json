@@ -2,6 +2,8 @@
 "Skip to main content": "Aller au contenu principal",
 "Log In": "Se connecter",
 "Please log in to continue.": "Connectez-vous pour continuer.",
+"What you typed last is saved as soon as you do.": "Ce que vous avez tapé en dernier sera alors enregistré.",
+"The login service does not answer. Please try again in a few minutes.": "Le service de connexion ne répond pas. Réessayez dans quelques minutes.",
 "Username": "Nom d'utilisateur",
 "Password": "Mot de passe",
 "Logging in...": "Connexion...",

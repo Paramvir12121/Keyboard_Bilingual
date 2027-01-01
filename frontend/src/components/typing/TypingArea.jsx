@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import KeyboardWithLegend from '../keyboard/KeyboardWithLegend';
 import { translate } from '../keyboard/keyboardLayouts';
 import TextDisplay from './display/TextDisplay';
@@ -50,6 +50,7 @@ const TypingArea = ({
   useLayoutEffect(() => {
     dispatch({ start });
     setSeconds(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- start is made of these
   }, [text, round, learningLayout, accentsRequired]);
 
   const lastKeyAt = useRef(0);
@@ -91,6 +92,7 @@ const TypingArea = ({
   // `pressed` is new for every key, also when the same wrong one comes again
   useEffect(() => {
     if (pressed) playSound(session.isWrong ? 'wrong' : finished ? 'finished' : 'key', settings);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a sound for each key, not for each setting
   }, [pressed]);
 
   useEffect(() => {
@@ -104,6 +106,7 @@ const TypingArea = ({
     showTime(); // after a pause, the time from before it would still be there
     const timer = setInterval(showTime, 250);
     return () => clearInterval(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the other ones are new for every render
   }, [started, startedAt, finished, paused]);
 
   useEffect(() => {
@@ -121,6 +124,7 @@ const TypingArea = ({
 
   useEffect(() => {
     if (finished) onFinish(statsOf(session));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the other ones are new for every render
   }, [finished]);
 
   const showsNext = settings.key_hint === 'always' || (settings.key_hint === 'mistake' && session.isWrong);

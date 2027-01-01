@@ -1,4 +1,7 @@
 from datetime import datetime
+
+from sqlalchemy.exc import IntegrityError
+
 from exts import db
 
 
@@ -22,6 +25,13 @@ class User(db.Model):
     # average_accuracy = db.Column(db.Float)  # Average accuracy percentage
     # error_rate = db.Column(db.Float)  # Error rate in percentage
 
+
+    # What a login looks for
+    __table_args__ = (
+        db.Index('ix_user_cognito_id', 'cognito_id'),
+        db.Index('ix_user_email_lower', db.func.lower(email)),
+        db.Index('ix_user_username_lower', db.func.lower(username)),
+    )
 
     def __repr__(self):
         return f"<User {self.username} >"
@@ -63,7 +73,7 @@ class UserLesson(db.Model):
     __tablename__ = 'user_lessons'
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
-    lesson_id = db.Column(db.Integer, db.ForeignKey('lessons.id'), nullable=False)
+    lesson_id = db.Column(db.Integer, db.ForeignKey('lessons.id'), nullable=False, index=True)
     completed = db.Column(db.Boolean, default=False)
     score = db.Column(db.Integer)
     # wpm = db.Column(db.Float)  # Words per minute
@@ -89,7 +99,7 @@ class UserLesson(db.Model):
 class Setting(db.Model):
     __tablename__ = 'settings'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     user_learning_layout = db.Column(db.String(50), default='qwerty')
     keyboard_layout = db.Column(db.String(50), default='qwerty')
     font_size = db.Column(db.String(50), default='medium')
@@ -131,8 +141,24 @@ class Setting(db.Model):
 
     user = db.relationship('User', backref='settings')
 
+    # An index instead of unique=True, because setup_database.py can add one to a table that exists
+    __table_args__ = (db.Index('uq_settings_user_id', 'user_id', unique=True),)
+
     def __repr__(self):
         return f"<Settings {self.id} >"    
+
+    @classmethod
+    def get_or_create(cls, user_id):
+        """The settings of a user. The caller has to commit new ones."""
+        settings = cls.query.filter_by(user_id=user_id).first()
+        if not settings:
+            try:
+                with db.session.begin_nested():
+                    settings = cls(user_id=user_id)
+                    db.session.add(settings)
+            except IntegrityError:  # another request was faster
+                settings = cls.query.filter_by(user_id=user_id).one()
+        return settings
     
     def save(self):
         db.session.add(self)

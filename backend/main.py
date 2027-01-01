@@ -102,6 +102,7 @@ def create_app(config_to_use):
         SESSION_COOKIE_SAMESITE = "None",
         SESSION_PERMANENT       = True,
         PERMANENT_SESSION_LIFETIME = 3600 * 24 * 30,
+        SESSION_REFRESH_EACH_REQUEST = False,  # login_required extends it once a day
         SESSION_TYPE            = config_to_use.SESSION_TYPE  # redis, dynamodb, …
     )
 

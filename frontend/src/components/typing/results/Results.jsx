@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Card } from 'react-bootstrap';
-import baseApi from '../../../hooks/baseApi';
+import { savedLater } from '../../../hooks/unsaved';
 import useSave from '../../../hooks/useSave';
 import GoalReached from '../../common/GoalReached';
 import SaveError from '../../common/SaveError';
@@ -21,7 +21,7 @@ const Results = ({ lessonId, stats, earlierSpeeds, speedGoal, accuracyGoal, show
     const saver = useSave();
 
     useEffect(() => {
-        saver.save(() => baseApi().post(`/lessons/user_lesson/${lessonId}`, {
+        saver.save(savedLater('post', `/lessons/user_lesson/${lessonId}`, {
             completed: true,
             score: Math.round(stats.wpm),
             completion_time: stats.seconds,
@@ -30,6 +30,7 @@ const Results = ({ lessonId, stats, earlierSpeeds, speedGoal, accuracyGoal, show
             errors: stats.errors,
             error_keys: stats.errorKeys,
         }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a result is saved once
     }, []);
 
     // The text field that had the focus is gone. Not on a button: the user may still be typing.

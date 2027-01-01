@@ -5,7 +5,7 @@ import LayoutDemo from '../../components/keyboard/LayoutDemo';
 import { keyFor, layoutName } from '../../components/keyboard/keyboardLayouts';
 import { COMPACT } from '../../components/keyboard/keyboardShape';
 import ROUTES from '../../Routes';
-import { getLanguage, rich, t } from '../../i18n/language';
+import { getLanguage, t } from '../../i18n/language';
 
 // What the small pictures of the pages show, in each language
 const SAMPLES = {

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { SESSION_EXPIRED_EVENT } from '../auth/localSession';
+import { SESSION_EXPIRED_EVENT, renewLocalSession } from '../auth/localSession';
 
 const PRODUCTION_API = 'https://backend-service-4r3uedulzq-ue.a.run.app';
 
@@ -25,7 +25,10 @@ const api = axios.create({
 // A 401 means the server no longer knows this browser, whatever the signedIn cookie says.
 // The exception is the login form, where it means the password was wrong.
 api.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        renewLocalSession();
+        return response;
+    },
     (error) => {
         if (error.response?.status === 401 && error.config?.url !== '/auth/login') {
             window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));

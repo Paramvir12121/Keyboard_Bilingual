@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { Button, Card } from 'react-bootstrap';
 import Icon from '../../common/Icon';
 import TypingInput from './TypingInput';

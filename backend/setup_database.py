@@ -12,19 +12,22 @@ their results move to the one that stays. No results are deleted.
 from collections import defaultdict
 from pathlib import Path
 
-from sqlalchemy.schema import CreateColumn
+from sqlalchemy.schema import CreateColumn, CreateIndex
 
 from exts import db
 from lesson_data import all_lessons
-from models import Lesson, UserLesson
+from models import Lesson, Setting, UserLesson
 
 
 def create_missing():
     db.create_all()  # leaves tables that exist as they are, also without a new index
     add_missing_columns()
+    remove_second_settings()
     for table in db.metadata.tables.values():
         for index in table.indexes:
-            index.create(db.engine, checkfirst=True)
+            # Not checkfirst: SQLAlchemy can't see the indexes on lower(...) in every database
+            with db.engine.begin() as connection:
+                connection.execute(CreateIndex(index, if_not_exists=True))
 
 
 def add_missing_columns():
@@ -37,6 +40,17 @@ def add_missing_columns():
                 if column.name not in existing:
                     definition = CreateColumn(column).compile(dialect=db.engine.dialect)
                     connection.execute(db.text(f'ALTER TABLE {name_of(table)} ADD COLUMN {definition}'))
+
+
+def remove_second_settings():
+    """Two first requests at the same moment could each create settings for a user. Keeps the ones with a
+    placement, which is what people would have to do again, or else the older ones."""
+    kept = set()
+    for settings in Setting.query.order_by(Setting.placement == '', Setting.id):
+        if settings.user_id in kept:
+            db.session.delete(settings)
+        kept.add(settings.user_id)
+    db.session.commit()
 
 
 def sync_lessons():

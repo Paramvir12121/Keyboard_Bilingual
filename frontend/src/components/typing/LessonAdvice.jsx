@@ -56,6 +56,7 @@ export const AdviceCard = ({ lesson, layout, own, onTry, onSkip }) => {
 
 /** Above the text of every other lesson, until the first key. */
 export const AdviceStrip = ({ lesson, layout, isOpen, onHide }) => {
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the ID says whether it is another lesson
   const advice = useMemo(() => adviceBefore(lesson, layout), [lesson.id, layout]);
   return (
     <div className={`advice-fold ${isOpen ? '' : 'closed'}`}>

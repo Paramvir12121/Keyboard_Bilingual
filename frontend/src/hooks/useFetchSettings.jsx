@@ -39,6 +39,7 @@ const useFetchSettings = (shouldFetchOnMount = true) => {
     if (shouldFetchOnMount) {
       fetchSettings().catch(() => {}); // callers read it from `error`
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only when it opens
   }, []); // Empty dependency array ensures useEffect runs only once on mount
 
   return { settings, error, updateSettings, fetchSettings };

@@ -83,6 +83,7 @@ const DetectLayout = ({ current, onDetect }) => {
     };
     window.addEventListener('keydown', handleKey, true); // before the dialog gets it
     return () => window.removeEventListener('keydown', handleKey, true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- show is new for every render, but does the same
   }, [typed]);
 
   return (

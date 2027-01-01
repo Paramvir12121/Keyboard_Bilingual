@@ -1,4 +1,3 @@
-import React from 'react';
 import LessonPage from '../lessons/LessonPage';
 import ROUTES from '../../Routes';
 

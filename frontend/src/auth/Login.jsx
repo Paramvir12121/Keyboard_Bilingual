@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import baseApi from "../hooks/baseApi";
 import ErrorMessage from "../components/common/ErrorMessage";
 import SuccessMessage from "../components/common/SuccessMessage";
@@ -9,6 +9,7 @@ import { errorText } from '../hooks/errorText';
 import FormField from '../components/common/FormField';
 import SubmitButton from '../components/common/SubmitButton';
 import { startLocalSession } from "./localSession";
+import { hasUnsaved, sendUnsaved } from '../hooks/unsaved';
 import Cookies from 'js-cookie';
 import { Link } from 'react-router-dom';
 import ROUTES from '../Routes';
@@ -38,6 +39,7 @@ const Login = () => {
             if (response.data) {
                 startLocalSession(response.data);
                 forgetChoice(); // the account has it now
+                await sendUnsaved(response.data.username);
                 await setLanguage(response.data.language);
                 setSignedIn(true);
                 // Back to the page that asked for the login (see ProtectedRoutes.jsx)
@@ -59,7 +61,11 @@ const Login = () => {
     return (
         <AuthCard title={t('Log In')}>
             {!error && <SuccessMessage message={state?.notice} />}
-            {!error && state?.returnTo && <p className="text-center">{t('Please log in to continue.')}</p>}
+            {!error && state?.returnTo && (
+                <p className="text-center">
+                    {t('Please log in to continue.')}{hasUnsaved() && ` ${t('What you typed last is saved as soon as you do.')}`}
+                </p>
+            )}
             <Form onSubmit={handleSubmit}>
                 <FormField
                     id="username"

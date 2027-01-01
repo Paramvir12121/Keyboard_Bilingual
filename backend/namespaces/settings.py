@@ -154,13 +154,6 @@ def validated_settings(data):
             settings_ns.abort(400, f"Please check the value for {name.replace('_', ' ')}.")
     return changes
 
-def get_or_create_settings(user_id):
-    settings = Setting.query.filter_by(user_id=user_id).first()
-    if not settings:
-        settings = Setting(user_id=user_id)
-        db.session.add(settings)
-    return settings
-
 
 ############### Routes ################
 
@@ -169,8 +162,10 @@ class Settings(Resource):
     @login_required
     @settings_ns.marshal_with(setting_model)
     def get(self):
-        settings = get_or_create_settings(session['user_id'])
-        db.session.commit()
+        settings = Setting.query.filter_by(user_id=session['user_id']).first()
+        if not settings:
+            settings = Setting.get_or_create(session['user_id'])
+            db.session.commit()
         return settings, 200
 
     @login_required
@@ -178,7 +173,7 @@ class Settings(Resource):
     @settings_ns.marshal_with(setting_model)
     def put(self):
         changes = validated_settings(request.get_json(silent=True))
-        settings = get_or_create_settings(session['user_id'])
+        settings = Setting.get_or_create(session['user_id'])
         for name, value in changes.items():
             setattr(settings, name, value)
         db.session.commit()

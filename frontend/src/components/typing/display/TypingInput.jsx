@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { t } from '../../../i18n/language';
 
 const STRAIGHT_QUOTES = { '‘': "'", '’': "'", '“': '"', '”': '"' };

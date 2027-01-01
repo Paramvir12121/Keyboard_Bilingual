@@ -1,4 +1,5 @@
 import baseApi from './baseApi';
+import { savedLater } from './unsaved';
 
 const get = async (path, config) => (await baseApi().get(path, config)).data;
 
@@ -9,11 +10,12 @@ export const getPracticeWords = () => get('/practice/words');
 /** Those missed most, or the ones in `keys`. */
 export const getWeakKeys = (keys) => get('/practice/weak-keys', { params: { keys } });
 export const getPracticeResults = (kind) => get('/practice/results', { params: { kind } });
-export const savePracticeResult = (result) => baseApi().post('/practice/results', result);
+/** This and saveStoryPlace are for useSave. */
+export const savePracticeResult = (result) => savedLater('post', '/practice/results', result);
 
 /** Where the user stopped in each story, the latest first. */
 export const getStoryPlaces = () => get('/practice/stories');
-export const saveStoryPlace = (story, place) => baseApi().put(`/practice/stories/${story}`, place);
+export const saveStoryPlace = (story, place) => savedLater('put', `/practice/stories/${story}`, place);
 
 /** The best result for each passage of a chapter that has one. */
 export const getPassageScores = (story, chapter) => get(`/practice/stories/${story}`, { params: { chapter } });

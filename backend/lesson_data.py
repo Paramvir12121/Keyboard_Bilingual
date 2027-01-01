@@ -4,6 +4,8 @@ Lessons only use keys that have been taught: a lesson's own keys, plus those of 
 before it. setup_database.py writes them to the database.
 """
 import re
+from collections import Counter
+from functools import lru_cache
 from itertools import permutations
 from random import Random
 
@@ -198,9 +200,14 @@ def rolls(row):
     return [text for three, pair in zip(threes, pairs) for text in (three, pair, three[::-1])] + [row[:4], row[-4:]] * 3
 
 
+@lru_cache(maxsize=None)
+def characters_of(word):
+    return frozenset(word)
+
+
 def words_with(key, known, words=WORDS):
     """Real words that contain `key` and otherwise only use keys from `known`."""
-    typeable = [word for word in words if set(word) <= known]
+    typeable = [word for word in words if characters_of(word) <= known]
     if key.isalpha() or key == "'":
         return [word for word in typeable if key in word]
     longer = [word for word in typeable if len(word) > 2]
@@ -244,6 +251,12 @@ def finger_words(keys, known, count, words=WORDS):
                 chosen.append(queue.pop(0))
                 used |= set(re.findall(LETTERS, chosen[-1]))
     return chosen
+
+
+@lru_cache
+def steady_finger_words(keys, known, count, language):
+    """finger_words that are the same each time, so that they have to be found only once."""
+    return tuple(finger_words(keys, known, count, TEXTS[language].words))
 
 
 class English:
@@ -407,6 +420,7 @@ def numbers_of(digits, count, random):
             bag += random.sample(digits, len(digits))
         number, rest = ''.join(bag[:length]), bag[length:]
         if any(rude in number for rude in extra_texts.RUDE_NUMBERS):
+            bag += random.sample(digits, len(digits))  # the same few could only make the same number again
             random.shuffle(bag)
             continue
         chosen.append(number)
@@ -424,6 +438,7 @@ def layout_lessons(layout, language='en', seed=None):
         random.shuffle(all_words)
         random.shuffle(names)
     lessons = []
+    typeable = {}  # the words for each set of known keys, because most lessons share theirs
     known = set()
     rows = LAYOUTS[layout]
     more_keys = MORE_KEYS.get(layout, ('', '', ''))
@@ -446,7 +461,10 @@ def layout_lessons(layout, language='en', seed=None):
         })
 
     def find(focus, known, count, skip=()):
-        return real_words(focus, known, count, skip, all_words)
+        known = frozenset(known)
+        if known not in typeable:
+            typeable[known] = [word for word in all_words if characters_of(word) <= known]
+        return real_words(focus, known, count, skip, typeable[known])
 
     def patterns(keys, lengths):
         return drills(keys, lengths, say.rude)
@@ -513,7 +531,7 @@ def layout_lessons(layout, language='en', seed=None):
     for groups in extra_texts.LETTER_GROUPS[language]:
         words = []
         for group in groups:
-            fitting = [word for word in all_words if group in word and word != group and word not in used and set(word) <= letters
+            fitting = [word for word in all_words if group in word and word != group and word not in used and characters_of(word) <= letters
                        and word.isalpha()][:8]
             words += [group, group, *fitting]
             used |= set(fitting)
@@ -546,7 +564,7 @@ def layout_lessons(layout, language='en', seed=None):
         finger_keys = [[row[column] for row in rows for column in columns if row[column] != '^'] for columns in fingers]
         practice[say.finger_title(hand)] = (
             sum(finger_keys, []), say.finger_focus(hand),
-            [word for keys in finger_keys for word in finger_words(keys, letters, LESSON_LENGTH // 4, say.words)])
+            [word for keys in finger_keys for word in steady_finger_words(tuple(keys), frozenset(letters), LESSON_LENGTH // 4, language)])
     for title in say.mindful_order:
         keys, focus, words = practice[title]
         # Without the keys that this language doesn't use, such as É in English
@@ -555,16 +573,32 @@ def layout_lessons(layout, language='en', seed=None):
     return lessons
 
 
+def speed_tests(language):
+    """Those that every layout has."""
+    return [{
+        'title': title, 'former_title': FORMER_SPEED_TESTS.get(title), 'topic': 'Speed Test', 'subtopic': 'Common Words',
+        'keyboard_type': 'all', 'language': language,
+        'description': description, 'keys': 'all', 'words': words, 'difficulty': difficulty,
+    } for title, difficulty, description, words in TEXTS[language].speed_tests]
+
+
 def all_lessons():
     lessons = [lesson for language in LANGUAGES for layout in LAYOUTS for lesson in layout_lessons(layout, language)]
+    return lessons + [lesson for language in LANGUAGES for lesson in speed_tests(language)]
+
+
+@lru_cache
+def places_of(layout):
+    """Where each lesson of a layout (or 'all', for speed tests) is among those of its kind, by language and title.
+    The same place in another language is the same lesson, so that progress counts in both."""
+    places = {}
     for language in LANGUAGES:
-        for title, difficulty, description, words in TEXTS[language].speed_tests:
-            lessons.append({
-                'title': title, 'former_title': FORMER_SPEED_TESTS.get(title), 'topic': 'Speed Test', 'subtopic': 'Common Words', 'keyboard_type': 'all',
-                'language': language,
-                'description': description, 'keys': 'all', 'words': words, 'difficulty': difficulty,
-            })
-    return lessons
+        counts = Counter()
+        for lesson in speed_tests(language) if layout == 'all' else layout_lessons(layout, language):
+            kind = layout, lesson['topic'], lesson['subtopic']
+            places[language, lesson['title']] = (*kind, counts[kind])
+            counts[kind] += 1
+    return places
 
 
 EXTRA_ORDER = tuple(title for language in LANGUAGES for title in extra_titles(language))

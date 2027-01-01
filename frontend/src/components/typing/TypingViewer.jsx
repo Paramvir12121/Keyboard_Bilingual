@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Results from './results/Results';
 import ResultNavbar from './results/ResultNavbar';
 import { adviceFor } from './results/advice';

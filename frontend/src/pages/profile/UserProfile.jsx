@@ -1,10 +1,11 @@
-import React, { useContext, useState } from 'react';
+import { useContext, useState } from 'react';
 import baseApi from '../../hooks/baseApi';
 import { getLessons } from '../../hooks/getLessons';
 import { useNavigate } from 'react-router-dom';
 import { Card, Button, Modal } from 'react-bootstrap';
 import useFetchSettings from '../../hooks/useFetchSettings';
 import useLoad from '../../hooks/useLoad';
+import { forgetUnsaved } from '../../hooks/unsaved';
 import { errorText } from '../../hooks/errorText';
 import StatList from '../../components/common/StatList';
 import Loading from '../../components/common/Loading';
@@ -36,6 +37,7 @@ const UserProfile = () => {
         setDeleteError('');
         try {
             await api.delete('/auth/deleteprofile');
+            forgetUnsaved(data.user.username);
             clearLocalSession();
             // Finish this first, or ProtectedRoute would lead the next login back to this page
             await navigate(ROUTES.LOGIN, { flushSync: true });

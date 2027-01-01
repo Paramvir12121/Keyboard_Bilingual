@@ -19,6 +19,7 @@ const LayoutStatus = () => {
   useEffect(() => {
     // Most pages load them anyway. Without them, the header only leaves this part out.
     if (!hasSettings()) fetchSettings().catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only once
   }, []);
 
   if (!settings) return null;

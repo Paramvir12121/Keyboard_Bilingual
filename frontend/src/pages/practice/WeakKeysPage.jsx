@@ -50,7 +50,7 @@ const Practice = ({ weak, settings, lessonId, onAgain }) => {
 
   const finish = (result) => {
     setStats(result);
-    saver.save(() => savePracticeResult({ kind: 'weak', ...resultOf(result, weak.layout) }));
+    saver.save(savePracticeResult({ kind: 'weak', ...resultOf(result, weak.layout) }));
   };
 
   return (

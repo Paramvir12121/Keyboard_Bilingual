@@ -9,7 +9,7 @@ from sqlalchemy.orm import joinedload
 from werkzeug.exceptions import HTTPException, NotFound, Unauthorized, Forbidden, BadRequest, InternalServerError
 
 from exts import db
-from lesson_data import LAYOUTS, ROWS, TOPICS, fresh_words, layout_lessons, new_keys, teaching_order
+from lesson_data import LAYOUTS, ROWS, TOPICS, fresh_words, layout_lessons, new_keys, places_of, teaching_order
 from models import Lesson, UserLesson, Setting
 from namespaces.auth import login_required
 
@@ -133,14 +133,14 @@ def error_keys_to_list(text):
     """'a:2,,:1' -> ['a:2', ',:1']. A plain split(',') would tear the comma key apart."""
     return re.findall(r'(?:^|(?<=,))[^\n]:\d+(?=,|$)', text or '')
 
+def settings_of(user_id):
+    return Setting.query.filter_by(user_id=user_id).first()
+
 def learning_layout(user_id):
-    return layout_and_language(user_id)[0]
+    return layout_and_language(settings_of(user_id))[0]
 
-def layout_and_language(user_id):
+def layout_and_language(settings):
     """The layout that someone learns, and the language of the website for them."""
-    return layout_and_language_in(Setting.query.filter_by(user_id=user_id).first())
-
-def layout_and_language_in(settings):
     layout = settings.user_learning_layout if settings else 'qwerty'
     return layout if layout in LAYOUTS else 'qwerty', settings.language if settings else 'en'
 
@@ -154,6 +154,25 @@ def next_lesson(lessons, completed, topic):
     start = next((place for place, lesson in enumerate(lessons)
                   if topic and lesson.topic in TOPICS and TOPICS.index(lesson.topic) >= TOPICS.index(topic)), 0)
     return next((lesson for lesson in lessons[start:] + lessons[:start] if lesson.id not in completed), None)
+
+def place_of(lesson):
+    """What a lesson has in common with the same one in other languages. Lessons from before those of lesson_data.py
+    are only the same as themselves."""
+    return places_of(lesson.keyboard_type).get((lesson.language, lesson.title), lesson.id)
+
+def best_results(user_id, lessons):
+    """The best speed and accuracy for the ID of each of the `lessons` that was completed, in whatever language."""
+    results = (db.session.query(Lesson.id, Lesson.keyboard_type, Lesson.language, Lesson.title,
+                                db.func.max(UserLesson.score), db.func.max(UserLesson.accuracy))
+               .join(UserLesson, UserLesson.lesson_id == Lesson.id)
+               .filter(UserLesson.user_id == user_id, UserLesson.completed.is_(True),
+                       Lesson.keyboard_type.in_({lesson.keyboard_type for lesson in lessons}))
+               .group_by(Lesson.id))
+    best = {}
+    for row in results:
+        speed, accuracy = best.get(place_of(row), (0, 0))
+        best[place_of(row)] = max(speed, row[-2] or 0), max(accuracy, row[-1] or 0)
+    return {lesson.id: best[place] for lesson in lessons if (place := place_of(lesson)) in best}
 
 def earlier_speeds(user_id, lesson):
     """Speed tests are the same for every layout, so only those on the current one can be compared."""
@@ -194,18 +213,16 @@ class LessonList(Resource):
         if not user_id:
             return {"message": "Unauthorized"}, 401
 
-        settings = Setting.query.filter_by(user_id=user_id).first()
-        layout, language = layout_and_language_in(settings)
+        settings = settings_of(user_id)
+        layout, language = layout_and_language(settings)
 
-        # Get all lessons for the user's learning layout or for 'all'
+        # All lessons for the user's learning layout or for 'all'
         lessons = sorted(Lesson.query.filter(
             Lesson.keyboard_type.in_([layout, 'all']), Lesson.language == language
         ).all(), key=teaching_order)
 
-        # The IDs of those that the user has completed, however often, with the best accuracy
-        best_accuracy = dict(db.session.query(UserLesson.lesson_id, db.func.max(UserLesson.accuracy))
-                             .filter_by(user_id=user_id, completed=True).group_by(UserLesson.lesson_id).all())
-        completed_ids = set(best_accuracy)
+        best = best_results(user_id, lessons)
+        completed_ids = set(best)
         goal = settings.accuracy_goal if settings and settings.accuracy_goal is not None else 90
         upcoming = next_lesson(lessons, completed_ids, placed_topic(settings, layout))
         completed_lessons = sorted(lesson.id for lesson in lessons if lesson.id in completed_ids)
@@ -220,7 +237,10 @@ class LessonList(Resource):
                         for lesson in lessons]
         data = {"lessons": lessons_data, "completed_lessons": completed_lessons, "completion_percentage": complete_percent,
                 # Completed with the accuracy that the user aims for
-                "mastered_lessons": [id for id in completed_lessons if (best_accuracy[id] or 0) >= goal],
+                "mastered_lessons": [id for id in completed_lessons if best[id][1] >= goal],
+                "best": {id: {"speed": speed, "accuracy": round(accuracy)} for id, (speed, accuracy) in best.items()},
+                # Also in lessons for other layouts
+                "has_results": bool(best) or db.session.query(UserLesson.id).filter_by(user_id=user_id).first() is not None,
                 "accuracy_goal": goal, "next_id": upcoming.id if upcoming else None}
         return data, 200
 
@@ -231,7 +251,7 @@ class Placement(Resource):
     @handle_errors
     def get(self):
         """A piece of text for each topic, in the order of the lessons. The website stops where it gets too hard."""
-        layout, language = layout_and_language(session['user_id'])
+        layout, language = layout_and_language(settings_of(session['user_id']))
         by_topic = {}
         for lesson in layout_lessons(layout, language, seed=random.randrange(1, 10 ** 9)):
             # The last lesson of each that has loose words from all of the topic

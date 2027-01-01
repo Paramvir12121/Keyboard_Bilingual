@@ -90,6 +90,7 @@ const StoryReader = ({ story, settings, savedAt }) => {
       document.removeEventListener('visibilitychange', catchUp);
       window.removeEventListener('focus', catchUp);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- it only reads refs and the story, which has its own page
   }, []);
 
   useFocusMode(isFocused && !finished);
@@ -119,16 +120,15 @@ const StoryReader = ({ story, settings, savedAt }) => {
     const results = passages.slice(place.passage, place.passage + count).map((text) => {
       const end = start + text.length;
       const own = count > 1 ? statsOfPiece(stats, start, end) : firstHalf ? statsTogether(firstHalf, stats) : stats;
-      start = end; // with the space before the next passage
+      start = end + 1; // after the space between the two
       const result = { ...resultOf(own, layout), ...next };
       const isAgain = isRetake(next, known.current, scores[next.passage]);
       next = nextPlace(story, next);
       if (isAgain) {
-        saver.save(() => savePracticeResult({ ...result, kind: 'story', story: story.id }));
+        saver.save(savePracticeResult({ ...result, kind: 'story', story: story.id }));
       } else {
-        const nextSaved = next;
-        known.current = nextSaved;
-        saver.save(() => saveStoryPlace(story.id, { ...nextSaved, result }));
+        known.current = next;
+        saver.save(saveStoryPlace(story.id, { ...next, result }));
       }
       return { ...result, error_keys: Object.entries(result.error_keys).map(([key, times]) => `${key}:${times}`) };
     });
@@ -143,7 +143,7 @@ const StoryReader = ({ story, settings, savedAt }) => {
 
   const startAgain = () => {
     known.current = START;
-    saver.save(() => saveStoryPlace(story.id, START));
+    saver.save(saveStoryPlace(story.id, START));
     goTo(START);
   };
 

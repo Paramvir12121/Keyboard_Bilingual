@@ -1,4 +1,3 @@
-import React from 'react';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import { hasExtraKey, keyFor, labelOf, layoutName, plainLabelOf, strokesFor, upperLabelOf } from './keyboardLayouts';
 import { COMPACT, COMPACT_EUROPEAN, FULL, FULL_EUROPEAN, LEFT_HAND, fitsCompact } from './keyboardShape';

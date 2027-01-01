@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Cookies from 'js-cookie';
 import baseApi from '../../hooks/baseApi';
 import { Link } from 'react-router-dom';
