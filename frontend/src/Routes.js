@@ -23,7 +23,6 @@ const ROUTES = {
     STORIES: '/stories',
     STORY_PAGE: (story = ':story') => `/stories/${story}`,
     PUZZLES: '/puzzles',
-    TEST1: '/test1',
     SETTINGS: '/settings',
     NOT_FOUND: '*',
     STATS: '/stats',

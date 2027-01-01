@@ -5,7 +5,7 @@ from sqlalchemy import event, inspect, text
 
 from exts import db
 from lesson_data import (ACCENT_KEYS, FINGERS, LANGUAGES, LAYOUTS, MINDFUL, MORE_KEYS, RUDE, TEXTS, TOPICS, all_lessons,
-                         fresh_words, keys_in_order, layout_lessons)
+                         keys_in_order, layout_lessons)
 from models import Lesson, Payment, UserLesson
 from setup_database import create_missing, sync_lessons
 from test_security import rows, send_webhook
@@ -279,7 +279,6 @@ def test_results_come_back_in_order_with_whole_error_keys(app, alice):
     results = alice.get('/lessons/typingspeed').get_json()
     assert [result['score'] for result in results] == [10, 20, 30, None]
     assert [sorted(result['error_keys']) for result in results] == [[], [' :2', ',:3', '::1', 'a:12'], [], []]
-    assert alice.get('/lessons/error_keys').get_json() == [result['error_keys'] for result in results]
 
 
 # --- Payments ---

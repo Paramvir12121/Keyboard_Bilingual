@@ -16,14 +16,6 @@ from namespaces.auth import login_required
 lessons_ns = Namespace('lessons', description='Lessons API namespace.')
 
 ########################## MODELS ############################
-user_model = lessons_ns.model('User_stats', {
-    'id': fields.Integer(description='The user ID'),
-    'username': fields.String(required=True, description='The user username'),
-    'email': fields.String(required=True, description='The user email'),
-    'password': fields.String(description='The user password'),
-    'preferences': fields.Raw(description='User specific preferences in JSON format')
-})
-
 # Models for API documentation
 lesson_model = lessons_ns.model('Lesson', {
     'id': fields.Integer,
@@ -37,7 +29,6 @@ lesson_model = lessons_ns.model('Lesson', {
     'difficulty': fields.String,
     'average_time': fields.Float,
     'success_rate': fields.Float,
-    # 'content': fields.String
     # The lessons before and after it for the same layout, if any
     'previous_id': fields.Integer,
     'next_id': fields.Integer,
@@ -65,8 +56,6 @@ def lesson_to_dict(lesson):
         'keys': lesson.keys,
         'words': lesson.words,
         'difficulty': lesson.difficulty,
-        # 'average_time': lesson.average_time,
-        # 'success_rate': lesson.success_rate
     }
 
 ########################### Functions ################################
@@ -94,7 +83,7 @@ def handle_errors(f):
         except HTTPException as e:
             print(f"HTTP exception: {str(e)}")
             return {"message": e.description}, e.code
-        except Exception as e:
+        except Exception:
             # The details go to the log, not to the visitor
             current_app.logger.exception('Unexpected error in %s', request.path)
             return {"message": "Something went wrong on our side. Please try again."}, 500
@@ -191,21 +180,10 @@ def results_of(user_id):
 ######################### APIs ###############################
 
 
-@lessons_ns.route('/dashboard')
-class Dashboard(Resource):
-
-    @lessons_ns.marshal_with(user_model)
-    @lessons_ns.expect(user_model)
-    def get(self):
-        pass
-
-
-
 # API endpoints
 @lessons_ns.route('/all')
 class LessonList(Resource):
     @login_required
-    # @lessons_ns.marshal_list_with(lesson_model)
     @handle_errors
     def get(self):
         """Get all lessons filtered by the user's keyboard layout and return the list of completed lessons."""
@@ -336,15 +314,3 @@ class UserLessonTypingSpeed(Resource):
             "lesson_id": result.lesson_id,
             "completion_time": result.completion_time,
         } for result in results_of(user_id)], 200
-
-
-@lessons_ns.route('/error_keys')
-class UserLessonErrorKeys(Resource):
-    @login_required
-    @handle_errors
-    def get(self):
-        """Get the user's error keys"""
-        user_id = session.get('user_id')
-        if not user_id:
-            return {"message":"Unauthorized"}, 401
-        return [error_keys_to_list(result.error_keys) for result in results_of(user_id)], 200

@@ -68,7 +68,7 @@ without_gcp() {
 
   step 'Updating the database'
   [[ $PYTHON ]] || stop "Python 3 isn't installed. Nothing was updated."
-  if ! $PYTHON -c 'import decouple, dotenv, flask_cors, flask_jwt_extended, flask_limiter, flask_migrate, flask_restx, flask_session, psycopg2, rollbar, stripe, boto3' 2>/dev/null; then
+  if ! $PYTHON -c 'import decouple, dotenv, flask_cors, flask_limiter, flask_migrate, flask_restx, flask_session, psycopg2, rollbar, stripe, boto3' 2>/dev/null; then
     echo 'Installing the Python packages it needs in the folder venv-deploy (once)'
     python=$root/venv-deploy/bin/python
     { $PYTHON -m venv "$root/venv-deploy" && { [[ -e $python ]] || python=$root/venv-deploy/Scripts/python.exe; } &&

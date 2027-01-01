@@ -1,5 +1,4 @@
 import math
-import re
 
 from flask import request, session
 from flask_restx import Resource, Namespace, fields
@@ -36,28 +35,14 @@ setting_model = settings_ns.model('Setting', {
     'key_press_sound': fields.Boolean(default=True),
     'completion_sound': fields.Boolean(default=True),
     'error_sound': fields.Boolean(default=True),
-    'background_music_enabled': fields.Boolean(default=True),
-    'background_music_volume': fields.Float(default=0.5),
-    'background_music_track': fields.String(default=''),
 
     # Feedback settings
-    'show_success_rate': fields.Boolean(default=True),
-    'show_average_time': fields.Boolean(default=True),
     'enable_error_heatmap': fields.Boolean(default=True),
 
     # Advanced learning options
     'typing_speed_goal': fields.Integer(default=50),
     'accuracy_goal': fields.Integer(default=90),
-    'custom_lessons': fields.List(fields.String, default=[]),
 
-    # Account management
-    # None for now- add change password, delete account, etc.
-
-    # Notifications
-    'email_notifications': fields.Boolean(default=True),
-    'app_notifications': fields.Boolean(default=True),
-    'reminders_enabled': fields.Boolean(default=True),
-    'reminders_time': fields.String(default='18:00')
 })
 
 
@@ -88,25 +73,11 @@ def one_of(*choices):
         return value
     return check
 
-def text(max_length, pattern=r'.*'):
-    def check(value):
-        if not isinstance(value, str) or len(value) > max_length or not re.fullmatch(pattern, value):
-            raise ValueError
-        return value
-    return check
-
 def placement(value):
     layout, _, topic = str(value).partition(':')
     if value != '-' and not (layout in LAYOUTS and topic in TOPICS):
         raise ValueError
     return value
-
-def list_of_text(max_items, max_length):
-    def check(value):
-        if not isinstance(value, list) or len(value) > max_items:
-            raise ValueError
-        return [text(max_length)(item) for item in value]
-    return check
 
 # The only fields a user may change. Everything else in the request is ignored,
 # above all 'id' and 'user_id', which decide whose settings these are.
@@ -126,19 +97,9 @@ EDITABLE_SETTINGS = {
     'key_press_sound': boolean,
     'completion_sound': boolean,
     'error_sound': boolean,
-    'background_music_enabled': boolean,
-    'background_music_volume': number(float, 0, 1),
-    'background_music_track': text(200),
-    'show_success_rate': boolean,
-    'show_average_time': boolean,
     'enable_error_heatmap': boolean,
     'typing_speed_goal': number(int, 1, 400),
     'accuracy_goal': number(int, 0, 100),
-    'custom_lessons': list_of_text(100, 500),
-    'email_notifications': boolean,
-    'app_notifications': boolean,
-    'reminders_enabled': boolean,
-    'reminders_time': text(5, r'([01]\d|2[0-3]):[0-5]\d'),
 }
 
 def validated_settings(data):

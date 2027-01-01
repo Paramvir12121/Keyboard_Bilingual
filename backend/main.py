@@ -7,7 +7,6 @@ import rollbar
 import rollbar.contrib.flask
 from flask import Flask, got_request_exception, jsonify, request
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 from flask_restx import Api
 from flask_session import Session
@@ -20,8 +19,6 @@ from namespaces.lessons import lessons_ns
 from namespaces.payment import payment_ns
 from namespaces.practice import practice_ns
 from namespaces.settings import settings_ns
-# admin support WIP
-# from admin import admin_bp
 
 
 ###################### Settings ###########################
@@ -142,18 +139,7 @@ def create_app(config_to_use):
     api.add_namespace(payment_ns)
     api.add_namespace(practice_ns)
     api.add_namespace(settings_ns)
-    # app.register_blueprint(admin_bp)
     Migrate(app,db)
-    JWTManager(app)
-
-    # Rollbar test
-    # @app.route('/raise-error')
-    # def raise_error():
-    #     raise Exception('Rollbar test 1')
-
-    # to create the tables
-    # with app.app_context():
-    #     db.create_all()
 
     @app.shell_context_processor
     def make_shell_context():

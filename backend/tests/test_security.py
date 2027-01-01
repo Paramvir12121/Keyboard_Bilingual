@@ -288,8 +288,8 @@ def test_first_settings_save_is_kept(alice):
 
 
 @pytest.mark.parametrize('change', [
-    {'typing_speed_goal': ''}, {'typing_speed_goal': 10**30}, {'background_music_volume': 'nan'},
-    {'keyboard_layout': '<script>'}, {'show_keyboard': 'yes'}, {'show_advice': 'no'}, {'key_hint': 'sometimes'}, {'passage_length': 'endless'}, {'sounds_enabled': 1}, {'custom_lessons': 'x'}, {'reminders_time': '99:99'},
+    {'typing_speed_goal': ''}, {'typing_speed_goal': 10**30}, {'accuracy_goal': 'nan'},
+    {'keyboard_layout': '<script>'}, {'show_keyboard': 'yes'}, {'show_advice': 'no'}, {'key_hint': 'sometimes'}, {'passage_length': 'endless'}, {'sounds_enabled': 1},
 ])
 def test_bad_settings_are_rejected(alice, change):
     assert alice.put('/settings/all', json=change).status_code == 400

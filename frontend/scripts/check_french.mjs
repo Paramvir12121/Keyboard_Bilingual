@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const { parse } = createRequire(import.meta.url)('@babel/parser');
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const BACKEND = path.join(SRC, '..', '..', 'backend');
-const ENGLISH_ONLY = ['pages/legal', 'testComponents']; // not shown yet, or never
+const ENGLISH_ONLY = ['pages/legal']; // not shown yet
 
 // Constants that hold texts for t
 const DECLARED = ['FIELDS', 'PASSWORD_RULES', 'PASSWORD_ERROR', 'PAGES', 'NAMES', 'TOPIC_HELP', 'features', 'activities',
