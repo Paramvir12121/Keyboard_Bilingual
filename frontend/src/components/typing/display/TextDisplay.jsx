@@ -17,8 +17,8 @@ const TextDisplay = ({
 
   useEffect(() => {
     const placeCursor = () => {
-      const spans = textRef.current.querySelectorAll('.character');
-      const currentSpan = spans[cursorIndex];
+      // The text can be gone already when the observer reports a new size
+      const currentSpan = textRef.current?.querySelectorAll('.character')[cursorIndex];
       if (currentSpan) {
         const {
           offsetLeft: left,

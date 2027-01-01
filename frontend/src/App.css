@@ -640,6 +640,21 @@ input[type="range"], input[type="radio"] {
   transition: var(--transition-ease);
 }
 
+/* Two long names, such as "Canadian Multilingual on French (Canada)", are cut off before the account menu is */
+.site-header .header-end, .layout-status {
+  min-width: 0;
+}
+
+.layout-status > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layout-status .header-goal {
+  white-space: nowrap;
+}
+
 .layout-status strong {
   font-weight: 700;
 }
@@ -687,8 +702,15 @@ input[type="range"], input[type="radio"] {
 }
 
 /* What there is no room for: the goal first, then the pages, which move to the account menu */
-@media (max-width: 1399.98px) {
+@media (max-width: 1599.98px) {
   .header-goal {
+    display: none;
+  }
+}
+
+/* The French names of the pages are longer */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  :lang(fr) .resting-keys {
     display: none;
   }
 }
@@ -1098,16 +1120,15 @@ input[type="range"], input[type="radio"] {
   box-shadow: var(--button-shadow);
 }
 
-.graphs {
+.graphs, .stats-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-s);
-  margin-top: var(--space-s);
 }
 
-/* The calendar takes what it needs, the graph the rest */
 @media (min-width: 992px) {
-  .graphs {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .graphs:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1167,7 +1188,7 @@ input[type="range"], input[type="radio"] {
   margin-bottom: var(--space-xs);
 }
 
-.graph-header h3 {
+.graph-header h2 {
   margin: 0;
   font-size: var(--text-m);
   line-height: inherit;
@@ -1281,25 +1302,30 @@ input[type="range"], input[type="radio"] {
 }
 
 .practice-days {
-  --day-size: min(1.6rem, (100vw - 9.5rem) / 10); /* ten weeks fit on the smallest phone */
   display: grid;
-  grid-template-columns: auto;
-  grid-auto-columns: var(--day-size);
-  grid-template-rows: 1.6rem repeat(7, var(--day-size));
-  gap: 4px;
-  width: max-content;
+  grid-template-rows: 1.6rem;
+  align-items: center;
+  gap: clamp(2px, 0.3vw, 4px);
   color: var(--text-dim-color);
   font-size: var(--text-s);
-  line-height: var(--day-size);
+  line-height: 1;
 }
 
 .practice-days span {
+  height: 0; /* the days decide how high a row is */
+  display: flex;
+  align-items: center;
   padding-right: var(--space-2xs);
 }
 
 .practice-days .month {
   grid-row: 1;
-  grid-column-end: span 2;
+  width: 0; /* longer than a week is wide */
+  white-space: nowrap;
+}
+
+.practice-days i {
+  aspect-ratio: 1;
 }
 
 .practice-days i, .practice-days-key i {
@@ -1342,18 +1368,8 @@ input[type="range"], input[type="radio"] {
   margin-bottom: var(--space-m);
 }
 
-.stats-header h2, .stats-header .topics {
+.stats-header :is(h1, h2), .stats-header .topics {
   margin: 0;
-}
-
-.layout-comparison {
-  margin-bottom: var(--space-l);
-}
-
-.layout-comparison h3 {
-  margin-bottom: var(--space-s);
-  font-size: clamp(1.25rem, 3.5vw, 1.6rem);
-  text-wrap: balance;
 }
 
 .stats-bar dd {
@@ -1364,7 +1380,70 @@ input[type="range"], input[type="radio"] {
   font-size: var(--text-m);
 }
 
-/* Speeds to compare, such as on the new layout and on the user's own */
+.stats-table {
+  width: 100%;
+}
+
+.stats-table :is(th, td) {
+  padding: var(--space-xs) var(--space-s) var(--space-xs) 0;
+  border-bottom: 1px solid var(--line-color);
+  font-weight: normal;
+}
+
+.stats-table tr > :last-child {
+  padding-right: 0;
+}
+
+.stats-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.stats-table thead th {
+  color: var(--text-dim-color);
+  font-size: var(--text-s);
+}
+
+.stats-table .number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stats-table .speed-bar {
+  width: 45%;
+}
+
+.graphs .stats-table .speed-bar {
+  width: 25%;
+}
+
+/* Two cards next to each other */
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .graphs .stats-table .speed-bar {
+    display: none;
+  }
+}
+
+/* The numbers say it too */
+@media (max-width: 767.98px) {
+  .stats-table .speed-bar, .stats-table .extra {
+    display: none;
+  }
+
+  .stats-table :is(th, td) {
+    padding-right: var(--space-xs);
+    font-size: var(--text-s);
+  }
+}
+
+.stats-page .stats-bar, .stats-page .stats-header {
+  margin-bottom: 0; /* the grid has gaps */
+}
+
+.graph-card .weak-keys + .keyboard, .stats-table + .button-row {
+  margin-top: var(--space-m);
+}
+
+/* Speeds to compare, such as now and at the start */
 .speed-bars {
   display: grid;
   grid-template-columns: auto 1fr auto;

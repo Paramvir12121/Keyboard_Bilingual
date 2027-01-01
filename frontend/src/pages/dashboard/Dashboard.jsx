@@ -2,7 +2,7 @@
 import { Link, Navigate } from 'react-router-dom';
 import MorePractice from './components/MorePractice';
 import NextLesson from './components/NextLesson';
-import Stats from './components/Stats';
+import StatsSummary from './components/StatsSummary';
 import LessonLists from '../lessons/LessonLists';
 import Loading from '../../components/common/Loading';
 import LoadError from '../../components/common/LoadError';
@@ -63,7 +63,7 @@ const Dashboard = () => {
         )}
       </NextLesson>
       <MorePractice storyPlaces={storyPlaces} goal={goal} />
-      <Stats history={history} settings={userSettingsData} />
+      <StatsSummary history={history} settings={userSettingsData} />
       <LessonLists lessonData={lessonData} />
     </div>
   );

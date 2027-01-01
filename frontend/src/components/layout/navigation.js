@@ -7,6 +7,7 @@ export const PAGES = [
   { to: ROUTES.WEAK_KEYS, name: 'Weak Keys' },
   { to: ROUTES.STORIES, name: 'Stories', also: ['/stories/'] },
   { to: ROUTES.PUZZLES, name: 'Puzzles' },
+  { to: ROUTES.STATS, name: 'Stats' },
 ];
 
 /** 'page' if this is the page itself, true if it belongs to it (a lesson to Lessons), for aria-current. */
