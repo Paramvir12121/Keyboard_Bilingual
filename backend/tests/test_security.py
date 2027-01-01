@@ -267,7 +267,9 @@ def test_docs_are_hidden_and_headers_are_set(browser):
     client = browser()
     assert client.get('/docs').status_code == 404
     assert client.get('/swagger.json').status_code == 404
-    assert client.get('/auth/checklogin').headers['X-Content-Type-Options'] == 'nosniff'
+    headers = client.get('/auth/checklogin').headers
+    assert headers['X-Content-Type-Options'] == 'nosniff'
+    assert headers['Strict-Transport-Security'] == 'max-age=31536000'
 
 
 # --- Settings and lessons ---
