@@ -7,11 +7,12 @@ const NAMED_DAYS = [0, 2, 4]; // Monday, Wednesday, Friday
 const FIRST_MONDAY = new Date(2024, 0, 1);
 const levelOf = (count) => (count >= 5 ? 3 : count >= 2 ? 2 : count);
 
-/** The last year, one column for each week, or as much of it as the screen has room for. `days` comes from countDays. */
-const PracticeDays = ({ days }) => {
+/** The last year, one column for each week, or as much of it as the screen has room for. Or as many `weeks` as given.
+ * `days` comes from countDays. */
+const PracticeDays = ({ days, weeks: fixedWeeks }) => {
   const isWide = useMediaQuery('(min-width: 992px)');
   const isNarrow = useMediaQuery('(max-width: 575.98px)');
-  const weeks = isWide ? 53 : isNarrow ? 15 : 30;
+  const weeks = fixedWeeks || (isWide ? 53 : isNarrow ? 15 : 30);
 
   const now = new Date();
   const sinceMonday = (now.getDay() + 6) % 7;
@@ -30,7 +31,7 @@ const PracticeDays = ({ days }) => {
     <Card className="graph-card">
       <div className="graph-header">
         <h2>{t('Practice Days')}</h2>
-        <span className="goal">{t('{count} of the last {total} days', { count: daysPracticed(days, cells.length, now), total: cells.length })}</span>
+        {!fixedWeeks && <span className="goal">{t('{count} of the last {total} days', { count: daysPracticed(days, cells.length, now), total: cells.length })}</span>}
       </div>
       <div
         className="practice-days"

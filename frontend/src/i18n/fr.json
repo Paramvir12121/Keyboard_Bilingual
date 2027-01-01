@@ -745,5 +745,10 @@
 "See All Stats": "Voir toutes les statistiques",
 "Lessons and Speed Tests": "Leçons et tests de vitesse",
 "Kind": "Type",
-"What You Typed": "Exercice"
+"What You Typed": "Exercice",
+"Next Up": "À suivre",
+"Practice something else": "Choisir un autre exercice",
+"{place} of {total}": "{place} sur {total}",
+"Continue Story": "Continuer l'histoire",
+"Most Missed Key": "Touche la plus manquée"
 }

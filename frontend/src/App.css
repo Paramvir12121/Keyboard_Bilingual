@@ -1071,7 +1071,7 @@ input[type="range"], input[type="radio"] {
 
 /* <<<<<<<<<<< DASHBOARD >>>>>>>>>>>>> */
 
-.next-lesson {
+.next-up {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1080,35 +1080,58 @@ input[type="range"], input[type="radio"] {
   margin-block: var(--space-m) var(--space-l);
 }
 
-.next-lesson-text {
+.next-up-text {
   flex: 1 1 20rem;
 }
 
-.next-lesson-buttons {
+.next-up-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
 }
 
-.next-lesson h2 {
+.next-up h2 {
   margin-bottom: var(--space-2xs);
 }
 
-.next-lesson p {
+.next-up p {
   margin: 0;
   color: var(--text-dim-color);
 }
 
-.next-lesson .btn {
+.next-up .btn {
   --bs-btn-padding-y: 0.75rem;
 }
 
+/* The line between the button and its menu */
+.next-up .dropdown-toggle-split {
+  flex-grow: 0;
+  min-width: 3rem;
+  border-left: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.next-up .dropdown-menu {
+  --bs-dropdown-font-size: 1rem;
+  --bs-dropdown-item-padding-y: var(--space-xs);
+  width: 20rem;
+}
+
+.next-up .dropdown-item {
+  white-space: normal;
+}
+
+.next-up small {
+  display: block;
+  color: var(--text-dim-color);
+  font-size: var(--text-s);
+}
+
 @media (max-width: 575.98px) {
-  .next-lesson {
+  .next-up {
     margin-block: var(--space-s);
   }
 
-  .next-lesson-buttons, .next-lesson .btn {
+  .next-up-buttons, .next-up .btn-group, .next-up .btn:not(.dropdown-toggle-split) {
     flex-grow: 1;
   }
 }
@@ -1356,7 +1379,7 @@ input[type="range"], input[type="radio"] {
 }
 
 .stats {
-  margin-block: var(--space-xl);
+  margin-block: var(--space-l) var(--space-xl);
 }
 
 .stats-header {
@@ -1378,6 +1401,18 @@ input[type="range"], input[type="radio"] {
 
 .stats-bar a {
   font-size: var(--text-m);
+}
+
+/* The graph takes what the ten weeks leave */
+@media (min-width: 992px) {
+  .graphs.with-days {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+  }
+}
+
+.all-stats {
+  margin: var(--space-s) 0 0;
+  text-align: right;
 }
 
 .stats-table {

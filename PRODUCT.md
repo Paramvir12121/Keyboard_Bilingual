@@ -19,8 +19,8 @@ You keep both layouts. You learn a new one without losing the one you already us
 
 ## Operating Context
 - Sign up, say what you want to do, answer one or two questions about it, take a test of up to a minute, then set a typing speed goal.
-- The dashboard leads with the next lesson, then what there is besides lessons, then all statistics and all lessons grouped by topic. A lesson shows the text and an on-screen keyboard, followed by a results page that compares it with the last tries.
-- Stats have a page of their own, in the header. The dashboard only has four numbers and a link to it, and no comparison of layouts. The page is about one layout or language at a time (speed and accuracy graphs, missed keys, kinds of practice), then about everything together (speed on each layout and in each language, a year of practice days, latest results). No rankings, and no streaks that start over after a missed day.
+- The dashboard leads with one button to go on with (`nextUp`): the story for those who typed it last, what helps most for those who want to type faster, or else the next lesson. The others are in the menu of that button. Then come the stats in short, what there is besides lessons, and all lessons grouped by topic. A lesson shows the text and an on-screen keyboard, followed by a results page that compares it with the last tries.
+- Stats have a page of their own, in the header. The dashboard has four numbers, the speed graph, ten weeks of practice days and a link to it, and no comparison of layouts. The page is about one layout or language at a time (speed and accuracy graphs, missed keys, kinds of practice), then about everything together (speed on each layout and in each language, a year of practice days, latest results). No rankings, and no streaks that start over after a missed day.
 - Lessons are made for a physical keyboard. On a phone, tapping the text opens the phone's keyboard, which works but does not teach finger positions.
 
 ## Capabilities and Constraints
